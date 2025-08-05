@@ -84,7 +84,7 @@ export function ChatSection() {
             >
               {message.sender === 'natalie' && (
                 <Avatar>
-                  <AvatarImage src="https://placehold.co/40x40.png" data-ai-hint="professional woman"/>
+                  <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman"/>
                   <AvatarFallback>N</AvatarFallback>
                 </Avatar>
               )}
@@ -107,7 +107,7 @@ export function ChatSection() {
           {isLoading && (
             <div className="flex items-end gap-2">
               <Avatar>
-                <AvatarImage src="https://placehold.co/40x40.png" data-ai-hint="professional woman"/>
+                <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman"/>
                 <AvatarFallback>N</AvatarFallback>
               </Avatar>
               <div className="max-w-xs md:max-w-md rounded-lg p-3 bg-muted">
