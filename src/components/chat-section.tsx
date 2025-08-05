@@ -137,7 +137,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
               </div>
               {message.sender === 'user' && (
                  <Avatar>
-                  <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="male avatar"/>
+                  <AvatarImage src="https://placehold.co/100x100/222/FFFFFF/png" data-ai-hint="male avatar"/>
                   <AvatarFallback>U</AvatarFallback>
                 </Avatar>
               )}
