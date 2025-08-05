@@ -14,7 +14,7 @@ export function HeroSection() {
         <h1 className="text-4xl md:text-5xl font-bold font-headline">
           Unlock Your Business Potential with{' '}
           <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
-            AI-Powered Insights
+            Expert Insights
           </span>
         </h1>
         <p className="text-lg text-muted-foreground">
@@ -41,7 +41,7 @@ export function HeroSection() {
       </div>
       <Image
         src="https://placehold.co/600x400.png"
-        alt="AI Consultant working"
+        alt="Consultant working"
         width={600}
         height={400}
         className="rounded-lg shadow-xl"
