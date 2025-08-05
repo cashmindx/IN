@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -126,7 +127,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
                 className={`max-w-xs md:max-w-md rounded-lg p-3 ${
                   message.sender === 'user'
                     ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted text-muted-foreground'
+                    : 'bg-card text-card-foreground'
                 }`}
               >
                 <p className="text-sm">{message.text}</p>
