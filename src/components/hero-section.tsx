@@ -16,6 +16,10 @@ export function HeroSection() {
         setIsClient(true);
     }, []);
 
+    const handleCallNatalie = () => {
+        window.open('https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd', '_blank');
+    }
+
   return (
     <>
       <section className="relative overflow-hidden">
@@ -35,19 +39,10 @@ export function HeroSection() {
             </p>
 
             <div className="space-y-4 md:space-y-0 md:space-x-4">
-              {isClient && (
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <Button className="w-full md:w-auto" size="lg">
-                      <Phone className="mr-2" />
-                      Call Natalie
-                    </Button>
-                  </DialogTrigger>
-                  <DialogContent className="max-w-2xl h-[80vh] flex flex-col p-0">
-                    <ChatSection isModal={true} />
-                  </DialogContent>
-                </Dialog>
-              )}
+                <Button className="w-full md:w-auto" size="lg" onClick={handleCallNatalie}>
+                    <Phone className="mr-2" />
+                    Call Natalie
+                </Button>
                <Button className="w-full md:w-auto" size="lg" asChild>
                   <Link href="#consult">
                     <MessageSquare className="mr-2" />
