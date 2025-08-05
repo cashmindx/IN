@@ -127,7 +127,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
                 className={`max-w-xs md:max-w-md rounded-lg p-3 ${
                   message.sender === 'user'
                     ? 'bg-primary text-primary-foreground'
-                    : 'bg-card text-card-foreground'
+                    : 'bg-card-foreground/10 text-card-foreground'
                 }`}
               >
                 <p className="text-sm">{message.text}</p>
@@ -137,6 +137,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
               </div>
               {message.sender === 'user' && (
                  <Avatar>
+                  <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="person avatar"/>
                   <AvatarFallback>U</AvatarFallback>
                 </Avatar>
               )}
@@ -148,7 +149,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
                 <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman"/>
                 <AvatarFallback>N</AvatarFallback>
               </Avatar>
-              <div className="max-w-xs md:max-w-md rounded-lg p-3 bg-muted">
+              <div className="max-w-xs md:max-w-md rounded-lg p-3 bg-card-foreground/10">
                 <div className="flex items-center space-x-1">
                     <span className="h-2 w-2 bg-foreground/50 rounded-full animate-pulse [animation-delay:-0.3s]"></span>
                     <span className="h-2 w-2 bg-foreground/50 rounded-full animate-pulse [animation-delay:-0.15s]"></span>
