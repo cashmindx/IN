@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -65,77 +66,93 @@ export function PricingSection() {
 
     const handlePlanClick = async (plan: (typeof plans)[0]) => {
         if (!plan.priceId) {
-          // Handle free plan or contact us
-          console.log(`${plan.name} plan selected`);
-          return;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
         }
-    
+
         try {
-          const paypal = await loadScript({
-            clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID!,
-            currency: 'USD',
-          });
-    
-          if (!paypal || !paypal.Buttons) {
-            throw new Error('PayPal SDK not loaded correctly.');
-          }
-          
-          const tempContainer = document.createElement('div');
-          document.body.appendChild(tempContainer);
+            const paypal = await loadScript({
+                clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID!,
+                currency: 'USD',
+                'disable-funding': 'paylater,venmo,card',
+                'enable-funding': 'paypal'
+            });
 
-
-          paypal.Buttons({
-              createOrder: (data, actions) => {
-                return actions.order.create({
-                  purchase_units: [
-                    {
-                        description: `${plan.name} Plan`,
-                        amount: {
-                            value: plan.price.replace('$', ''),
-                            currency_code: 'USD',
-                        },
-                    },
-                  ],
-                });
-              },
-              onApprove: async (data, actions) => {
-                if(actions.order){
-                    const details = await actions.order.capture();
-                    console.log('Payment successful:', details);
-                    toast({
-                        title: 'Payment Successful',
-                        description: 'Your plan has been activated.',
-                    });
-                }
-              },
-              onError: (err) => {
-                console.error('PayPal Error:', err);
+            if (!paypal || !paypal.Buttons) {
+                console.error('PayPal SDK not loaded correctly.');
                 toast({
                     variant: 'destructive',
-                    title: 'Payment Failed',
-                    description: 'There was an error processing your payment. Please try again.',
+                    title: 'PayPal Error',
+                    description: 'Could not load PayPal SDK. Please try again later.',
                 });
-              },
-            })
-            .render(tempContainer)
-            .then(() => {
-                const button = tempContainer.querySelector<HTMLElement>('[role="button"]');
+                return;
+            }
+
+            const tempContainerId = `paypal-button-container-${plan.priceId}`;
+            let tempContainer = document.getElementById(tempContainerId);
+            if (tempContainer) {
+              tempContainer.innerHTML = '';
+            } else {
+              tempContainer = document.createElement('div');
+              tempContainer.id = tempContainerId;
+              tempContainer.style.display = 'none';
+              document.body.appendChild(tempContainer);
+            }
+
+            paypal.Buttons({
+                createOrder: (data, actions) => {
+                    return actions.order.create({
+                        purchase_units: [
+                            {
+                                description: `${plan.name} Plan`,
+                                amount: {
+                                    value: plan.price.replace('$', ''),
+                                    currency_code: 'USD',
+                                },
+                            },
+                        ],
+                    });
+                },
+                onApprove: async (data, actions) => {
+                    if (actions.order) {
+                        const details = await actions.order.capture();
+                        console.log('Payment successful:', details);
+                        toast({
+                            title: 'Payment Successful',
+                            description: 'Your plan has been activated.',
+                        });
+                        document.body.removeChild(tempContainer!);
+                    }
+                },
+                onError: (err) => {
+                    console.error('PayPal Error:', err);
+                    toast({
+                        variant: 'destructive',
+                        title: 'Payment Failed',
+                        description: 'There was an error processing your payment. Please try again.',
+                    });
+                    document.body.removeChild(tempContainer!);
+                },
+                onCancel: () => {
+                    document.body.removeChild(tempContainer!);
+                }
+            }).render(`#${tempContainerId}`).then(() => {
+                const button = tempContainer?.querySelector<HTMLElement>('[role="button"]');
                 if (button) {
                     button.click();
                 }
-                document.body.removeChild(tempContainer);
-
             });
 
         } catch (error) {
-          console.error('PayPal Error:', error);
-          toast({
-            variant: 'destructive',
-            title: 'An error occurred',
-            description: 'Could not connect to PayPal. Please try again later.',
-          });
+            console.error('PayPal Error:', error);
+            toast({
+                variant: 'destructive',
+                title: 'An error occurred',
+                description: 'Could not connect to PayPal. Please try again later.',
+            });
         }
-      };
+    };
+
 
   return (
     <section id="pricing" className="container py-24 sm:py-32">
