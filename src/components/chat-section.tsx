@@ -117,7 +117,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
             >
               {message.sender === 'natalie' && (
                 <Avatar>
-                  <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="professional woman"/>
+                  <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="professional woman portrait"/>
                   <AvatarFallback>N</AvatarFallback>
                 </Avatar>
               )}
@@ -141,7 +141,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
           {isLoading && (
             <div className="flex items-end gap-2">
               <Avatar>
-                <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="professional woman"/>
+                <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="professional woman portrait"/>
                 <AvatarFallback>N</AvatarFallback>
               </Avatar>
               <div className="max-w-xs md:max-w-md rounded-lg p-3 bg-card-foreground/10">
