@@ -68,11 +68,12 @@ export function ChatSection({ isModal = false }: ChatSectionProps) {
   };
 
   const containerClasses = cn(
+    "flex flex-col h-full",
     !isModal && "container py-24 sm:py-32"
   );
 
   const chatWrapperClasses = cn(
-    "mx-auto flex flex-col",
+    "mx-auto flex flex-col w-full",
     isModal ? "h-full" : "max-w-3xl border rounded-lg shadow-xl"
   );
 
