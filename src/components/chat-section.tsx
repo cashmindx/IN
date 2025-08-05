@@ -5,7 +5,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getAiAssistedPrompt } from '@/ai/flows/ai-assisted-prompting';
-import Link from 'next/link';
+import { cn } from '@/lib/utils';
+import { X } from 'lucide-react';
+import { DialogClose } from '@/components/ui/dialog';
 
 type Message = {
   sender: 'user' | 'natalie';
@@ -13,7 +15,11 @@ type Message = {
   audio?: string;
 };
 
-export function ChatSection() {
+type ChatSectionProps = {
+  isModal?: boolean;
+};
+
+export function ChatSection({ isModal = false }: ChatSectionProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -61,21 +67,44 @@ export function ChatSection() {
     }
   };
 
+  const containerClasses = cn(
+    !isModal && "container py-24 sm:py-32"
+  );
+
+  const chatWrapperClasses = cn(
+    "mx-auto flex flex-col",
+    isModal ? "h-full" : "max-w-3xl border rounded-lg shadow-xl"
+  );
+
   return (
-    <section id="chat" className="container py-24 sm:py-32">
-       <h2 className="text-3xl md:text-4xl font-bold text-center mb-2">
-        Talk to
-        <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
-          {' '}
-          Natalie
-        </span>
-      </h2>
-      <p className="text-center text-muted-foreground mb-12">
-        Engage with our AI Business Strategist for real-time advice.
-      </p>
+    <section id="chat" className={containerClasses}>
+      {!isModal && (
+        <>
+        <h2 className="text-3xl md:text-4xl font-bold text-center mb-2">
+            Talk to
+            <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
+            {' '}
+            Natalie
+            </span>
+        </h2>
+        <p className="text-center text-muted-foreground mb-12">
+            Engage with our AI Business Strategist for real-time advice.
+        </p>
+        </>
+      )}
       
-      <div className="max-w-3xl mx-auto border rounded-lg shadow-xl flex flex-col">
-        <div className="h-[450px] overflow-y-auto p-4 space-y-4">
+      <div className={chatWrapperClasses}>
+        {isModal && (
+            <header className="flex items-center justify-between p-4 border-b">
+                <h3 className="text-lg font-semibold">Call with Natalie</h3>
+                <DialogClose asChild>
+                    <Button variant="ghost" size="icon">
+                        <X className="h-4 w-4" />
+                    </Button>
+                </DialogClose>
+            </header>
+        )}
+        <div className="flex-grow overflow-y-auto p-4 space-y-4 h-full">
           {messages.map((message, index) => (
             <div
               key={index}
@@ -125,7 +154,7 @@ export function ChatSection() {
           )}
           <div ref={messagesEndRef} />
         </div>
-        <div className="p-4 border-t">
+        <div className="p-4 border-t bg-background">
           <form onSubmit={handleSendMessage} className="flex gap-2">
             <Input
               value={input}
