@@ -1,6 +1,16 @@
+
+'use client';
+
+import { useState, useEffect } from 'react';
 import { Logo } from "./logo";
 
 export function SiteFooter() {
+  const [currentYear, setCurrentYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setCurrentYear(new Date().getFullYear());
+  }, []);
+
   return (
     <footer className="border-t">
       <div className="container py-8 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -9,7 +19,7 @@ export function SiteFooter() {
           <p className="text-sm font-semibold">InFlowCash</p>
         </div>
         <p className="text-sm text-muted-foreground">
-          &copy; {new Date().getFullYear()} InFlowCash. All rights reserved.
+          &copy; {currentYear || new Date().getFullYear()} InFlowCash. All rights reserved.
         </p>
       </div>
     </footer>
