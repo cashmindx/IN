@@ -19,7 +19,7 @@ export function SiteFooter() {
           <p className="text-sm font-semibold">InFlowCash</p>
         </div>
         <p className="text-sm text-muted-foreground">
-          &copy; {currentYear || new Date().getFullYear()} InFlowCash. All rights reserved.
+          &copy; {currentYear || ''} InFlowCash. All rights reserved.
         </p>
       </div>
     </footer>
