@@ -108,16 +108,6 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
       )}
       
       <div className={chatWrapperClasses}>
-        {isModal && (
-            <header className="flex items-center justify-between p-4 border-b">
-                <h3 className="text-lg font-semibold">Call with Natalie</h3>
-                <DialogClose asChild>
-                    <Button variant="ghost" size="icon">
-                        <X className="h-4 w-4" />
-                    </Button>
-                </DialogClose>
-            </header>
-        )}
         <div className="flex-grow overflow-y-auto p-4 space-y-4 h-full">
           {messages.map((message, index) => (
             <div
@@ -143,7 +133,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
               </div>
               {message.sender === 'user' && (
                  <Avatar>
-                  <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="male avatar"/>
+                  <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="male avatar human"/>
                   <AvatarFallback>U</AvatarFallback>
                 </Avatar>
               )}
