@@ -2,12 +2,13 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Phone, MessageSquare } from 'lucide-react';
+import { Phone, MessageSquare, MessageCircle } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { ChatSection } from '@/components/chat-section';
 import React, { useState, useEffect } from 'react';
+import { X } from 'lucide-react';
 
 export function HeroSection() {
     const [isClient, setIsClient] = useState(false);
@@ -43,6 +44,19 @@ export function HeroSection() {
                     <Phone className="mr-2" />
                     Call Natalie
                 </Button>
+                {isClient && (
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button className="w-full md:w-auto" size="lg" variant="outline">
+                        <MessageCircle className="mr-2" />
+                        Chat with Natalie
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="h-[80vh] w-[80vw] max-w-3xl flex flex-col p-0">
+                       <ChatSection isModal={true} />
+                    </DialogContent>
+                  </Dialog>
+                )}
                <Button className="w-full md:w-auto" size="lg" asChild>
                   <Link href="#consult">
                     <MessageSquare className="mr-2" />

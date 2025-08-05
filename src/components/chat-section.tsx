@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -84,7 +85,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
   );
 
   const chatWrapperClasses = cn(
-    "mx-auto flex flex-col w-full",
+    "mx-auto flex flex-col w-full bg-background",
     isModal ? "h-full" : "max-w-3xl border rounded-lg shadow-xl"
   );
 
@@ -168,7 +169,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
           </form>
         </div>
       </div>
-      <audio ref={audioRef} className="hidden" />
+      <audio ref={audioRef} />
     </section>
   );
 });
