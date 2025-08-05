@@ -26,6 +26,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   
   useEffect(() => {
     if (messages.length === 0) {
@@ -37,6 +38,14 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
         ]);
     }
   }, [messages.length])
+
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.sender === 'natalie' && lastMessage.audio && audioRef.current) {
+      audioRef.current.src = lastMessage.audio;
+      audioRef.current.play().catch(e => console.error("Audio playback failed:", e));
+    }
+  }, [messages]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -63,7 +72,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
       const natalieMessage: Message = { sender: 'natalie', text: response.suggestedPrompt, audio: response.audio };
       setMessages((prev) => [...prev, natalieMessage]);
     } catch (error) {
-      console.error('Error getting AI response:', error);
+      console.error('Error getting response:', error);
       const errorMessage: Message = { sender: 'natalie', text: "Sorry, I'm having trouble connecting. Please try again later." };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
@@ -134,7 +143,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
               </div>
               {message.sender === 'user' && (
                  <Avatar>
-                  <AvatarImage src="https://placehold.co/100x100/444444/FFFFFF/png" data-ai-hint="male avatar"/>
+                  <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="male avatar"/>
                   <AvatarFallback>U</AvatarFallback>
                 </Avatar>
               )}
@@ -171,6 +180,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
           </form>
         </div>
       </div>
+      <audio ref={audioRef} className="hidden" />
     </section>
   );
 });
