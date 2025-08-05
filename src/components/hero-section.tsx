@@ -18,19 +18,19 @@ export function HeroSection() {
         <p className="text-lg text-muted-foreground">
           InFlowCash provides personalized business strategies and expert advice to help you navigate your entrepreneurial journey. Get the guidance you need to succeed.
         </p>
-        <div className="flex gap-4">
+        <div className="flex flex-wrap gap-4">
           <Button size="lg" asChild>
             <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd" target="_blank" rel="noopener noreferrer">
                 Call with Natalie
             </Link>
           </Button>
           <Button size="lg" variant="outline" asChild>
-            <Link href="#pricing">Get Started</Link>
+            <Link href="#chat">Chat with Natalie and let's strategize</Link>
           </Button>
         </div>
       </div>
       <Image
-        src="https://placehold.co/600x400.png"
+        src="/natalie.jpg"
         alt="Consultant working"
         width={600}
         height={400}

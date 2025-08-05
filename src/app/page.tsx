@@ -4,6 +4,7 @@ import { PricingSection } from '@/components/pricing-section';
 import { ConsultationSection } from '@/components/consultation-section';
 import { TestimonialsSection } from '@/components/testimonials-section';
 import { SiteFooter } from '@/components/site-footer';
+import { ChatSection } from '@/components/chat-section';
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
       <main className="flex-grow">
         <HeroSection />
         <ConsultationSection />
+        <ChatSection />
         <PricingSection />
         <TestimonialsSection />
       </main>
