@@ -5,8 +5,17 @@ import { Button } from '@/components/ui/button';
 import { Phone, MessageSquare } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Dialog, DialogContent, DialogTrigger } from '@/components/ui/dialog';
+import { ChatSection } from '@/components/chat-section';
+import React, { useState, useEffect } from 'react';
 
 export function HeroSection() {
+    const [isClient, setIsClient] = useState(false);
+
+    useEffect(() => {
+        setIsClient(true);
+    }, []);
+
   return (
     <>
       <section className="relative overflow-hidden">

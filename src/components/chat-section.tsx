@@ -7,7 +7,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getAiAssistedPrompt } from '@/ai/flows/ai-assisted-prompting';
 import { cn } from '@/lib/utils';
 import { X } from 'lucide-react';
-import { DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTrigger, DialogClose } from '@/components/ui/dialog';
+import React from 'react';
 
 type Message = {
   sender: 'user' | 'natalie';
@@ -19,20 +20,22 @@ type ChatSectionProps = {
   isModal?: boolean;
 };
 
-export function ChatSection({ isModal = false }: ChatSectionProps) {
+export const ChatSection = React.memo(function ChatSection({ isModal = false }: ChatSectionProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   
   useEffect(() => {
-    setMessages([
-        {
-          sender: 'natalie',
-          text: "Hello! I'm Natalie, your AI business strategist. How can I help you today?",
-        },
-      ]);
-  }, [])
+    if (messages.length === 0) {
+      setMessages([
+          {
+            sender: 'natalie',
+            text: "Hello! I'm Natalie, your AI business strategist. How can I help you today?",
+          },
+        ]);
+    }
+  }, [messages.length])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -123,7 +126,7 @@ export function ChatSection({ isModal = false }: ChatSectionProps) {
                 className={`max-w-xs md:max-w-md rounded-lg p-3 ${
                   message.sender === 'user'
                     ? 'bg-primary text-primary-foreground'
-                    : 'bg-muted'
+                    : 'bg-muted text-muted-foreground'
                 }`}
               >
                 <p className="text-sm">{message.text}</p>
@@ -171,4 +174,4 @@ export function ChatSection({ isModal = false }: ChatSectionProps) {
       </div>
     </section>
   );
-}
+});
