@@ -7,8 +7,6 @@ import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getAiAssistedPrompt } from '@/ai/flows/ai-assisted-prompting';
 import { cn } from '@/lib/utils';
-import { X } from 'lucide-react';
-import { Dialog, DialogContent, DialogTrigger, DialogClose } from '@/components/ui/dialog';
 import React from 'react';
 
 type Message = {
