@@ -1,6 +1,9 @@
+'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
+import { loadScript } from '@paypal/paypal-js';
+import { useToast } from '@/hooks/use-toast';
 
 const plans = [
   {
@@ -13,7 +16,7 @@ const plans = [
       'Email Support',
     ],
     buttonText: 'Get Started',
-    popular: false,
+    priceId: '',
   },
   {
     name: 'Starter',
@@ -26,6 +29,7 @@ const plans = [
       'AI-Assisted Prompts',
     ],
     buttonText: 'Choose Plan',
+    priceId: 'P-STARTER',
     popular: true,
   },
   {
@@ -39,6 +43,7 @@ const plans = [
       'Full ElevenLabs Integration',
     ],
     buttonText: 'Choose Plan',
+    priceId: 'P-PRO',
     popular: false,
   },
    {
@@ -52,11 +57,88 @@ const plans = [
       'Full ElevenLabs Integration',
     ],
     buttonText: 'Contact Us',
+    priceId: 'P-ENTERPRISE',
     popular: false,
   },
 ];
 
 export function PricingSection() {
+    const { toast } = useToast();
+
+    const handlePlanClick = async (plan: (typeof plans)[0]) => {
+        if (!plan.priceId) {
+          // Handle free plan or contact us
+          console.log(`${plan.name} plan selected`);
+          return;
+        }
+    
+        try {
+          const paypal = await loadScript({
+            clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID!,
+            currency: 'USD',
+          });
+    
+          if (!paypal || !paypal.Buttons) {
+            throw new Error('PayPal SDK not loaded correctly.');
+          }
+          
+          const tempContainer = document.createElement('div');
+          document.body.appendChild(tempContainer);
+
+
+          paypal.Buttons({
+              createOrder: (data, actions) => {
+                return actions.order.create({
+                  purchase_units: [
+                    {
+                        description: `${plan.name} Plan`,
+                        amount: {
+                            value: plan.price.replace('$', ''),
+                            currency_code: 'USD',
+                        },
+                    },
+                  ],
+                });
+              },
+              onApprove: async (data, actions) => {
+                if(actions.order){
+                    const details = await actions.order.capture();
+                    console.log('Payment successful:', details);
+                    toast({
+                        title: 'Payment Successful',
+                        description: 'Your plan has been activated.',
+                    });
+                }
+              },
+              onError: (err) => {
+                console.error('PayPal Error:', err);
+                toast({
+                    variant: 'destructive',
+                    title: 'Payment Failed',
+                    description: 'There was an error processing your payment. Please try again.',
+                });
+              },
+            })
+            .render(tempContainer)
+            .then(() => {
+                const button = tempContainer.querySelector<HTMLElement>('[role="button"]');
+                if (button) {
+                    button.click();
+                }
+                document.body.removeChild(tempContainer);
+
+            });
+
+        } catch (error) {
+          console.error('PayPal Error:', error);
+          toast({
+            variant: 'destructive',
+            title: 'An error occurred',
+            description: 'Could not connect to PayPal. Please try again later.',
+          });
+        }
+      };
+
   return (
     <section id="pricing" className="container py-24 sm:py-32">
       <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
@@ -93,7 +175,7 @@ export function PricingSection() {
               </ul>
             </CardContent>
             <CardFooter>
-              <Button className="w-full" variant={plan.popular ? 'default' : 'outline'}>
+              <Button className="w-full" variant={plan.popular ? 'default' : 'outline'} onClick={() => handlePlanClick(plan)}>
                 {plan.buttonText}
               </Button>
             </CardFooter>

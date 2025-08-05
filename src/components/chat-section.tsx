@@ -10,6 +10,7 @@ import Link from 'next/link';
 type Message = {
   sender: 'user' | 'natalie';
   text: string;
+  audio?: string;
 };
 
 export function ChatSection() {
@@ -49,7 +50,7 @@ export function ChatSection() {
         currentConversation: conversationHistory,
       });
 
-      const natalieMessage: Message = { sender: 'natalie', text: response.suggestedPrompt };
+      const natalieMessage: Message = { sender: 'natalie', text: response.suggestedPrompt, audio: response.audio };
       setMessages((prev) => [...prev, natalieMessage]);
     } catch (error) {
       console.error('Error getting AI response:', error);
@@ -96,6 +97,9 @@ export function ChatSection() {
                 }`}
               >
                 <p className="text-sm">{message.text}</p>
+                 {message.audio && message.sender === 'natalie' && (
+                  <audio controls autoPlay className="w-full mt-2 h-8" src={message.audio}></audio>
+                )}
               </div>
               {message.sender === 'user' && (
                  <Avatar>
@@ -133,14 +137,6 @@ export function ChatSection() {
               Send
             </Button>
           </form>
-           <p className="text-xs text-muted-foreground mt-2 text-center">
-            For a full voice experience,{' '}
-            <Button variant="link" asChild className="p-0 h-auto text-accent">
-                <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd" target="_blank">
-                connect with Natalie.
-                </Link>
-            </Button>
-          </p>
         </div>
       </div>
     </section>

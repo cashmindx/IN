@@ -12,6 +12,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+import { textToSpeech } from './text-to-speech';
 
 const AiAssistedPromptInputSchema = z.object({
   userInput: z
@@ -27,6 +28,7 @@ const AiAssistedPromptOutputSchema = z.object({
   suggestedPrompt: z
     .string()
     .describe('A suggested prompt for Natalie to continue the conversation.'),
+  audio: z.string().optional().describe('The base64 encoded audio of the suggested prompt.'),
 });
 export type AiAssistedPromptOutput = z.infer<typeof AiAssistedPromptOutputSchema>;
 
@@ -39,7 +41,11 @@ export async function getAiAssistedPrompt(
 const aiAssistedPromptPrompt = ai.definePrompt({
   name: 'aiAssistedPromptPrompt',
   input: {schema: AiAssistedPromptInputSchema},
-  output: {schema: AiAssistedPromptOutputSchema},
+  output: {schema: z.object({
+    suggestedPrompt: z
+      .string()
+      .describe('A suggested prompt for Natalie to continue the conversation.'),
+  })},
   prompt: `You are assisting Natalie, a business consultant, in her conversation with a client.
 
   Given the user's last input and the current conversation history, suggest a single, concise prompt for Natalie to continue the conversation and provide expert advice.
@@ -58,6 +64,14 @@ const aiAssistedPromptFlow = ai.defineFlow(
   },
   async input => {
     const {output} = await aiAssistedPromptPrompt(input);
-    return output!;
+    if(!output) {
+        throw new Error('No output from prompt');
+    }
+    const {suggestedPrompt} = output;
+    const {media} = await textToSpeech(suggestedPrompt);
+    return {
+        suggestedPrompt,
+        audio: media,
+    };
   }
 );
