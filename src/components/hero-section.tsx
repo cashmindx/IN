@@ -4,21 +4,9 @@
 import { Button } from '@/components/ui/button';
 import { Phone, MessageSquare } from 'lucide-react';
 import Image from 'next/image';
-import React, { useState, useEffect } from 'react';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { ChatSection } from './chat-section';
 import Link from 'next/link';
 
-const MemoizedChatSection = React.memo(ChatSection);
-
 export function HeroSection() {
-  const [isCallModalOpen, setIsCallModalOpen] = useState(false);
-  const [isClient, setIsClient] = useState(false);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
   return (
     <>
       <section className="relative overflow-hidden">
@@ -38,9 +26,11 @@ export function HeroSection() {
             </p>
 
             <div className="space-y-4 md:space-y-0 md:space-x-4">
-               <Button className="w-full md:w-auto" size="lg" onClick={() => setIsCallModalOpen(true)}>
-                  <Phone className="mr-2" />
-                  Call Natalie
+               <Button className="w-full md:w-auto" size="lg" asChild>
+                  <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd" target="_blank" rel="noopener noreferrer">
+                    <Phone className="mr-2" />
+                    Call Natalie
+                  </Link>
                </Button>
               <Button className="w-full md:w-auto" size="lg" asChild>
                 <Link href="#chat">
@@ -63,13 +53,6 @@ export function HeroSection() {
           </div>
         </div>
       </section>
-      {isClient && (
-        <Dialog open={isCallModalOpen} onOpenChange={setIsCallModalOpen}>
-          <DialogContent className="p-0 border-0 bg-background max-w-4xl h-[80vh] flex flex-col">
-              <MemoizedChatSection isModal={true} />
-          </DialogContent>
-        </Dialog>
-      )}
     </>
   );
 }
