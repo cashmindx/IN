@@ -44,7 +44,7 @@ export const textToSpeech = ai.defineFlow(
           responseModalities: ['AUDIO'],
           speechConfig: {
             voiceConfig: {
-              prebuiltVoiceConfig: { voiceName: 'Algenib' },
+              customVoiceConfig: { voiceId: 'EXAVITQu4vr4xnSDxMaL' },
             },
           },
         },
