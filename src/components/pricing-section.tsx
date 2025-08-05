@@ -4,23 +4,23 @@ import { Check } from 'lucide-react';
 
 const plans = [
   {
-    name: 'Starter',
-    price: '$49',
-    period: '/month',
+    name: 'Free',
+    price: '$0',
+    period: 'one-time',
     features: [
-      '1-on-1 AI Consultation',
+      'One 15-minute call',
       'Basic Business Analysis',
       'Email Support',
     ],
-    buttonText: 'Choose Plan',
+    buttonText: 'Get Started',
     popular: false,
   },
   {
-    name: 'Growth',
-    price: '$99',
-    period: '/month',
+    name: 'Starter',
+    price: '$10',
+    period: '/week',
     features: [
-      'Everything in Starter',
+      '15 minutes weekly call',
       'Advanced AI Strategies',
       'Priority Support',
       'AI-Assisted Prompts',
@@ -29,11 +29,11 @@ const plans = [
     popular: true,
   },
   {
-    name: 'Scale',
-    price: '$199',
-    period: '/month',
+    name: 'Professional',
+    price: '$25',
+    period: '/week',
     features: [
-      'Everything in Growth',
+      '30 minutes weekly call',
       'Dedicated AI Agent',
       '24/7 Phone Support',
       'Full ElevenLabs Integration',
@@ -41,14 +41,27 @@ const plans = [
     buttonText: 'Choose Plan',
     popular: false,
   },
+   {
+    name: 'Enterprise',
+    price: '$99',
+    period: '/week',
+    features: [
+      '1 hour weekly call',
+      'Dedicated AI Agent',
+      '24/7 Phone Support',
+      'Full ElevenLabs Integration',
+    ],
+    buttonText: 'Contact Us',
+    popular: false,
+  },
 ];
 
 export function PricingSection() {
   return (
     <section id="pricing" className="container py-24 sm:py-32">
-      <h2 className="text-3xl md:text-4xl font-bold text-center mb-2">
+      <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
         Our
-        <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
+        <span className="bg-gradient-to-r from-pink-500 to-rose-500 text-transparent bg-clip-text">
           {' '}
           Consultation Plans
         </span>
@@ -56,7 +69,7 @@ export function PricingSection() {
       <p className="text-center text-muted-foreground mb-12">
         Choose a plan that fits your business needs.
       </p>
-      <div className="grid md:grid-cols-3 gap-8">
+      <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
         {plans.map((plan) => (
           <Card
             key={plan.name}

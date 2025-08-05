@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Phone, MessageSquare } from 'lucide-react';
 import Image from 'next/image';
 
 export function HeroSection() {
@@ -8,31 +8,30 @@ export function HeroSection() {
     <section className="relative overflow-hidden">
       <div className="container grid lg:grid-cols-2 place-items-center py-20 md:py-32 gap-10">
         <div className="text-center lg:text-start space-y-6">
-          <main className="text-5xl md:text-6xl font-bold">
+          <main className="text-5xl md:text-6xl font-bold font-headline">
             <h1 className="inline">
-              <span className="inline bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
-                Unlock
+              <span className="inline bg-gradient-to-r from-pink-500 to-rose-500 text-transparent bg-clip-text">
+                Meet Natalie,
               </span>{' '}
-              Your Business Potential
+              Your Personal AI Business Strategist
             </h1>{' '}
-            with{' '}
-            <h2 className="inline">
-              <span className="inline bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
-                AI-Powered
-              </span>{' '}
-              Consulting
-            </h2>
           </main>
 
           <p className="text-xl text-muted-foreground md:w-10/12 mx-auto lg:mx-0">
-            InFlowCash provides personalized business strategies and expert advice to help you navigate challenges and achieve your goals.
+            Gain a competitive edge with expert advice on tap. Whether you need to brainstorm ideas, refine your strategy, or navigate complex challenges, Natalie is here to help you succeed.
           </p>
 
           <div className="space-y-4 md:space-y-0 md:space-x-4">
-            <Button className="w-full md:w-1/3" asChild>
+            <Button className="w-full md:w-auto" size="lg" asChild>
+              <Link href="#chat">
+                <MessageSquare className="mr-2" />
+                Chat with Natalie
+              </Link>
+            </Button>
+             <Button className="w-full md:w-auto" size="lg" variant="outline" asChild>
               <Link href="#pricing">
-                Get Started
-                <ArrowRight className="ml-2" />
+                 <Phone className="mr-2" />
+                Call Natalie
               </Link>
             </Button>
           </div>
@@ -40,17 +39,14 @@ export function HeroSection() {
 
         <div className="z-10">
            <Image
-              src="https://placehold.co/700x500.png"
-              width={700}
+              src="/natalie.jpg"
+              width={400}
               height={500}
-              alt="Business meeting with charts"
-              className="rounded-lg shadow-2xl"
-              data-ai-hint="business meeting"
+              alt="Portrait of Natalie, a professional business strategist"
+              className="rounded-lg shadow-2xl object-cover object-top w-[400px] h-[500px]"
            />
         </div>
       </div>
-      {/* Background glow */}
-      <div aria-hidden="true" className="absolute -z-10 -top-40 -left-40 w-[40rem] h-[40rem] bg-primary/20 rounded-full blur-[150px]"></div>
     </section>
   );
 }
