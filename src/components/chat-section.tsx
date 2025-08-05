@@ -131,13 +131,10 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
                 }`}
               >
                 <p className="text-sm">{message.text}</p>
-                 {message.audio && message.sender === 'natalie' && (
-                  <audio controls autoPlay className="w-full mt-2 h-8" src={message.audio}></audio>
-                )}
               </div>
               {message.sender === 'user' && (
                  <Avatar>
-                  <AvatarImage src="https://placehold.co/100x100/222/FFFFFF/png" data-ai-hint="male avatar"/>
+                  <AvatarImage src="https://placehold.co/100x100/444444/FFFFFF/png" data-ai-hint="male avatar"/>
                   <AvatarFallback>U</AvatarFallback>
                 </Avatar>
               )}
