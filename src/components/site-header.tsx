@@ -18,9 +18,6 @@ export function SiteHeader() {
               <Link href="#pricing">Pricing</Link>
             </Button>
             <Button variant="ghost" asChild>
-              <Link href="#chat">Talk to an Agent</Link>
-            </Button>
-             <Button variant="ghost" asChild>
               <Link href="#consult">Get Strategy</Link>
             </Button>
             <Button asChild>

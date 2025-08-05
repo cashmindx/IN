@@ -35,18 +35,25 @@ export function HeroSection() {
             </p>
 
             <div className="space-y-4 md:space-y-0 md:space-x-4">
+              {isClient && (
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button className="w-full md:w-auto" size="lg">
+                      <Phone className="mr-2" />
+                      Call Natalie
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-2xl h-[80vh] flex flex-col p-0">
+                    <ChatSection isModal={true} />
+                  </DialogContent>
+                </Dialog>
+              )}
                <Button className="w-full md:w-auto" size="lg" asChild>
-                  <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe" target="_blank" rel="noopener noreferrer">
-                    <Phone className="mr-2" />
-                    Call Natalie
+                  <Link href="#consult">
+                    <MessageSquare className="mr-2" />
+                    Get a Strategy
                   </Link>
                </Button>
-              <Button className="w-full md:w-auto" size="lg" asChild>
-                <Link href="#chat">
-                  <MessageSquare className="mr-2" />
-                  Chat with Natalie
-                </Link>
-              </Button>
             </div>
           </div>
 
