@@ -9,7 +9,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--fon
 
 export const metadata: Metadata = {
   title: 'InFlowCash',
-  description: 'AI-powered business consultation providing personalized strategies.',
+  description: 'Business consultation providing personalized strategies.',
 };
 
 export default function RootLayout({

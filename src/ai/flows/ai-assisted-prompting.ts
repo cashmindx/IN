@@ -3,7 +3,7 @@
 'use server';
 
 /**
- * @fileOverview Provides AI-assisted conversation prompts for Natalie to use while consulting with users.
+ * @fileOverview Provides assisted conversation prompts for Natalie to use while consulting with users.
  *
  * - `getAiAssistedPrompt` -  A function that generates conversation prompts for Natalie.
  * - `AiAssistedPromptInput` - The input type for the `getAiAssistedPrompt` function.

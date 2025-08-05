@@ -3,7 +3,7 @@
 'use server';
 
 /**
- * @fileOverview An AI-powered business consultation flow that provides personalized strategies.
+ * @fileOverview A business consultation flow that provides personalized strategies.
  *
  * - aiConsultation - A function that handles the business consultation process.
  * - AIConsultationInput - The input type for the aiConsultation function.
@@ -39,7 +39,7 @@ const prompt = ai.definePrompt({
   name: 'aiConsultationPrompt',
   input: {schema: AIConsultationInputSchema},
   output: {schema: AIConsultationOutputSchema},
-  prompt: `You are an AI-powered business consultant providing personalized strategies.
+  prompt: `You are a business consultant providing personalized strategies.
 
   Based on the user's business description, goals, and expertise, provide tailored strategies to help them achieve their objectives.
 

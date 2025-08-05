@@ -32,7 +32,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
       setMessages([
           {
             sender: 'natalie',
-            text: "Hello! I'm Natalie, your AI business strategist. How can I help you today?",
+            text: "Hello! I'm Natalie, your business strategist. How can I help you today?",
           },
         ]);
     }
@@ -93,7 +93,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
             </span>
         </h2>
         <p className="text-center text-muted-foreground mb-12">
-            Engage with our AI Business Strategist for real-time advice.
+            Engage with our Business Strategist for real-time advice.
         </p>
         </>
       )}

@@ -40,7 +40,7 @@ export function ConsultationSection() {
       const response = await aiConsultation(data);
       setResult(response.strategies);
     } catch (error) {
-      console.error('Error getting AI consultation:', error);
+      console.error('Error getting consultation:', error);
       toast({
         variant: 'destructive',
         title: 'An error occurred',
@@ -57,11 +57,11 @@ export function ConsultationSection() {
         Get Your Personalized
         <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
           {' '}
-          AI Strategy
+          Strategy
         </span>
       </h2>
       <p className="text-center text-muted-foreground mb-12">
-        Fill out the form below to receive a custom business strategy from our AI consultant.
+        Fill out the form below to receive a custom business strategy from our consultant.
       </p>
 
       <div className="grid md:grid-cols-2 gap-12">
@@ -134,7 +134,7 @@ export function ConsultationSection() {
             <Card className="flex-grow flex flex-col">
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
-                        <Sparkles className="text-primary"/> Your AI-Generated Strategy
+                        <Sparkles className="text-primary"/> Your Generated Strategy
                     </CardTitle>
                     <CardDescription>Your personalized business strategies will appear here.</CardDescription>
                 </CardHeader>

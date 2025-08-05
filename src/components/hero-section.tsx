@@ -26,7 +26,7 @@ export function HeroSection() {
                 <span className="inline bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
                   Meet Natalie,
                 </span>{' '}
-                Your Personal AI Business Strategist
+                Your Personal Business Strategist
               </h1>{' '}
             </main>
 

@@ -24,9 +24,9 @@ const plans = [
     period: '/week',
     features: [
       '15 minutes weekly call',
-      'Advanced AI Strategies',
+      'Advanced Strategies',
       'Priority Support',
-      'AI-Assisted Prompts',
+      'Assisted Prompts',
     ],
     buttonText: 'Choose Plan',
     priceId: 'P-STARTER',
@@ -38,7 +38,7 @@ const plans = [
     period: '/week',
     features: [
       '30 minutes weekly call',
-      'Dedicated AI Agent',
+      'Dedicated Agent',
       '24/7 Phone Support',
       'Full ElevenLabs Integration',
     ],
@@ -52,7 +52,7 @@ const plans = [
     period: '/week',
     features: [
       '1 hour weekly call',
-      'Dedicated AI Agent',
+      'Dedicated Agent',
       '24/7 Phone Support',
       'Full ElevenLabs Integration',
     ],
