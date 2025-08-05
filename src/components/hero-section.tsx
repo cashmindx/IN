@@ -4,13 +4,20 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Phone, MessageSquare } from 'lucide-react';
 import Image from 'next/image';
-import { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import { ChatSection } from './chat-section';
 
+const MemoizedChatSection = React.memo(ChatSection);
+
 export function HeroSection() {
   const [isCallModalOpen, setIsCallModalOpen] = useState(false);
-  
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
   return (
     <>
       <section className="relative overflow-hidden">
@@ -55,11 +62,13 @@ export function HeroSection() {
           </div>
         </div>
       </section>
-      <Dialog open={isCallModalOpen} onOpenChange={setIsCallModalOpen}>
-        <DialogContent className="p-0 border-0 bg-background max-w-4xl h-[80vh] flex flex-col">
-            <ChatSection isModal={true} />
-        </DialogContent>
-      </Dialog>
+      {isClient && (
+        <Dialog open={isCallModalOpen} onOpenChange={setIsCallModalOpen}>
+          <DialogContent className="p-0 border-0 bg-background max-w-4xl h-[80vh] flex flex-col">
+              <MemoizedChatSection isModal={true} />
+          </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 }
