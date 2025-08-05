@@ -13,15 +13,19 @@ type Message = {
 };
 
 export function ChatSection() {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      sender: 'natalie',
-      text: "Hello! I'm Natalie, your AI business strategist. How can I help you today?",
-    },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    setMessages([
+        {
+          sender: 'natalie',
+          text: "Hello! I'm Natalie, your AI business strategist. How can I help you today?",
+        },
+      ]);
+  }, [])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
