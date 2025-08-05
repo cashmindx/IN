@@ -2,6 +2,7 @@ import { SiteHeader } from '@/components/site-header';
 import { HeroSection } from '@/components/hero-section';
 import { PricingSection } from '@/components/pricing-section';
 import { ConsultationSection } from '@/components/consultation-section';
+import { TestimonialsSection } from '@/components/testimonials-section';
 import { SiteFooter } from '@/components/site-footer';
 
 export default function Home() {
@@ -12,6 +13,7 @@ export default function Home() {
         <HeroSection />
         <ConsultationSection />
         <PricingSection />
+        <TestimonialsSection />
       </main>
       <SiteFooter />
     </div>
