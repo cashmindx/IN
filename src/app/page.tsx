@@ -1,3 +1,21 @@
+import { SiteHeader } from '@/components/site-header';
+import { HeroSection } from '@/components/hero-section';
+import { PricingSection } from '@/components/pricing-section';
+import { ChatSection } from '@/components/chat-section';
+import { ConsultationSection } from '@/components/consultation-section';
+import { SiteFooter } from '@/components/site-footer';
+
 export default function Home() {
-  return <></>;
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      <SiteHeader />
+      <main className="flex-grow">
+        <HeroSection />
+        <PricingSection />
+        <ChatSection />
+        <ConsultationSection />
+      </main>
+      <SiteFooter />
+    </div>
+  );
 }
