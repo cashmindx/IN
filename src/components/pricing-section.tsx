@@ -61,7 +61,7 @@ export function PricingSection() {
     <section id="pricing" className="container py-24 sm:py-32">
       <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
         Our
-        <span className="bg-gradient-to-r from-pink-500 to-rose-500 text-transparent bg-clip-text">
+        <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
           {' '}
           Consultation Plans
         </span>

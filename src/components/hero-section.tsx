@@ -10,7 +10,7 @@ export function HeroSection() {
         <div className="text-center lg:text-start space-y-6">
           <main className="text-5xl md:text-6xl font-bold font-headline">
             <h1 className="inline">
-              <span className="inline bg-gradient-to-r from-pink-500 to-rose-500 text-transparent bg-clip-text">
+              <span className="inline bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
                 Meet Natalie,
               </span>{' '}
               Your Personal AI Business Strategist
@@ -29,7 +29,7 @@ export function HeroSection() {
               </Link>
             </Button>
              <Button className="w-full md:w-auto" size="lg" variant="outline" asChild>
-              <Link href="#pricing">
+              <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd" target='_blank'>
                  <Phone className="mr-2" />
                 Call Natalie
               </Link>
