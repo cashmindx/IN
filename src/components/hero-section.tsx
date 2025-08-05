@@ -23,6 +23,12 @@ export function HeroSection() {
 
           <div className="space-y-4 md:space-y-0 md:space-x-4">
             <Button className="w-full md:w-auto" size="lg" asChild>
+                <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd" target="_blank">
+                    <Phone className="mr-2" />
+                    Call Natalie
+                </Link>
+            </Button>
+            <Button className="w-full md:w-auto" size="lg" asChild>
               <Link href="#chat">
                 <MessageSquare className="mr-2" />
                 Chat with Natalie
