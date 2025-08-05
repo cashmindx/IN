@@ -137,7 +137,7 @@ export function ChatSection() {
             For a full voice experience,{' '}
             <Button variant="link" asChild className="p-0 h-auto text-accent">
                 <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd" target="_blank">
-                connect with Natalie on ElevenLabs.
+                connect with Natalie.
                 </Link>
             </Button>
           </p>

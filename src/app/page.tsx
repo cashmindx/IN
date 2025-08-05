@@ -11,9 +11,9 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-grow">
         <HeroSection />
+        <ConsultationSection />
         <PricingSection />
         <ChatSection />
-        <ConsultationSection />
       </main>
       <SiteFooter />
     </div>

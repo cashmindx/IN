@@ -40,10 +40,10 @@ export function HeroSection() {
         <div className="z-10">
            <Image
               src="/natalie.jpg"
-              width={400}
-              height={500}
+              width={500}
+              height={600}
               alt="Portrait of Natalie, a professional business strategist"
-              className="rounded-lg shadow-2xl object-cover object-top w-[400px] h-[500px]"
+              className="rounded-lg shadow-2xl object-cover object-top w-[500px] h-[600px]"
            />
         </div>
       </div>

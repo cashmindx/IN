@@ -4,8 +4,8 @@ export function Logo() {
   return (
     <Image
       src="/inflowcash.jpg"
-      width={32}
-      height={32}
+      width={40}
+      height={40}
       alt="InFlowCash Logo"
       className="rounded-md"
     />
