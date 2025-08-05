@@ -4,8 +4,6 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { ChatSection } from '@/components/chat-section';
 
 export function HeroSection() {
   return (
@@ -21,19 +19,11 @@ export function HeroSection() {
           InFlowCash provides personalized business strategies and expert advice to help you navigate your entrepreneurial journey. Get the guidance you need to succeed.
         </p>
         <div className="flex gap-4">
-            <Dialog>
-                <DialogTrigger asChild>
-                    <Button size="lg">Call with Natalie</Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-3xl h-[80vh] flex flex-col">
-                    <DialogHeader>
-                        <DialogTitle>Call with Natalie</DialogTitle>
-                    </DialogHeader>
-                    <div className="flex-grow overflow-hidden">
-                        <ChatSection isModal={true} />
-                    </div>
-                </DialogContent>
-            </Dialog>
+          <Button size="lg" asChild>
+            <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd" target="_blank" rel="noopener noreferrer">
+                Call with Natalie
+            </Link>
+          </Button>
           <Button size="lg" variant="outline" asChild>
             <Link href="#pricing">Get Started</Link>
           </Button>
