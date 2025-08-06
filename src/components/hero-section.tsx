@@ -14,6 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isRinging, setIsRinging] = useState(false);
+  const [showCallInterface, setShowCallInterface] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -22,6 +23,7 @@ export function HeroSection() {
   const handleCallClick = () => {
     setDialogOpen(true);
     setIsRinging(true);
+    setShowCallInterface(false);
 
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
@@ -33,14 +35,19 @@ export function HeroSection() {
     }
     
     timerRef.current = setTimeout(() => {
-      window.open(elevenLabsUrl, '_blank');
-      handleCloseDialog();
+        setIsRinging(false);
+        setShowCallInterface(true);
+        if (audioRef.current) {
+          audioRef.current.pause();
+          audioRef.current.currentTime = 0;
+        }
     }, 5000);
   };
   
   const handleCloseDialog = () => {
     setDialogOpen(false);
     setIsRinging(false);
+    setShowCallInterface(false);
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -107,10 +114,10 @@ export function HeroSection() {
       </section>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
-        <DialogContent className="p-0 border-0 max-w-md h-auto flex flex-col">
+        <DialogContent className="p-0 border-0 max-w-md h-[70vh] flex flex-col">
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
-              Calling Natalie...
+              {isRinging ? 'Calling Natalie...' : 'Live Call with Natalie'}
             </DialogTitle>
              <DialogClose asChild>
                 <button onClick={handleCloseDialog} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80">
@@ -118,7 +125,7 @@ export function HeroSection() {
                 </button>
             </DialogClose>
           </DialogHeader>
-          <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg p-8">
+          <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg p-0">
             {isRinging && (
               <div className="flex flex-col items-center gap-4">
                 <div className="relative">
@@ -130,6 +137,14 @@ export function HeroSection() {
                 </div>
                 <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
               </div>
+            )}
+            {showCallInterface && (
+                 <iframe
+                    src={elevenLabsUrl}
+                    width="100%"
+                    height="100%"
+                    className="rounded-b-lg"
+                 ></iframe>
             )}
           </div>
         </DialogContent>
