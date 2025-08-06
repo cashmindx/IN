@@ -5,7 +5,7 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Check, Phone, X } from 'lucide-react';
+import { Phone, X, Check } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -38,11 +38,6 @@ export function HeroSection() {
         audioRef.current.currentTime = 0;
       }
     }, 5000);
-  };
-  
-  const handleConnectCall = () => {
-    window.open(elevenLabsUrl, '_blank');
-    handleCloseDialog();
   };
   
   const handleCloseDialog = () => {
@@ -114,7 +109,10 @@ export function HeroSection() {
       </section>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
-        <DialogContent className={cn("p-0 border-0 flex flex-col h-[90vh] max-h-[600px] w-[90%] max-w-sm")}>
+        <DialogContent className={cn(
+          "p-0 border-0 flex flex-col h-[90vh] max-h-[600px] w-[90%] max-w-sm transition-all duration-300",
+          callState === 'connected' ? 'max-w-md' : 'max-w-sm'
+        )}>
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
               {callState === 'ringing' ? 'Calling Natalie...' : 'Live Call with Natalie'}
@@ -125,26 +123,26 @@ export function HeroSection() {
                 </button>
             </DialogClose>
           </DialogHeader>
-            <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative">
-              <div className="flex flex-col items-center gap-4 text-center">
-                <div className="relative mb-4">
-                    <Avatar className="w-24 h-24">
-                    <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
-                    <AvatarFallback>N</AvatarFallback>
-                    </Avatar>
-                    {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
+            <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative overflow-hidden">
+             {callState !== 'connected' && (
+                <div className="flex flex-col items-center gap-4 text-center">
+                    <div className="relative mb-4">
+                        <Avatar className="w-24 h-24">
+                        <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
+                        <AvatarFallback>N</AvatarFallback>
+                        </Avatar>
+                        {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
+                    </div>
+                    {callState === 'ringing' && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
                 </div>
-                {callState === 'ringing' && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
-                {callState === 'connected' && (
-                  <div className="flex flex-col items-center gap-4 text-center">
-                    <p className="text-lg font-medium">Ready to connect?</p>
-                    <Button onClick={handleConnectCall}>
-                        <Phone className="mr-2"/>
-                        Connect to Call
-                    </Button>
-                  </div>
+             )}
+              {callState === 'connected' && (
+                <iframe
+                    src={elevenLabsUrl}
+                    className="w-full h-full border-0"
+                    allow="microphone"
+                ></iframe>
                 )}
-              </div>
             </div>
         </DialogContent>
       </Dialog>
