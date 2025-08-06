@@ -10,11 +10,12 @@ import { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Loader2 } from 'lucide-react';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [isRinging, setIsRinging] = useState(false);
-  const [showConnectButton, setShowConnectButton] = useState(false);
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connecting' | 'connected' | 'loading'>('idle');
+  const [iframeLoaded, setIframeLoaded] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -22,37 +23,33 @@ export function HeroSection() {
 
   const handleCallClick = () => {
     setDialogOpen(true);
-    setIsRinging(true);
-    setShowConnectButton(false);
+    setCallState('ringing');
+    setIframeLoaded(false);
 
     if (typeof Audio !== 'undefined') {
-        if (!audioRef.current) {
-            audioRef.current = new Audio('/phone-ringing.mp3');
-            audioRef.current.loop = true;
-        }
-        
-        audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+      if (!audioRef.current) {
+        audioRef.current = new Audio('/phone-ringing.mp3');
+        audioRef.current.loop = true;
+      }
+      audioRef.current.play().catch(e => console.error("Audio play failed:", e));
     }
-
 
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
     
     timerRef.current = setTimeout(() => {
-        setIsRinging(false);
-        setShowConnectButton(true);
-        if (audioRef.current) {
-          audioRef.current.pause();
-          audioRef.current.currentTime = 0;
-        }
+      setCallState('loading');
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
     }, 5000);
   };
   
   const handleCloseDialog = () => {
     setDialogOpen(false);
-    setIsRinging(false);
-    setShowConnectButton(false);
+    setCallState('idle');
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -62,11 +59,6 @@ export function HeroSection() {
     }
   }
 
-  const handleConnectCall = () => {
-    window.open(elevenLabsUrl, '_blank');
-    handleCloseDialog();
-  }
-  
   useEffect(() => {
     return () => {
       if (timerRef.current) {
@@ -120,10 +112,10 @@ export function HeroSection() {
       </section>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
-        <DialogContent className={cn("p-0 border-0 max-w-md flex flex-col h-[30rem]")}>
+        <DialogContent className={cn("p-0 border-0 max-w-md flex flex-col h-[30rem] w-[90%]")}>
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
-              {isRinging ? 'Calling Natalie...' : 'Live Call with Natalie'}
+              {callState === 'ringing' ? 'Calling Natalie...' : 'Live Call with Natalie'}
             </DialogTitle>
              <DialogClose asChild>
                 <button onClick={handleCloseDialog} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80 z-20">
@@ -131,27 +123,40 @@ export function HeroSection() {
                 </button>
             </DialogClose>
           </DialogHeader>
-          <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg p-6">
-            <div className={cn("flex flex-col items-center gap-4 text-center w-full h-full")}>
-             {!showConnectButton && (
-                <>
+          <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg p-6 relative">
+             {callState === 'ringing' && (
+                <div className="flex flex-col items-center gap-4 text-center">
                     <div className="relative mb-4">
                         <Avatar className="w-24 h-24">
                         <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
                         <AvatarFallback>N</AvatarFallback>
                         </Avatar>
-                        {isRinging && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
+                        <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
                     </div>
-                    {isRinging && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
-                </>
+                    <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
+                </div>
              )}
-              {showConnectButton && (
-                  <Button onClick={handleConnectCall} size="lg">
-                    <Phone className="mr-2" />
-                    Connect Call
-                  </Button>
+              {(callState === 'loading' || callState === 'connected') && (
+                <>
+                  {callState === 'loading' && !iframeLoaded && (
+                    <div className="absolute inset-0 flex items-center justify-center bg-background z-10">
+                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    </div>
+                  )}
+                  <iframe
+                    src={elevenLabsUrl}
+                    className={cn(
+                        "w-full h-full border-0 rounded-b-lg",
+                        callState === 'loading' && !iframeLoaded ? 'opacity-0' : 'opacity-100 transition-opacity'
+                    )}
+                    onLoad={() => {
+                        setIframeLoaded(true);
+                        setCallState('connected');
+                    }}
+                    allow="microphone"
+                  />
+                </>
               )}
-            </div>
           </div>
         </DialogContent>
       </Dialog>
