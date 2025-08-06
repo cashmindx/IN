@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connected' | 'post-ring'>('idle');
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connected'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -32,7 +32,7 @@ export function HeroSection() {
     }
     
     timerRef.current = setTimeout(() => {
-      setCallState('post-ring');
+      setCallState('connected');
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
@@ -40,14 +40,13 @@ export function HeroSection() {
     }, 5000);
   };
   
-  const handleConnectCall = () => {
-    window.open(elevenLabsUrl, '_blank');
-    handleCloseDialog();
-  }
-
   const handleCloseDialog = () => {
     setDialogOpen(false);
-    setCallState('idle');
+    // Use a short timeout to prevent UI flicker as the dialog closes
+    setTimeout(() => {
+        setCallState('idle');
+    }, 300);
+
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -58,6 +57,7 @@ export function HeroSection() {
   }
 
   useEffect(() => {
+    // Cleanup timer and audio on component unmount
     return () => {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
@@ -120,7 +120,7 @@ export function HeroSection() {
                 </button>
             </DialogClose>
           </DialogHeader>
-            {(callState === 'ringing' || callState === 'post-ring') && (
+            {callState === 'ringing' && (
                 <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative">
                     <div className="flex flex-col items-center gap-4 text-center">
                         <div className="relative mb-4">
@@ -128,18 +128,9 @@ export function HeroSection() {
                             <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
                             <AvatarFallback>N</AvatarFallback>
                             </Avatar>
-                            {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
+                            <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
                         </div>
-                        {callState === 'ringing' && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
-                        {callState === 'post-ring' && (
-                            <div className='flex flex-col gap-4 items-center'>
-                                <p className="text-lg font-medium">Ready to connect?</p>
-                                <Button onClick={handleConnectCall}>
-                                    <Phone className="mr-2"/>
-                                    Connect to Call
-                                </Button>
-                            </div>
-                        )}
+                        <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
                     </div>
                 </div>
             )}
