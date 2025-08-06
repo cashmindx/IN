@@ -66,6 +66,10 @@ export function HeroSection() {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
     }
   }, []);
 
