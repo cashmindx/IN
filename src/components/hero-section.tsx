@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connected'>('idle');
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connecting' | 'connected'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -25,21 +25,28 @@ export function HeroSection() {
 
     // Ensure Audio context is available
     if (typeof Audio !== 'undefined') {
-      // Use a public URL for the ringing sound
-      audioRef.current = new Audio('https://storage.googleapis.com/studioprod-5116a.appspot.com/phone-ringing-129352.mp3');
-      audioRef.current.loop = true;
+      if (!audioRef.current) {
+        audioRef.current = new Audio('https://storage.googleapis.com/studioprod-5116a.appspot.com/phone-ringing-129352.mp3');
+        audioRef.current.loop = true;
+      }
       audioRef.current.play().catch(e => console.error("Audio play failed:", e));
     }
     
-    // Set a timer to transition to the 'connected' state
+    // Set a timer to transition to the 'connecting' state
     timerRef.current = setTimeout(() => {
-        setCallState('connected');
+        setCallState('connecting');
         if (audioRef.current) {
           audioRef.current.pause();
           audioRef.current.currentTime = 0;
         }
     }, 5000);
   };
+
+  const handleConnectClick = () => {
+    window.open(elevenLabsUrl, '_blank');
+    setCallState('connected');
+    handleCloseDialog();
+  }
   
   const handleCloseDialog = () => {
     setDialogOpen(false);
@@ -115,7 +122,9 @@ export function HeroSection() {
         )}>
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
-              {callState === 'ringing' ? 'Calling Natalie...' : 'Live Call with Natalie'}
+              {callState === 'ringing' && 'Calling Natalie...'}
+              {callState === 'connecting' && 'Connect to Call'}
+              {callState === 'connected' && 'Call Started'}
             </DialogTitle>
              <DialogClose asChild>
                 <button onClick={handleCloseDialog} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80 z-20">
@@ -136,12 +145,18 @@ export function HeroSection() {
                     <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
                 </div>
              )}
-            {callState === 'connected' && (
-                <iframe
-                src={elevenLabsUrl}
-                className="w-full h-full border-0"
-                allow="microphone"
-              ></iframe>
+            {callState === 'connecting' && (
+                <div className="flex flex-col items-center gap-6 text-center">
+                     <Avatar className="w-24 h-24">
+                        <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
+                        <AvatarFallback>N</AvatarFallback>
+                    </Avatar>
+                    <p className="text-muted-foreground">Natalie is ready to take your call.</p>
+                    <Button onClick={handleConnectClick} size="lg">
+                      <Phone className="mr-2"/>
+                      Connect to Call
+                    </Button>
+                </div>
             )}
             </div>
         </DialogContent>
