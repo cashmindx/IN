@@ -9,7 +9,7 @@ import { Check, Phone, X } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { ChatSection } from './chat-section';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
