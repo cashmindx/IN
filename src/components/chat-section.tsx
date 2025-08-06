@@ -173,3 +173,4 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
     </section>
   );
 });
+
