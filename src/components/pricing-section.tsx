@@ -7,13 +7,7 @@ import { loadScript } from '@paypal/paypal-js';
 import { useToast } from '@/hooks/use-toast';
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from "@/components/ui/dialog"
+import { cn } from '@/lib/utils';
 
 
 const plans = [
@@ -76,8 +70,7 @@ type Plan = (typeof plans)[0];
 export function PricingSection() {
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState<string | null>(null);
-    const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
-    const [isPayPalReady, setIsPayPalReady] = useState(false);
+    const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
 
     const renderPayPalButtons = (plan: Plan) => {
       const paypal = window.paypal;
@@ -125,7 +118,7 @@ export function PricingSection() {
                       title: 'Payment Successful',
                       description: 'Your plan has been activated.',
                   });
-                  setSelectedPlan(null);
+                  setSelectedPlanId(null);
               }
           },
           onError: (err) => {
@@ -135,10 +128,10 @@ export function PricingSection() {
                   title: 'Payment Failed',
                   description: 'There was an error processing your payment. Please try again.',
               });
-               setSelectedPlan(null);
+               setSelectedPlanId(null);
           },
           onCancel: () => {
-              setSelectedPlan(null);
+              setSelectedPlanId(null);
           }
       }).render(`#${buttonContainerId}`);
     }
@@ -147,6 +140,11 @@ export function PricingSection() {
     const handlePlanClick = async (plan: Plan) => {
         if (!plan.priceId) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+        }
+
+        if (selectedPlanId === plan.priceId) {
+            setSelectedPlanId(null);
             return;
         }
 
@@ -159,8 +157,9 @@ export function PricingSection() {
                 'disable-funding': 'paylater,venmo',
                 'enable-funding': 'paypal,card'
             });
-            setIsPayPalReady(true);
-            setSelectedPlan(plan);
+            setSelectedPlanId(plan.priceId);
+            // We need a timeout to let react render the container for paypal buttons
+            setTimeout(() => renderPayPalButtons(plan), 0);
             
         } catch (error) {
             console.error('PayPal Error:', error);
@@ -175,7 +174,6 @@ export function PricingSection() {
     };
 
     return (
-      <>
       <section id="pricing" className="container py-24 sm:py-32">
         <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
           Our
@@ -191,7 +189,10 @@ export function PricingSection() {
           {plans.map((plan) => (
             <Card
               key={plan.name}
-              className={`flex flex-col ${plan.popular ? 'border-primary ring-2 ring-primary' : ''}`}
+              className={cn('flex flex-col', {
+                'border-primary ring-2 ring-primary': plan.popular,
+                'border-primary': selectedPlanId === plan.priceId,
+              })}
             >
               <CardHeader>
                 <CardTitle>{plan.name}</CardTitle>
@@ -210,39 +211,28 @@ export function PricingSection() {
                   ))}
                 </ul>
               </CardContent>
-              <CardFooter>
-                <Button 
-                  className="w-full" 
-                  variant={plan.popular ? 'default' : 'outline'} 
-                  onClick={() => handlePlanClick(plan)}
-                  disabled={isLoading === plan.priceId}
-                >
-                  {isLoading === plan.priceId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                  {plan.buttonText}
-                </Button>
+              <CardFooter className="flex-col items-stretch">
+                {selectedPlanId === plan.priceId ? (
+                  <div id={`paypal-button-container-${plan.priceId}`} className="w-full">
+                    <div className="flex justify-center items-center p-8">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    </div>
+                  </div>
+                ) : (
+                  <Button 
+                    className="w-full" 
+                    variant={plan.popular ? 'default' : 'outline'} 
+                    onClick={() => handlePlanClick(plan)}
+                    disabled={isLoading === plan.priceId}
+                  >
+                    {isLoading === plan.priceId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                    {plan.buttonText}
+                  </Button>
+                )}
               </CardFooter>
             </Card>
           ))}
         </div>
       </section>
-      
-      <Dialog open={!!selectedPlan} onOpenChange={(isOpen) => !isOpen && setSelectedPlan(null)}>
-        <DialogContent onOpenAutoFocus={() => selectedPlan && renderPayPalButtons(selectedPlan)}>
-          <DialogHeader>
-            <DialogTitle>Complete Your Purchase</DialogTitle>
-            <DialogDescription>
-              You have selected the {selectedPlan?.name} plan for {selectedPlan?.price}{selectedPlan?.period}.
-            </DialogDescription>
-          </DialogHeader>
-          {selectedPlan && (
-            <div id={`paypal-button-container-${selectedPlan.priceId}`}>
-               <div className="flex justify-center items-center p-8">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-               </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-      </>
     );
 }
