@@ -13,10 +13,18 @@ export function HeroSection() {
     const handleCallClick = () => {
         setIsRinging(true);
         const audio = new Audio('/phone-ringing.mp3');
-        audio.play();
+        audio.play().catch(error => {
+            console.error("Audio playback failed:", error);
+            // Fallback or user notification
+        });
 
         setTimeout(() => {
-            window.open('https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd', '_blank');
+            const newWindow = window.open('https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd', '_blank');
+            if (newWindow) {
+                newWindow.focus();
+            } else {
+                alert("Please allow pop-ups for this site to make a call.");
+            }
             setIsRinging(false);
         }, 5000);
     };
@@ -48,7 +56,10 @@ export function HeroSection() {
                 Calling...
                 </>
             ) : (
-                'Call with Natalie'
+                <>
+                <Phone className="mr-2"/>
+                Call with Natalie
+                </>
             )}
           </Button>
           <Button size="lg" variant="outline" asChild>
