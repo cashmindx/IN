@@ -6,30 +6,31 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Check, Phone } from 'lucide-react';
 import { useState } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export function HeroSection() {
     const [isRinging, setIsRinging] = useState(false);
+    const [isCallActive, setIsCallActive] = useState(false);
 
     const handleCallClick = () => {
         setIsRinging(true);
         const audio = new Audio('/phone-ringing.mp3');
         audio.play().catch(error => {
             console.error("Audio playback failed:", error);
-            // Fallback or user notification
         });
 
         setTimeout(() => {
-            const newWindow = window.open('https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd', '_blank');
-            if (newWindow) {
-                newWindow.focus();
-            } else {
-                alert("Please allow pop-ups for this site to make a call.");
-            }
             setIsRinging(false);
-        }, 5000);
+            setIsCallActive(true);
+        }, 5000); 
     };
 
+    const handleCloseDialog = () => {
+        setIsCallActive(false);
+    }
+
   return (
+    <>
     <section className="container grid lg:grid-cols-2 gap-12 items-center py-24 sm:py-32">
       <div className="flex flex-col gap-6 items-start">
         <h1 className="text-4xl md:text-5xl font-bold font-headline">
@@ -76,5 +77,22 @@ export function HeroSection() {
         data-ai-hint="futuristic business meeting"
       />
     </section>
+     <Dialog open={isCallActive} onOpenChange={handleCloseDialog}>
+        <DialogContent className="max-w-2xl h-[80vh] p-0">
+            <DialogHeader className="p-4 border-b">
+                <DialogTitle>Live Call with Natalie</DialogTitle>
+            </DialogHeader>
+            <div className="h-full">
+                <iframe
+                    src="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd"
+                    width="100%"
+                    height="100%"
+                    className="border-0"
+                    allow="microphone"
+                ></iframe>
+            </div>
+        </DialogContent>
+    </Dialog>
+    </>
   );
 }
