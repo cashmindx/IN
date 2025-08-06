@@ -25,12 +25,15 @@ export function HeroSection() {
     setIsRinging(true);
     setShowConnectButton(false);
 
-    if (!audioRef.current) {
-      audioRef.current = new Audio('/phone-ringing.mp3');
-      audioRef.current.loop = true;
+    if (typeof Audio !== 'undefined') {
+        if (!audioRef.current) {
+            audioRef.current = new Audio('/phone-ringing.mp3');
+            audioRef.current.loop = true;
+        }
+        
+        audioRef.current.play().catch(e => console.error("Audio play failed:", e));
     }
-    
-    audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+
 
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -117,7 +120,7 @@ export function HeroSection() {
       </section>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
-        <DialogContent className={cn("p-0 border-0 max-w-md flex flex-col h-auto")}>
+        <DialogContent className={cn("p-0 border-0 max-w-md flex flex-col h-[30rem]")}>
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
               {isRinging ? 'Calling Natalie...' : 'Live Call with Natalie'}
@@ -130,14 +133,18 @@ export function HeroSection() {
           </DialogHeader>
           <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg p-6">
             <div className={cn("flex flex-col items-center gap-4 text-center w-full h-full")}>
-              <div className="relative mb-4">
-                <Avatar className="w-24 h-24">
-                  <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
-                  <AvatarFallback>N</AvatarFallback>
-                </Avatar>
-                {isRinging && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
-              </div>
-              {isRinging && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
+             {!showConnectButton && (
+                <>
+                    <div className="relative mb-4">
+                        <Avatar className="w-24 h-24">
+                        <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
+                        <AvatarFallback>N</AvatarFallback>
+                        </Avatar>
+                        {isRinging && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
+                    </div>
+                    {isRinging && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
+                </>
+             )}
               {showConnectButton && (
                   <Button onClick={handleConnectCall} size="lg">
                     <Phone className="mr-2" />
