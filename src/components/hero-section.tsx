@@ -14,8 +14,7 @@ import { Loader2 } from 'lucide-react';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connecting' | 'connected' | 'loading'>('idle');
-  const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'loading' | 'connected'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -24,7 +23,6 @@ export function HeroSection() {
   const handleCallClick = () => {
     setDialogOpen(true);
     setCallState('ringing');
-    setIframeLoaded(false);
 
     if (typeof Audio !== 'undefined') {
       if (!audioRef.current) {
@@ -32,10 +30,6 @@ export function HeroSection() {
         audioRef.current.loop = true;
       }
       audioRef.current.play().catch(e => console.error("Audio play failed:", e));
-    }
-
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
     }
     
     timerRef.current = setTimeout(() => {
@@ -66,9 +60,8 @@ export function HeroSection() {
       }
       if (audioRef.current) {
         audioRef.current.pause();
-        audioRef.current.currentTime = 0;
       }
-    }
+    };
   }, []);
 
   return (
@@ -136,26 +129,26 @@ export function HeroSection() {
                     <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
                 </div>
              )}
-              {(callState === 'loading' || callState === 'connected') && (
-                <>
-                  {callState === 'loading' && !iframeLoaded && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-background z-10">
-                        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    </div>
-                  )}
+              {callState === 'loading' && (
+                  <div className="flex flex-col items-center gap-4 text-center">
+                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                      <p className="text-lg font-medium">Connecting...</p>
+                  </div>
+              )}
+              {callState === 'loading' && (
                   <iframe
                     src={elevenLabsUrl}
-                    className={cn(
-                        "w-full h-full border-0 rounded-b-lg",
-                        callState === 'loading' && !iframeLoaded ? 'opacity-0' : 'opacity-100 transition-opacity'
-                    )}
-                    onLoad={() => {
-                        setIframeLoaded(true);
-                        setCallState('connected');
-                    }}
+                    className="w-0 h-0 opacity-0"
+                    onLoad={() => setCallState('connected')}
                     allow="microphone"
                   />
-                </>
+              )}
+               {callState === 'connected' && (
+                  <iframe
+                    src={elevenLabsUrl}
+                    className="w-full h-full border-0 rounded-b-lg"
+                    allow="microphone"
+                  />
               )}
           </div>
         </DialogContent>
