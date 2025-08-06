@@ -73,8 +73,7 @@ export function PricingSection() {
     const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
 
     const renderPayPalButtons = (plan: Plan) => {
-      const paypal = window.paypal;
-      if (!paypal || !paypal.Buttons) {
+      if (typeof window === 'undefined' || !window.paypal || !window.paypal.Buttons) {
         toast({
           variant: 'destructive',
           title: 'PayPal Error',
@@ -90,12 +89,12 @@ export function PricingSection() {
         buttonContainer.innerHTML = '';
       }
       
-      paypal.Buttons({
+      window.paypal.Buttons({
           style: {
               layout: 'vertical',
               color:  'gold',
               shape:  'rect',
-              label:  'paypal'
+              label:  'pay'
           },
           createOrder: (data, actions) => {
               return actions.order.create({
@@ -152,7 +151,7 @@ export function PricingSection() {
 
         try {
             await loadScript({
-                clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID!,
+                clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || 'test',
                 currency: 'USD',
                 'disable-funding': 'paylater,venmo',
                 'enable-funding': 'paypal,card'
@@ -223,7 +222,7 @@ export function PricingSection() {
                     className="w-full" 
                     variant={plan.popular ? 'default' : 'outline'} 
                     onClick={() => handlePlanClick(plan)}
-                    disabled={isLoading === plan.priceId}
+                    disabled={!!isLoading}
                   >
                     {isLoading === plan.priceId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     {plan.buttonText}
