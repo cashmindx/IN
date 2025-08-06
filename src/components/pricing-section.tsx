@@ -1,11 +1,10 @@
-
 'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import { loadScript } from '@paypal/paypal-js';
 import { useToast } from '@/hooks/use-toast';
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -71,70 +70,7 @@ export function PricingSection() {
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState<string | null>(null);
     const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
-
-    const renderPayPalButtons = (plan: Plan) => {
-      if (typeof window === 'undefined' || !window.paypal || !window.paypal.Buttons) {
-        toast({
-          variant: 'destructive',
-          title: 'PayPal Error',
-          description: 'PayPal SDK not loaded correctly.',
-        });
-        return;
-      }
-
-      const buttonContainerId = `paypal-button-container-${plan.priceId}`;
-      const buttonContainer = document.getElementById(buttonContainerId);
-      
-      if(buttonContainer) {
-        buttonContainer.innerHTML = '';
-      }
-      
-      window.paypal.Buttons({
-          style: {
-              layout: 'vertical',
-              color:  'gold',
-              shape:  'rect',
-              label:  'pay'
-          },
-          createOrder: (data, actions) => {
-              return actions.order.create({
-                  purchase_units: [
-                      {
-                          description: `${plan.name} Plan`,
-                          amount: {
-                              value: plan.price.replace('$', ''),
-                              currency_code: 'USD',
-                          },
-                      },
-                  ],
-              });
-          },
-          onApprove: async (data, actions) => {
-              if (actions.order) {
-                  const details = await actions.order.capture();
-                  console.log('Payment successful:', details);
-                  toast({
-                      title: 'Payment Successful',
-                      description: 'Your plan has been activated.',
-                  });
-                  setSelectedPlanId(null);
-              }
-          },
-          onError: (err) => {
-              console.error('PayPal Error:', err);
-              toast({
-                  variant: 'destructive',
-                  title: 'Payment Failed',
-                  description: 'There was an error processing your payment. Please try again.',
-              });
-               setSelectedPlanId(null);
-          },
-          onCancel: () => {
-              setSelectedPlanId(null);
-          }
-      }).render(`#${buttonContainerId}`);
-    }
-
+    const paypalRef = useRef<HTMLDivElement>(null);
 
     const handlePlanClick = async (plan: Plan) => {
         if (!plan.priceId) {
@@ -146,20 +82,75 @@ export function PricingSection() {
             setSelectedPlanId(null);
             return;
         }
+        
+        setSelectedPlanId(plan.priceId);
+    };
 
-        setIsLoading(plan.priceId);
+    useEffect(() => {
+      const renderPayPalButtons = async () => {
+        const plan = plans.find(p => p.priceId === selectedPlanId);
+        if (!plan || !selectedPlanId || !paypalRef.current) {
+          return;
+        }
 
+        setIsLoading(selectedPlanId);
+        paypalRef.current.innerHTML = '';
+        
         try {
-            await loadScript({
-                clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || 'test',
-                currency: 'USD',
-                'disable-funding': 'paylater,venmo',
-                'enable-funding': 'paypal,card'
+          const paypal = await loadScript({
+              clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || 'AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4',
+              currency: 'USD',
+              'disable-funding': 'paylater,venmo',
+          });
+
+          if (paypal && paypal.Buttons) {
+            paypal.Buttons({
+              style: {
+                  layout: 'vertical',
+                  color: 'gold',
+                  shape: 'rect',
+                  label: 'pay'
+              },
+              createOrder: (data, actions) => {
+                  return actions.order.create({
+                      purchase_units: [
+                          {
+                              description: `${plan.name} Plan`,
+                              amount: {
+                                  value: plan.price.replace('$', ''),
+                                  currency_code: 'USD',
+                              },
+                          },
+                      ],
+                  });
+              },
+              onApprove: async (data, actions) => {
+                  if (actions.order) {
+                      const details = await actions.order.capture();
+                      console.log('Payment successful:', details);
+                      toast({
+                          title: 'Payment Successful',
+                          description: 'Your plan has been activated.',
+                      });
+                      setSelectedPlanId(null);
+                  }
+              },
+              onError: (err) => {
+                  console.error('PayPal Error:', err);
+                  toast({
+                      variant: 'destructive',
+                      title: 'Payment Failed',
+                      description: 'There was an error processing your payment. Please try again.',
+                  });
+                  setSelectedPlanId(null);
+              },
+              onCancel: () => {
+                  setSelectedPlanId(null);
+              }
+            }).render(paypalRef.current).catch(err => {
+              console.error('PayPal render error:', err);
             });
-            setSelectedPlanId(plan.priceId);
-            // We need a timeout to let react render the container for paypal buttons
-            setTimeout(() => renderPayPalButtons(plan), 0);
-            
+          }
         } catch (error) {
             console.error('PayPal Error:', error);
             toast({
@@ -168,9 +159,15 @@ export function PricingSection() {
                 description: 'Could not connect to PayPal. Please try again later.',
             });
         } finally {
-          setIsLoading(null);
+            setIsLoading(null);
         }
-    };
+      };
+
+      if (selectedPlanId) {
+        renderPayPalButtons();
+      }
+
+    }, [selectedPlanId, toast]);
 
     return (
       <section id="pricing" className="container py-24 sm:py-32">
@@ -212,17 +209,19 @@ export function PricingSection() {
               </CardContent>
               <CardFooter className="flex-col items-stretch">
                 {selectedPlanId === plan.priceId ? (
-                  <div id={`paypal-button-container-${plan.priceId}`} className="w-full">
-                    <div className="flex justify-center items-center p-8">
-                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                    </div>
-                  </div>
+                   <div ref={paypalRef} className="w-full">
+                     {isLoading === plan.priceId && (
+                       <div className="flex justify-center items-center p-8">
+                         <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                       </div>
+                     )}
+                   </div>
                 ) : (
                   <Button 
                     className="w-full" 
                     variant={plan.popular ? 'default' : 'outline'} 
                     onClick={() => handlePlanClick(plan)}
-                    disabled={!!isLoading}
+                    disabled={!!isLoading && isLoading !== plan.priceId}
                   >
                     {isLoading === plan.priceId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                     {plan.buttonText}
