@@ -23,14 +23,15 @@ export function HeroSection() {
     setDialogOpen(true);
     setCallState('ringing');
 
+    // Ensure Audio context is available
     if (typeof Audio !== 'undefined') {
-      if (!audioRef.current) {
-        audioRef.current = new Audio('https://storage.googleapis.com/studioprod-5116a.appspot.com/phone-ringing-129352.mp3');
-        audioRef.current.loop = true;
-      }
+      // Use a public URL for the ringing sound
+      audioRef.current = new Audio('https://storage.googleapis.com/studioprod-5116a.appspot.com/phone-ringing-129352.mp3');
+      audioRef.current.loop = true;
       audioRef.current.play().catch(e => console.error("Audio play failed:", e));
     }
     
+    // Set a timer to transition to the 'connected' state
     timerRef.current = setTimeout(() => {
         setCallState('connected');
         if (audioRef.current) {
