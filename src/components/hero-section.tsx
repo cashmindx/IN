@@ -16,6 +16,7 @@ export function HeroSection() {
   const [isRinging, setIsRinging] = useState(false);
   const [showCall, setShowCall] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleCallClick = () => {
     setDialogOpen(true);
@@ -23,10 +24,15 @@ export function HeroSection() {
     setShowCall(false);
 
     if (audioRef.current) {
+      audioRef.current.currentTime = 0;
       audioRef.current.play().catch(e => console.error("Audio play failed:", e));
     }
 
-    const timer = setTimeout(() => {
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
+    
+    timerRef.current = setTimeout(() => {
       setIsRinging(false);
       setShowCall(true);
       if (audioRef.current) {
@@ -34,8 +40,6 @@ export function HeroSection() {
         audioRef.current.currentTime = 0;
       }
     }, 5000);
-
-    return () => clearTimeout(timer);
   };
   
   const handleCloseDialog = () => {
@@ -46,13 +50,22 @@ export function HeroSection() {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
+    if (timerRef.current) {
+      clearTimeout(timerRef.current);
+    }
   }
   
   useEffect(() => {
-    // Initialize audio element on client side
-    if (typeof Audio !== 'undefined') {
+    // Initialize audio element on client side and only once
+    if (typeof Audio !== 'undefined' && !audioRef.current) {
         audioRef.current = new Audio('/phone-ringing.mp3');
         audioRef.current.loop = true;
+    }
+    // Cleanup timer on component unmount
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
     }
   }, []);
 
