@@ -21,7 +21,7 @@ export function HeroSection() {
 
   useEffect(() => {
     // Initialize audio only on the client side
-    if (typeof Audio !== 'undefined' && !audioRef.current) {
+    if (typeof window !== 'undefined' && !audioRef.current) {
         audioRef.current = new Audio('https://storage.googleapis.com/studioprod-5116a.appspot.com/phone-ringing-129352.mp3');
         audioRef.current.loop = true;
     }
