@@ -5,6 +5,7 @@ import { PricingSection } from "@/components/pricing-section";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { TestimonialsSection } from "@/components/testimonials-section";
+import { Toaster } from "@/components/ui/toaster";
 
 
 export default function Home() {
@@ -19,6 +20,7 @@ export default function Home() {
         <TestimonialsSection />
       </main>
       <SiteFooter />
+      <Toaster />
     </div>
   );
 }
