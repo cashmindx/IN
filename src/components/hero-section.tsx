@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connected'>('idle');
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connected' | 'post-ring'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -32,7 +32,7 @@ export function HeroSection() {
     }
     
     timerRef.current = setTimeout(() => {
-      setCallState('connected');
+      setCallState('post-ring');
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
@@ -40,6 +40,11 @@ export function HeroSection() {
     }, 5000);
   };
   
+  const handleConnectCall = () => {
+    window.open(elevenLabsUrl, '_blank');
+    handleCloseDialog();
+  }
+
   const handleCloseDialog = () => {
     setDialogOpen(false);
     setCallState('idle');
@@ -115,7 +120,7 @@ export function HeroSection() {
                 </button>
             </DialogClose>
           </DialogHeader>
-            {callState === 'ringing' && (
+            {(callState === 'ringing' || callState === 'post-ring') && (
                 <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative">
                     <div className="flex flex-col items-center gap-4 text-center">
                         <div className="relative mb-4">
@@ -123,9 +128,18 @@ export function HeroSection() {
                             <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
                             <AvatarFallback>N</AvatarFallback>
                             </Avatar>
-                            <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
+                            {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
                         </div>
-                        <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
+                        {callState === 'ringing' && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
+                        {callState === 'post-ring' && (
+                            <div className='flex flex-col gap-4 items-center'>
+                                <p className="text-lg font-medium">Ready to connect?</p>
+                                <Button onClick={handleConnectCall}>
+                                    <Phone className="mr-2"/>
+                                    Connect to Call
+                                </Button>
+                            </div>
+                        )}
                     </div>
                 </div>
             )}
