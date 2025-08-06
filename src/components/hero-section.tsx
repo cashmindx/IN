@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'live'>('idle');
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'live' | 'connect'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -22,7 +22,7 @@ export function HeroSection() {
   useEffect(() => {
     // Initialize audio only on the client side
     if (typeof window !== 'undefined' && !audioRef.current) {
-        audioRef.current = new Audio('https://storage.googleapis.com/studioprod-5116a.appspot.com/phone-ringing-129352.mp3');
+        audioRef.current = new Audio('/phone-ringing.mp3');
         audioRef.current.loop = true;
     }
 
@@ -44,19 +44,17 @@ export function HeroSection() {
     
     audioRef.current?.play().catch(e => console.error("Audio play failed:", e));
     
-    // Set a timer to transition to the 'live' state after 9 seconds
     timerRef.current = setTimeout(() => {
-        setCallState('live');
+        setCallState('connect');
         if (audioRef.current) {
           audioRef.current.pause();
           audioRef.current.currentTime = 0;
         }
-    }, 9000);
+    }, 5000);
   };
   
   const handleCloseDialog = () => {
     setDialogOpen(false);
-    // Use a short timeout to prevent UI flicker as the dialog closes
     setTimeout(() => {
         setCallState('idle');
     }, 300);
@@ -69,6 +67,11 @@ export function HeroSection() {
       clearTimeout(timerRef.current);
     }
   }
+
+  const handleConnectClick = () => {
+    window.open(elevenLabsUrl, '_blank');
+    handleCloseDialog();
+  };
 
   return (
     <>
@@ -117,6 +120,7 @@ export function HeroSection() {
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
               {callState === 'ringing' && 'Calling Natalie...'}
+              {callState === 'connect' && 'Ready to Connect?'}
               {callState === 'live' && 'Live Call with Natalie'}
             </DialogTitle>
              <DialogClose asChild>
@@ -138,6 +142,18 @@ export function HeroSection() {
                     <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
                 </div>
              )}
+            {callState === 'connect' && (
+                 <div className="w-full h-full flex flex-col items-center justify-center text-center gap-6">
+                    <Avatar className="w-24 h-24">
+                        <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
+                        <AvatarFallback>N</AvatarFallback>
+                    </Avatar>
+                    <p>Click the button below to start your live call with Natalie in a new tab.</p>
+                    <Button onClick={handleConnectClick} size="lg">
+                        Connect to Call
+                    </Button>
+                </div>
+            )}
             {callState === 'live' && (
                  <div className="w-full h-full flex flex-col items-center justify-center">
                     <iframe
