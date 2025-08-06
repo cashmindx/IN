@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connected' | 'connect_prompt'>('idle');
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connect_prompt' | 'connected'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
