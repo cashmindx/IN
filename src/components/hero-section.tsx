@@ -4,9 +4,23 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Check } from 'lucide-react';
+import { Check, Phone } from 'lucide-react';
+import { useState } from 'react';
 
 export function HeroSection() {
+    const [isRinging, setIsRinging] = useState(false);
+
+    const handleCallClick = () => {
+        setIsRinging(true);
+        const audio = new Audio('/phone-ringing.mp3');
+        audio.play();
+
+        setTimeout(() => {
+            window.open('https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd', '_blank');
+            setIsRinging(false);
+        }, 5000);
+    };
+
   return (
     <section className="container grid lg:grid-cols-2 gap-12 items-center py-24 sm:py-32">
       <div className="flex flex-col gap-6 items-start">
@@ -27,10 +41,15 @@ export function HeroSection() {
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Receive proven, tailor-made business strategies</li>
         </ul>
         <div className="flex flex-wrap gap-4">
-          <Button size="lg" asChild>
-            <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd" target="_blank" rel="noopener noreferrer">
-                Call with Natalie
-            </Link>
+          <Button size="lg" onClick={handleCallClick} disabled={isRinging}>
+            {isRinging ? (
+                <>
+                <Phone className="animate-shake" />
+                Calling...
+                </>
+            ) : (
+                'Call with Natalie'
+            )}
           </Button>
           <Button size="lg" variant="outline" asChild>
             <Link href="#chat">Chat with Natalie and let's strategize</Link>
