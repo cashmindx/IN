@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'live'>('idle');
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'readyToConnect'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -45,7 +45,7 @@ export function HeroSection() {
     audioRef.current?.play().catch(e => console.error("Audio play failed:", e));
     
     timerRef.current = setTimeout(() => {
-        setCallState('live');
+        setCallState('readyToConnect');
         if (audioRef.current) {
           audioRef.current.pause();
           audioRef.current.currentTime = 0;
@@ -115,7 +115,7 @@ export function HeroSection() {
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
               {callState === 'ringing' && 'Calling Natalie...'}
-              {callState === 'live' && 'Live Call with Natalie'}
+              {callState === 'readyToConnect' && 'Live Call with Natalie'}
             </DialogTitle>
              <DialogClose asChild>
                 <button onClick={handleCloseDialog} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80 z-20">
@@ -136,13 +136,21 @@ export function HeroSection() {
                     <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
                 </div>
              )}
-            {callState === 'live' && (
-                 <div className="w-full h-full flex flex-col items-center justify-center">
-                    <iframe
-                        src={elevenLabsUrl}
-                        className="w-full h-full border-0 rounded-lg"
-                        allow="microphone"
-                    ></iframe>
+            {callState === 'readyToConnect' && (
+                <div className="flex flex-col items-center gap-6 text-center">
+                    <Avatar className="w-24 h-24">
+                        <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
+                        <AvatarFallback>N</AvatarFallback>
+                    </Avatar>
+                    <div className="space-y-1">
+                        <p className="font-semibold">Your call is ready.</p>
+                        <p className="text-sm text-muted-foreground">Click below to start the conversation.</p>
+                    </div>
+                    <Button asChild size="lg">
+                        <a href={elevenLabsUrl} target="_blank" rel="noopener noreferrer" onClick={handleCloseDialog}>
+                            <Phone className="mr-2" /> Connect to Call
+                        </a>
+                    </Button>
                 </div>
             )}
             </div>
