@@ -146,11 +146,12 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
           <div ref={messagesEndRef} />
         </div>
         <div className="p-4 border-t bg-background">
-          <form onSubmit={handleSendMessage} className="flex gap-2">
+          <form onSubmit={handleSendMessage} className="flex items-center gap-2">
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask a business question..."
+              className="flex-grow"
               disabled={isLoading}
             />
             <Button type="submit" disabled={isLoading}>
