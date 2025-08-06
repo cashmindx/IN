@@ -25,7 +25,7 @@ export function HeroSection() {
 
     if (typeof Audio !== 'undefined') {
       if (!audioRef.current) {
-        audioRef.current = new Audio('/phone-ringing.mp3');
+        audioRef.current = new Audio('https://storage.googleapis.com/studioprod-5116a.appspot.com/phone-ringing-129352.mp3');
         audioRef.current.loop = true;
       }
       audioRef.current.play().catch(e => console.error("Audio play failed:", e));
@@ -38,6 +38,11 @@ export function HeroSection() {
         audioRef.current.currentTime = 0;
       }
     }, 5000);
+  };
+  
+  const handleConnectCall = () => {
+    window.open(elevenLabsUrl, '_blank');
+    handleCloseDialog();
   };
   
   const handleCloseDialog = () => {
@@ -120,31 +125,27 @@ export function HeroSection() {
                 </button>
             </DialogClose>
           </DialogHeader>
-            {callState === 'ringing' && (
-                <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative">
-                    <div className="flex flex-col items-center gap-4 text-center">
-                        <div className="relative mb-4">
-                            <Avatar className="w-24 h-24">
-                            <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
-                            <AvatarFallback>N</AvatarFallback>
-                            </Avatar>
-                            <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
-                        </div>
-                        <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
-                    </div>
+            <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative">
+              <div className="flex flex-col items-center gap-4 text-center">
+                <div className="relative mb-4">
+                    <Avatar className="w-24 h-24">
+                    <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
+                    <AvatarFallback>N</AvatarFallback>
+                    </Avatar>
+                    {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
                 </div>
-            )}
-            
-            {callState === 'connected' && (
-                <div className="flex-grow bg-white rounded-b-lg overflow-hidden">
-                    <iframe 
-                        src={elevenLabsUrl}
-                        className="w-full h-full border-0"
-                        allow="microphone"
-                        >
-                    </iframe>
-                </div>
-            )}
+                {callState === 'ringing' && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
+                {callState === 'connected' && (
+                  <div className="flex flex-col items-center gap-4 text-center">
+                    <p className="text-lg font-medium">Ready to connect?</p>
+                    <Button onClick={handleConnectCall}>
+                        <Phone className="mr-2"/>
+                        Connect to Call
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
         </DialogContent>
       </Dialog>
     </>
