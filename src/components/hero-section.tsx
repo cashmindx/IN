@@ -17,11 +17,15 @@ export function HeroSection() {
   const [showCall, setShowCall] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const [iframeSrc, setIframeSrc] = useState('');
+
+  const elevenLabsUrl = "https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd";
 
   const handleCallClick = () => {
     setDialogOpen(true);
     setIsRinging(true);
     setShowCall(false);
+    setIframeSrc(''); // Reset iframe src
 
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
@@ -35,6 +39,7 @@ export function HeroSection() {
     timerRef.current = setTimeout(() => {
       setIsRinging(false);
       setShowCall(true);
+      setIframeSrc(elevenLabsUrl); // Set iframe src to load content
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
@@ -46,6 +51,7 @@ export function HeroSection() {
     setDialogOpen(false);
     setIsRinging(false);
     setShowCall(false);
+    setIframeSrc('');
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -56,12 +62,10 @@ export function HeroSection() {
   }
   
   useEffect(() => {
-    // Initialize audio element on client side and only once
-    if (typeof Audio !== 'undefined' && !audioRef.current) {
+    if (!audioRef.current) {
         audioRef.current = new Audio('/phone-ringing.mp3');
         audioRef.current.loop = true;
     }
-    // Cleanup timer on component unmount
     return () => {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
@@ -138,9 +142,9 @@ export function HeroSection() {
                 <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
               </div>
             )}
-            {showCall && (
+            {showCall && iframeSrc && (
               <iframe
-                src="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd"
+                src={iframeSrc}
                 allow="microphone"
                 className="w-full h-full border-0"
               ></iframe>
