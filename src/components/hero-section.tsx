@@ -14,7 +14,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isRinging, setIsRinging] = useState(false);
-  const [showCallInterface, setShowCallInterface] = useState(false);
+  const [showConnectButton, setShowConnectButton] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -23,7 +23,7 @@ export function HeroSection() {
   const handleCallClick = () => {
     setDialogOpen(true);
     setIsRinging(true);
-    setShowCallInterface(false);
+    setShowConnectButton(false);
 
     if (audioRef.current) {
       audioRef.current.currentTime = 0;
@@ -36,7 +36,7 @@ export function HeroSection() {
     
     timerRef.current = setTimeout(() => {
         setIsRinging(false);
-        setShowCallInterface(true);
+        setShowConnectButton(true);
         if (audioRef.current) {
           audioRef.current.pause();
           audioRef.current.currentTime = 0;
@@ -47,7 +47,7 @@ export function HeroSection() {
   const handleCloseDialog = () => {
     setDialogOpen(false);
     setIsRinging(false);
-    setShowCallInterface(false);
+    setShowConnectButton(false);
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -55,6 +55,11 @@ export function HeroSection() {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
+  }
+
+  const handleConnectCall = () => {
+    window.open(elevenLabsUrl, '_blank');
+    handleCloseDialog();
   }
   
   useEffect(() => {
@@ -114,7 +119,7 @@ export function HeroSection() {
       </section>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
-        <DialogContent className="p-0 border-0 max-w-md h-[70vh] flex flex-col">
+        <DialogContent className="p-0 border-0 max-w-md h-[40vh] flex flex-col">
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
               {isRinging ? 'Calling Natalie...' : 'Live Call with Natalie'}
@@ -125,27 +130,26 @@ export function HeroSection() {
                 </button>
             </DialogClose>
           </DialogHeader>
-          <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg p-0">
-            {isRinging && (
-              <div className="flex flex-col items-center gap-4">
-                <div className="relative">
-                  <Avatar className="w-24 h-24">
-                    <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
-                    <AvatarFallback>N</AvatarFallback>
-                  </Avatar>
-                   <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
-                </div>
-                <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
+          <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg p-6">
+            <div className="flex flex-col items-center gap-4 text-center">
+              <div className="relative mb-4">
+                <Avatar className="w-24 h-24">
+                  <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
+                  <AvatarFallback>N</AvatarFallback>
+                </Avatar>
+                {isRinging && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
               </div>
-            )}
-            {showCallInterface && (
-                 <iframe
-                    src={elevenLabsUrl}
-                    width="100%"
-                    height="100%"
-                    className="rounded-b-lg"
-                 ></iframe>
-            )}
+              {isRinging && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
+              {showConnectButton && (
+                <>
+                  <p className="text-muted-foreground">Natalie is ready to talk.</p>
+                  <Button onClick={handleConnectCall} size="lg">
+                    <Phone className="mr-2" />
+                    Connect Call
+                  </Button>
+                </>
+              )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
