@@ -1,12 +1,13 @@
 
+
 'use client';
 
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Check, Phone, X } from 'lucide-react';
-import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useState, useEffect, useRef } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 
 export function HeroSection() {
@@ -14,47 +15,67 @@ export function HeroSection() {
     const [isCallActive, setIsCallActive] = useState(false);
     const [dialogOpen, setDialogOpen] = useState(false);
     const [iframeSrc, setIframeSrc] = useState('');
-    const audioRef = useState<HTMLAudioElement | null>(null);
+    const audioRef = useRef<HTMLAudioElement | null>(null);
+    const callTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
     const handleCallClick = () => {
-        setIsRinging(true);
         setDialogOpen(true);
+        setIsRinging(true);
         
-        const audio = new Audio('/phone-ringing.mp3');
-        audioRef.current = audio;
-        audio.play().catch(error => {
+        if (!audioRef.current) {
+            audioRef.current = new Audio('/phone-ringing.mp3');
+        }
+        
+        audioRef.current.loop = true;
+        audioRef.current.play().catch(error => {
             console.error("Audio playback failed:", error);
         });
 
-        setTimeout(() => {
-            if (audioRef.current && !audioRef.current.paused) {
-                setIsRinging(false);
-                setIsCallActive(true);
-                setIframeSrc("https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd");
-            }
+        if (callTimeoutRef.current) {
+            clearTimeout(callTimeoutRef.current);
+        }
+
+        callTimeoutRef.current = setTimeout(() => {
+            setIsRinging(false);
+            setIsCallActive(true);
+            setIframeSrc("https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd");
         }, 5000);
     };
 
-    const handleCloseDialog = () => {
+    const stopRinging = () => {
         if (audioRef.current) {
             audioRef.current.pause();
             audioRef.current.currentTime = 0;
-            audioRef.current = null;
         }
-        setDialogOpen(false);
-        setIsRinging(false);
-        setIsCallActive(false);
-        setIframeSrc('');
-    };
+        if (callTimeoutRef.current) {
+            clearTimeout(callTimeoutRef.current);
+            callTimeoutRef.current = null;
+        }
+    }
+
+    const handleOpenChange = (open: boolean) => {
+        setDialogOpen(open);
+        if (!open) {
+            stopRinging();
+            setIsRinging(false);
+            setIsCallActive(false);
+            setIframeSrc('');
+        }
+    }
 
     useEffect(() => {
+        if (!isRinging) {
+            stopRinging();
+        }
+    }, [isRinging]);
+    
+    useEffect(() => {
+        // Cleanup on unmount
         return () => {
-            // Cleanup audio when component unmounts
-            if (audioRef.current) {
-                audioRef.current.pause();
-            }
+            stopRinging();
         };
     }, []);
+
 
   return (
     <>
@@ -77,9 +98,9 @@ export function HeroSection() {
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Receive proven, tailor-made business strategies</li>
         </ul>
         <div className="flex flex-wrap gap-4">
-          <Button size="lg" onClick={handleCallClick} disabled={isRinging || isCallActive}>
-            <Phone className={cn({"animate-shake": isRinging, "mr-2": !isRinging})} />
-            {isRinging ? 'Calling...' : isCallActive ? 'Call in Progress' : 'Call with Natalie'}
+          <Button size="lg" onClick={handleCallClick}>
+            <Phone className={cn({"animate-shake": isRinging, "mr-2": true})} />
+            {isRinging ? 'Calling...' : isCallActive && dialogOpen ? 'Call in Progress' : 'Call with Natalie'}
           </Button>
           <Button size="lg" variant="outline" asChild>
             <Link href="#chat">Chat with Natalie and let's strategize</Link>
@@ -96,7 +117,7 @@ export function HeroSection() {
       />
     </section>
     
-    <Dialog open={dialogOpen} onOpenChange={handleCloseDialog}>
+    <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
         <DialogContent className="p-0 border-0 max-w-md h-[70vh] flex flex-col">
             <DialogHeader className="p-4 pb-0">
                 <DialogTitle className="text-center">
@@ -122,9 +143,11 @@ export function HeroSection() {
                     ></iframe>
                 )}
             </div>
-             <button onClick={handleCloseDialog} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80">
-                <X className="w-5 h-5" />
-            </button>
+             <DialogClose asChild>
+                <button onClick={() => handleOpenChange(false)} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80">
+                    <X className="w-5 h-5" />
+                </button>
+            </DialogClose>
         </DialogContent>
     </Dialog>
     </>
