@@ -4,24 +4,57 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Check, Phone } from 'lucide-react';
+import { Check, Phone, X } from 'lucide-react';
 import { useState, useEffect } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 
 export function HeroSection() {
     const [isRinging, setIsRinging] = useState(false);
+    const [isCallActive, setIsCallActive] = useState(false);
+    const [dialogOpen, setDialogOpen] = useState(false);
+    const [iframeSrc, setIframeSrc] = useState('');
+    const audioRef = useState<HTMLAudioElement | null>(null);
 
     const handleCallClick = () => {
         setIsRinging(true);
+        setDialogOpen(true);
+        
         const audio = new Audio('/phone-ringing.mp3');
+        audioRef.current = audio;
         audio.play().catch(error => {
             console.error("Audio playback failed:", error);
         });
 
         setTimeout(() => {
-            setIsRinging(false);
-            window.open("https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd", "_blank");
+            if (audioRef.current && !audioRef.current.paused) {
+                setIsRinging(false);
+                setIsCallActive(true);
+                setIframeSrc("https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd");
+            }
         }, 5000);
     };
+
+    const handleCloseDialog = () => {
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current.currentTime = 0;
+            audioRef.current = null;
+        }
+        setDialogOpen(false);
+        setIsRinging(false);
+        setIsCallActive(false);
+        setIframeSrc('');
+    };
+
+    useEffect(() => {
+        return () => {
+            // Cleanup audio when component unmounts
+            if (audioRef.current) {
+                audioRef.current.pause();
+            }
+        };
+    }, []);
 
   return (
     <>
@@ -44,18 +77,9 @@ export function HeroSection() {
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Receive proven, tailor-made business strategies</li>
         </ul>
         <div className="flex flex-wrap gap-4">
-          <Button size="lg" onClick={handleCallClick} disabled={isRinging}>
-            {isRinging ? (
-                <>
-                <Phone className="animate-shake" />
-                Calling...
-                </>
-            ) : (
-                <>
-                <Phone className="mr-2"/>
-                Call with Natalie
-                </>
-            )}
+          <Button size="lg" onClick={handleCallClick} disabled={isRinging || isCallActive}>
+            <Phone className={cn({"animate-shake": isRinging, "mr-2": !isRinging})} />
+            {isRinging ? 'Calling...' : isCallActive ? 'Call in Progress' : 'Call with Natalie'}
           </Button>
           <Button size="lg" variant="outline" asChild>
             <Link href="#chat">Chat with Natalie and let's strategize</Link>
@@ -71,6 +95,38 @@ export function HeroSection() {
         data-ai-hint="futuristic business meeting"
       />
     </section>
+    
+    <Dialog open={dialogOpen} onOpenChange={handleCloseDialog}>
+        <DialogContent className="p-0 border-0 max-w-md h-[70vh] flex flex-col">
+            <DialogHeader className="p-4 pb-0">
+                <DialogTitle className="text-center">
+                    {isRinging && "Connecting to Natalie..."}
+                    {isCallActive && "Live Call with Natalie"}
+                </DialogTitle>
+            </DialogHeader>
+            <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg">
+                {isRinging && (
+                    <div className="flex flex-col items-center gap-4">
+                         <div className="relative">
+                            <div className="absolute inset-0 bg-primary/20 rounded-full animate-ping"></div>
+                            <Phone className="w-16 h-16 text-primary" />
+                        </div>
+                        <p className="text-muted-foreground">Ringing...</p>
+                    </div>
+                )}
+                {isCallActive && iframeSrc && (
+                    <iframe
+                        src={iframeSrc}
+                        className="w-full h-full border-0"
+                        allow="microphone"
+                    ></iframe>
+                )}
+            </div>
+             <button onClick={handleCloseDialog} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80">
+                <X className="w-5 h-5" />
+            </button>
+        </DialogContent>
+    </Dialog>
     </>
   );
 }
