@@ -21,10 +21,10 @@ export function HeroSection() {
             Get personalized business strategies, step-by-step guidance, and expert advice to start, scale, and succeed—whether you’re starting from scratch or taking your current business to the next level.
         </p>
         <ul className="space-y-2 text-muted-foreground">
-            <li className="flex items-center gap-2">💡 Turn your hobby into profit</li>
-            <li className="flex items-center gap-2">📈 Increase customers & revenue</li>
-            <li className="flex items-center gap-2">💤 Build income that works 24/7</li>
-            <li className="flex items-center gap-2">🎯 Proven strategies tailored to you</li>
+            <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Transform your interests into profitable ventures</li>
+            <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Drive customer acquisition and revenue growth</li>
+            <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Develop sustainable passive income streams</li>
+            <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Receive proven, tailor-made business strategies</li>
         </ul>
         <div className="flex flex-wrap gap-4">
           <Button size="lg" asChild>
