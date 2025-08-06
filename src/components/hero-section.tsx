@@ -10,11 +10,10 @@ import { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Loader2 } from 'lucide-react';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'loading' | 'connected'>('idle');
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'ready'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -33,7 +32,7 @@ export function HeroSection() {
     }
     
     timerRef.current = setTimeout(() => {
-      setCallState('loading');
+      setCallState('ready');
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
@@ -51,6 +50,11 @@ export function HeroSection() {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
     }
+  }
+
+  const handleConnectClick = () => {
+    window.open(elevenLabsUrl, '_blank');
+    handleCloseDialog();
   }
 
   useEffect(() => {
@@ -105,7 +109,7 @@ export function HeroSection() {
       </section>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
-        <DialogContent className={cn("p-0 border-0 max-w-md flex flex-col h-[30rem] w-[90%]")}>
+        <DialogContent className={cn("p-0 border-0 max-w-sm flex flex-col h-[28rem] w-[90%]")}>
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
               {callState === 'ringing' ? 'Calling Natalie...' : 'Live Call with Natalie'}
@@ -116,40 +120,31 @@ export function HeroSection() {
                 </button>
             </DialogClose>
           </DialogHeader>
-          <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg p-6 relative">
-             {callState === 'ringing' && (
-                <div className="flex flex-col items-center gap-4 text-center">
-                    <div className="relative mb-4">
-                        <Avatar className="w-24 h-24">
-                        <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
-                        <AvatarFallback>N</AvatarFallback>
-                        </Avatar>
-                        <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
-                    </div>
-                    <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
+          <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative">
+             <div className="flex flex-col items-center gap-4 text-center">
+                <div className="relative mb-4">
+                    <Avatar className="w-24 h-24">
+                    <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
+                    <AvatarFallback>N</AvatarFallback>
+                    </Avatar>
+                    {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
                 </div>
-             )}
-              {callState === 'loading' && (
-                  <div className="flex flex-col items-center gap-4 text-center">
-                      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                      <p className="text-lg font-medium">Connecting...</p>
+
+                {callState === 'ringing' && (
+                  <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
+                )}
+
+                {callState === 'ready' && (
+                  <div className="flex flex-col items-center gap-4">
+                    <p className="text-lg font-medium">Ready to Connect</p>
+                    <p className="text-sm text-muted-foreground">Click below to start your call.</p>
+                    <Button onClick={handleConnectClick} size="lg" className="mt-4">
+                      <Phone className="mr-2" />
+                      Connect to Call
+                    </Button>
                   </div>
-              )}
-              {callState === 'loading' && (
-                  <iframe
-                    src={elevenLabsUrl}
-                    className="w-0 h-0 opacity-0"
-                    onLoad={() => setCallState('connected')}
-                    allow="microphone"
-                  />
-              )}
-               {callState === 'connected' && (
-                  <iframe
-                    src={elevenLabsUrl}
-                    className="w-full h-full border-0 rounded-b-lg"
-                    allow="microphone"
-                  />
-              )}
+                )}
+            </div>
           </div>
         </DialogContent>
       </Dialog>
