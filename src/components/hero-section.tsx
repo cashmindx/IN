@@ -15,6 +15,7 @@ export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [isRinging, setIsRinging] = useState(false);
   const [showConnectButton, setShowConnectButton] = useState(false);
+  const [showIframe, setShowIframe] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -24,11 +25,14 @@ export function HeroSection() {
     setDialogOpen(true);
     setIsRinging(true);
     setShowConnectButton(false);
+    setShowIframe(false);
 
-    if (audioRef.current) {
-      audioRef.current.currentTime = 0;
-      audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+    if (!audioRef.current) {
+      audioRef.current = new Audio('/phone-ringing.mp3');
+      audioRef.current.loop = true;
     }
+    
+    audioRef.current.play().catch(e => console.error("Audio play failed:", e));
 
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -36,7 +40,7 @@ export function HeroSection() {
     
     timerRef.current = setTimeout(() => {
         setIsRinging(false);
-        setShowConnectButton(true);
+        setShowIframe(true);
         if (audioRef.current) {
           audioRef.current.pause();
           audioRef.current.currentTime = 0;
@@ -48,6 +52,7 @@ export function HeroSection() {
     setDialogOpen(false);
     setIsRinging(false);
     setShowConnectButton(false);
+    setShowIframe(false);
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -63,10 +68,6 @@ export function HeroSection() {
   }
   
   useEffect(() => {
-    if (!audioRef.current) {
-        audioRef.current = new Audio('/phone-ringing.mp3');
-        audioRef.current.loop = true;
-    }
     return () => {
       if (timerRef.current) {
         clearTimeout(timerRef.current);
@@ -119,19 +120,19 @@ export function HeroSection() {
       </section>
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
-        <DialogContent className="p-0 border-0 max-w-md h-[40vh] flex flex-col">
+        <DialogContent className={cn("p-0 border-0 max-w-md flex flex-col", showIframe ? "h-[80vh]" : "h-auto")}>
           <DialogHeader className="p-4 pb-0">
             <DialogTitle className="text-center">
               {isRinging ? 'Calling Natalie...' : 'Live Call with Natalie'}
             </DialogTitle>
              <DialogClose asChild>
-                <button onClick={handleCloseDialog} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80">
+                <button onClick={handleCloseDialog} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80 z-20">
                     <X className="w-5 h-5" />
                 </button>
             </DialogClose>
           </DialogHeader>
           <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg p-6">
-            <div className="flex flex-col items-center gap-4 text-center">
+            <div className={cn("flex flex-col items-center gap-4 text-center w-full h-full", showIframe ? "hidden" : "flex")}>
               <div className="relative mb-4">
                 <Avatar className="w-24 h-24">
                   <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
@@ -140,16 +141,17 @@ export function HeroSection() {
                 {isRinging && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
               </div>
               {isRinging && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
-              {showConnectButton && (
-                <>
-                  <p className="text-muted-foreground">Natalie is ready to talk.</p>
-                  <Button onClick={handleConnectCall} size="lg">
-                    <Phone className="mr-2" />
-                    Connect Call
-                  </Button>
-                </>
-              )}
             </div>
+            {showIframe && (
+              <div className="w-full h-full rounded-b-lg overflow-hidden">
+                <iframe 
+                  src={elevenLabsUrl} 
+                  className="w-full h-full border-0"
+                  allow="microphone"
+                  >
+                </iframe>
+              </div>
+            )}
           </div>
         </DialogContent>
       </Dialog>
