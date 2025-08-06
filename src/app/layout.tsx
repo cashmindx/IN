@@ -21,7 +21,6 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className={`${inter.variable} ${plusJakartaSans.variable} font-body antialiased`}>
         {children}
-        <Toaster />
       </body>
     </html>
   );
