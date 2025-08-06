@@ -5,12 +5,13 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Check, Phone } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export function HeroSection() {
     const [isRinging, setIsRinging] = useState(false);
     const [isCallActive, setIsCallActive] = useState(false);
+    const [iframeSrc, setIframeSrc] = useState('');
 
     const handleCallClick = () => {
         setIsRinging(true);
@@ -22,8 +23,17 @@ export function HeroSection() {
         setTimeout(() => {
             setIsRinging(false);
             setIsCallActive(true);
-        }, 5000); 
+        }, 5000);
     };
+
+    useEffect(() => {
+        if (isCallActive) {
+            setIframeSrc("https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd");
+        } else {
+            setIframeSrc('');
+        }
+    }, [isCallActive]);
+
 
     const handleCloseDialog = () => {
         setIsCallActive(false);
@@ -83,13 +93,13 @@ export function HeroSection() {
                 <DialogTitle>Live Call with Natalie</DialogTitle>
             </DialogHeader>
             <div className="h-full">
-                <iframe
-                    src="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd"
+               {iframeSrc && (<iframe
+                    src={iframeSrc}
                     width="100%"
                     height="100%"
                     className="border-0"
                     allow="microphone"
-                ></iframe>
+                ></iframe>)}
             </div>
         </DialogContent>
     </Dialog>
