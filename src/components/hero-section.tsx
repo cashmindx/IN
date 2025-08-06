@@ -13,7 +13,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connect_prompt' | 'connected'>('idle');
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connected'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -32,11 +32,11 @@ export function HeroSection() {
     }
     
     timerRef.current = setTimeout(() => {
-      setCallState('connect_prompt');
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      }
+        setCallState('connected');
+        if (audioRef.current) {
+          audioRef.current.pause();
+          audioRef.current.currentTime = 0;
+        }
     }, 5000);
   };
   
@@ -55,12 +55,6 @@ export function HeroSection() {
       clearTimeout(timerRef.current);
     }
   }
-
-  const handleConnect = () => {
-    window.open(elevenLabsUrl, '_blank', 'noopener,noreferrer');
-    setCallState('connected');
-    handleCloseDialog();
-  };
 
   useEffect(() => {
     // Cleanup timer and audio on component unmount
@@ -129,27 +123,25 @@ export function HeroSection() {
             </DialogClose>
           </DialogHeader>
             <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative overflow-hidden">
-             {(callState === 'ringing' || callState === 'connect_prompt') && (
+             {callState === 'ringing' && (
                 <div className="flex flex-col items-center gap-4 text-center">
                     <div className="relative mb-4">
                         <Avatar className="w-24 h-24">
                         <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
                         <AvatarFallback>N</AvatarFallback>
                         </Avatar>
-                        {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
+                        <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
                     </div>
-                    {callState === 'ringing' && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
-                    {callState === 'connect_prompt' && (
-                        <div className="flex flex-col items-center gap-4 text-center">
-                            <p className="text-muted-foreground">The call is ready.</p>
-                            <Button onClick={handleConnect}>
-                                <Phone className="mr-2" />
-                                Connect to Call
-                            </Button>
-                        </div>
-                    )}
+                    <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
                 </div>
              )}
+            {callState === 'connected' && (
+                <iframe
+                src={elevenLabsUrl}
+                className="w-full h-full border-0"
+                allow="microphone"
+              ></iframe>
+            )}
             </div>
         </DialogContent>
       </Dialog>
