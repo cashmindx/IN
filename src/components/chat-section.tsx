@@ -13,7 +13,6 @@ import React from 'react';
 type Message = {
   sender: 'user' | 'natalie';
   text: string;
-  audio?: string;
 };
 
 type ChatSectionProps = {
@@ -25,7 +24,6 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
   
   useEffect(() => {
     if (messages.length === 0) {
@@ -37,14 +35,6 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
         ]);
     }
   }, [messages.length])
-
-  useEffect(() => {
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage?.sender === 'natalie' && lastMessage.audio && audioRef.current) {
-      audioRef.current.src = lastMessage.audio;
-      audioRef.current.play().catch(e => console.error("Audio playback failed:", e));
-    }
-  }, [messages]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -68,7 +58,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
         currentConversation: conversationHistory,
       });
 
-      const natalieMessage: Message = { sender: 'natalie', text: response.suggestedPrompt, audio: response.audio };
+      const natalieMessage: Message = { sender: 'natalie', text: response.suggestedPrompt };
       setMessages((prev) => [...prev, natalieMessage]);
     } catch (error) {
       console.error('Error getting response:', error);
@@ -169,8 +159,6 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
           </form>
         </div>
       </div>
-      <audio ref={audioRef} />
     </section>
   );
 });
-
