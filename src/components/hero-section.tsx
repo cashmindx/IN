@@ -9,68 +9,10 @@ import { Check, Phone, X } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
+import { ChatSection } from './chat-section';
 
 export function HeroSection() {
-    const [isRinging, setIsRinging] = useState(false);
-    const [isCallActive, setIsCallActive] = useState(false);
     const [dialogOpen, setDialogOpen] = useState(false);
-    const [iframeSrc, setIframeSrc] = useState('');
-    const audioRef = useRef<HTMLAudioElement | null>(null);
-    const callTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-
-    const handleCallClick = () => {
-        setDialogOpen(true);
-        setIsRinging(true);
-        
-        if (!audioRef.current) {
-            audioRef.current = new Audio('/phone-ringing.mp3');
-        }
-        
-        audioRef.current.loop = true;
-        audioRef.current.play().catch(error => {
-            console.error("Audio playback failed:", error);
-        });
-
-        if (callTimeoutRef.current) {
-            clearTimeout(callTimeoutRef.current);
-        }
-
-        callTimeoutRef.current = setTimeout(() => {
-            setIsRinging(false);
-            setIsCallActive(true);
-            // This URL should ideally be an environment variable
-            setIframeSrc("https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd");
-        }, 5000);
-    };
-
-    const stopRingingAndCall = () => {
-        if (audioRef.current) {
-            audioRef.current.pause();
-            audioRef.current.currentTime = 0;
-        }
-        if (callTimeoutRef.current) {
-            clearTimeout(callTimeoutRef.current);
-            callTimeoutRef.current = null;
-        }
-        setIsRinging(false);
-        setIsCallActive(false);
-        setIframeSrc('');
-    }
-
-    const handleOpenChange = (open: boolean) => {
-        setDialogOpen(open);
-        if (!open) {
-            stopRingingAndCall();
-        }
-    }
-
-    useEffect(() => {
-        // Cleanup on unmount
-        return () => {
-            stopRingingAndCall();
-        };
-    }, []);
-
 
   return (
     <>
@@ -93,12 +35,12 @@ export function HeroSection() {
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Receive proven, tailor-made business strategies</li>
         </ul>
         <div className="flex flex-wrap gap-4">
-          <Button size="lg" onClick={handleCallClick}>
-            <Phone className={cn({"animate-shake": isRinging, "mr-2": true})} />
-            {isRinging ? 'Calling...' : isCallActive && dialogOpen ? 'Call in Progress' : 'Call with Natalie'}
-          </Button>
+            <Button size="lg" onClick={() => setDialogOpen(true)}>
+                <Phone className="mr-2" />
+                Chat with Natalie
+            </Button>
           <Button size="lg" variant="outline" asChild>
-            <Link href="#chat">Chat with Natalie and let's strategize</Link>
+            <Link href="#consult">Get Strategy</Link>
           </Button>
         </div>
       </div>
@@ -112,36 +54,20 @@ export function HeroSection() {
       />
     </section>
     
-    <Dialog open={dialogOpen} onOpenChange={handleOpenChange}>
-        <DialogContent className="p-0 border-0 max-w-md h-[70vh] flex flex-col">
+    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+        <DialogContent className="p-0 border-0 max-w-2xl h-[80vh] flex flex-col">
             <DialogHeader className="p-4 pb-0">
                 <DialogTitle className="text-center">
-                    {isRinging && "Connecting to Natalie..."}
-                    {isCallActive && "Live Call with Natalie"}
+                    Live Chat with Natalie
                 </DialogTitle>
                 <DialogClose asChild>
-                  <button onClick={() => handleOpenChange(false)} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80">
+                  <button onClick={() => setDialogOpen(false)} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80">
                       <X className="w-5 h-5" />
                   </button>
               </DialogClose>
             </DialogHeader>
-            <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg">
-                {isRinging && (
-                    <div className="flex flex-col items-center gap-4">
-                         <div className="relative">
-                            <div className="absolute inset-0 bg-primary/20 rounded-full animate-ping"></div>
-                            <Phone className="w-16 h-16 text-primary" />
-                        </div>
-                        <p className="text-muted-foreground">Ringing...</p>
-                    </div>
-                )}
-                {isCallActive && iframeSrc && (
-                    <iframe
-                        src={iframeSrc}
-                        className="w-full h-full border-0"
-                        allow="microphone"
-                    ></iframe>
-                )}
+            <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg overflow-hidden">
+                <ChatSection isModal={true} />
             </div>
         </DialogContent>
     </Dialog>
