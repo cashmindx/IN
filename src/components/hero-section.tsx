@@ -38,11 +38,12 @@ export function HeroSection() {
         callTimeoutRef.current = setTimeout(() => {
             setIsRinging(false);
             setIsCallActive(true);
+            // This URL should ideally be an environment variable
             setIframeSrc("https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd");
         }, 5000);
     };
 
-    const stopRinging = () => {
+    const stopRingingAndCall = () => {
         if (audioRef.current) {
             audioRef.current.pause();
             audioRef.current.currentTime = 0;
@@ -51,28 +52,22 @@ export function HeroSection() {
             clearTimeout(callTimeoutRef.current);
             callTimeoutRef.current = null;
         }
+        setIsRinging(false);
+        setIsCallActive(false);
+        setIframeSrc('');
     }
 
     const handleOpenChange = (open: boolean) => {
         setDialogOpen(open);
         if (!open) {
-            stopRinging();
-            setIsRinging(false);
-            setIsCallActive(false);
-            setIframeSrc('');
+            stopRingingAndCall();
         }
     }
 
     useEffect(() => {
-        if (!isRinging) {
-            stopRinging();
-        }
-    }, [isRinging]);
-    
-    useEffect(() => {
         // Cleanup on unmount
         return () => {
-            stopRinging();
+            stopRingingAndCall();
         };
     }, []);
 
@@ -124,6 +119,11 @@ export function HeroSection() {
                     {isRinging && "Connecting to Natalie..."}
                     {isCallActive && "Live Call with Natalie"}
                 </DialogTitle>
+                <DialogClose asChild>
+                  <button onClick={() => handleOpenChange(false)} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80">
+                      <X className="w-5 h-5" />
+                  </button>
+              </DialogClose>
             </DialogHeader>
             <div className="flex-grow flex items-center justify-center bg-background rounded-b-lg">
                 {isRinging && (
@@ -143,11 +143,6 @@ export function HeroSection() {
                     ></iframe>
                 )}
             </div>
-             <DialogClose asChild>
-                <button onClick={() => handleOpenChange(false)} className="absolute top-2 right-2 p-1 rounded-full bg-background/50 hover:bg-background/80">
-                    <X className="w-5 h-5" />
-                </button>
-            </DialogClose>
         </DialogContent>
     </Dialog>
     </>
