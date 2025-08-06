@@ -19,18 +19,29 @@ export function HeroSection() {
 
   const elevenLabsUrl = "https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd";
 
+  useEffect(() => {
+    // Initialize audio only on the client side
+    if (typeof Audio !== 'undefined') {
+        audioRef.current = new Audio('https://storage.googleapis.com/studioprod-5116a.appspot.com/phone-ringing-129352.mp3');
+        audioRef.current.loop = true;
+    }
+
+    // Cleanup timer and audio on component unmount
+    return () => {
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+      if (audioRef.current) {
+        audioRef.current.pause();
+      }
+    };
+  }, []);
+
   const handleCallClick = () => {
     setDialogOpen(true);
     setCallState('ringing');
-
-    // Ensure Audio context is available
-    if (typeof Audio !== 'undefined') {
-      if (!audioRef.current) {
-        audioRef.current = new Audio('https://storage.googleapis.com/studioprod-5116a.appspot.com/phone-ringing-129352.mp3');
-        audioRef.current.loop = true;
-      }
-      audioRef.current.play().catch(e => console.error("Audio play failed:", e));
-    }
+    
+    audioRef.current?.play().catch(e => console.error("Audio play failed:", e));
     
     // Set a timer to transition to the 'connecting' state
     timerRef.current = setTimeout(() => {
@@ -63,18 +74,6 @@ export function HeroSection() {
       clearTimeout(timerRef.current);
     }
   }
-
-  useEffect(() => {
-    // Cleanup timer and audio on component unmount
-    return () => {
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-    };
-  }, []);
 
   return (
     <>
