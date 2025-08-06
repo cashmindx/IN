@@ -6,12 +6,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Check, Phone } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
 export function HeroSection() {
     const [isRinging, setIsRinging] = useState(false);
-    const [isCallActive, setIsCallActive] = useState(false);
-    const [iframeSrc, setIframeSrc] = useState('');
 
     const handleCallClick = () => {
         setIsRinging(true);
@@ -22,22 +19,9 @@ export function HeroSection() {
 
         setTimeout(() => {
             setIsRinging(false);
-            setIsCallActive(true);
+            window.open("https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd", "_blank");
         }, 5000);
     };
-
-    useEffect(() => {
-        if (isCallActive) {
-            setIframeSrc("https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd");
-        } else {
-            setIframeSrc('');
-        }
-    }, [isCallActive]);
-
-
-    const handleCloseDialog = () => {
-        setIsCallActive(false);
-    }
 
   return (
     <>
@@ -87,22 +71,6 @@ export function HeroSection() {
         data-ai-hint="futuristic business meeting"
       />
     </section>
-     <Dialog open={isCallActive} onOpenChange={handleCloseDialog}>
-        <DialogContent className="max-w-2xl h-[80vh] p-0">
-            <DialogHeader className="p-4 border-b">
-                <DialogTitle>Live Call with Natalie</DialogTitle>
-            </DialogHeader>
-            <div className="h-full">
-               {iframeSrc && (<iframe
-                    src={iframeSrc}
-                    width="100%"
-                    height="100%"
-                    className="border-0"
-                    allow="microphone"
-                ></iframe>)}
-            </div>
-        </DialogContent>
-    </Dialog>
     </>
   );
 }
