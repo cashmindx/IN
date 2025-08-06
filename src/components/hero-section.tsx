@@ -4,6 +4,7 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
+import { Check } from 'lucide-react';
 
 export function HeroSection() {
   return (
@@ -16,8 +17,15 @@ export function HeroSection() {
           </span>
         </h1>
         <p className="text-lg text-muted-foreground">
-          InFlowCash provides personalized business strategies and expert advice to help you navigate your entrepreneurial journey. Get the guidance you need to succeed.
+            InFlowCash helps you turn ideas into income, grow your business, and create passive income streams so you can earn while you sleep.
+            Get personalized business strategies, step-by-step guidance, and expert advice to start, scale, and succeed—whether you’re starting from scratch or taking your current business to the next level.
         </p>
+        <ul className="space-y-2 text-muted-foreground">
+            <li className="flex items-center gap-2">💡 Turn your hobby into profit</li>
+            <li className="flex items-center gap-2">📈 Increase customers & revenue</li>
+            <li className="flex items-center gap-2">💤 Build income that works 24/7</li>
+            <li className="flex items-center gap-2">🎯 Proven strategies tailored to you</li>
+        </ul>
         <div className="flex flex-wrap gap-4">
           <Button size="lg" asChild>
             <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd" target="_blank" rel="noopener noreferrer">
@@ -40,4 +48,3 @@ export function HeroSection() {
     </section>
   );
 }
-
