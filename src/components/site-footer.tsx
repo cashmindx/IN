@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { Logo } from "./logo";
 
 export function SiteFooter() {
-  const [currentYear, setCurrentYear] = useState<number | null>(null);
+  const [currentYear, setCurrentYear] = useState(new Date().getFullYear());
 
   useEffect(() => {
     setCurrentYear(new Date().getFullYear());
@@ -19,10 +19,9 @@ export function SiteFooter() {
           <p className="text-sm font-semibold">InFlowCash</p>
         </div>
         <p className="text-sm text-muted-foreground">
-          &copy; {currentYear || ''} InFlowCash. All rights reserved.
+          &copy; {currentYear} InFlowCash. All rights reserved.
         </p>
       </div>
     </footer>
   );
 }
-
