@@ -156,8 +156,8 @@ export function PricingSection() {
             await loadScript({
                 clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID!,
                 currency: 'USD',
-                'disable-funding': 'paylater,venmo,card',
-                'enable-funding': 'paypal'
+                'disable-funding': 'paylater,venmo',
+                'enable-funding': 'paypal,card'
             });
             setIsPayPalReady(true);
             setSelectedPlan(plan);
