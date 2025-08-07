@@ -1,3 +1,4 @@
+
 'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -99,7 +100,7 @@ export function PricingSection() {
               shape: 'rect',
               label: 'pay'
           },
-          createOrder: (data, actions) => {
+          createOrder: (data: any, actions: any) => {
               return actions.order.create({
                   purchase_units: [
                       {
@@ -112,7 +113,7 @@ export function PricingSection() {
                   ],
               });
           },
-          onApprove: async (data, actions) => {
+          onApprove: async (data: any, actions: any) => {
               if (actions.order) {
                   const details = await actions.order.capture();
                   console.log('Payment successful:', details);
@@ -123,7 +124,7 @@ export function PricingSection() {
                   setSelectedPlanId(null);
               }
           },
-          onError: (err) => {
+          onError: (err: any) => {
               console.error('PayPal Error:', err);
               toast({
                   variant: 'destructive',
@@ -135,7 +136,7 @@ export function PricingSection() {
           onCancel: () => {
               setSelectedPlanId(null);
           }
-        }).render(paypalRef.current).catch(err => {
+        }).render(paypalRef.current).catch((err: any) => {
           console.error('PayPal render error:', err);
           setIsLoading(null);
         }).finally(() => {
