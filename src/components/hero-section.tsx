@@ -15,6 +15,7 @@ export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [callState, setCallState] = useState<'idle' | 'connecting' | 'ready' | 'error'>('idle');
   const [agentUrl, setAgentUrl] = useState('');
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   
   const handleCallClick = async () => {
     setDialogOpen(true);
@@ -26,12 +27,65 @@ export function HeroSection() {
         // Simulate ringing
         setTimeout(() => {
             setCallState('ready');
-        }, 2000);
+        }, 3000);
     } catch (error) {
       console.error("Failed to get call URL:", error);
       setCallState('error');
     }
   };
+
+  useEffect(() => {
+    if (callState === 'connecting' && !audioRef.current) {
+      // A simple, synthesized ringtone using the Web Audio API to avoid external file dependencies.
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+
+      oscillator.type = 'sine';
+      oscillator.frequency.setValueAtTime(941.0, audioContext.currentTime); // DTMF frequency
+      gainNode.gain.setValueAtTime(0.1, audioContext.currentTime); // Lower volume
+
+      const ringDuration = 1.5;
+      const ringSilence = 2.0;
+      
+      let intervalId: NodeJS.Timeout;
+
+      const playRing = () => {
+        oscillator.connect(gainNode);
+        setTimeout(() => oscillator.disconnect(gainNode), ringDuration * 1000);
+      }
+
+      // Start the oscillator, but it's silent until connected to the gainNode
+      oscillator.start();
+      playRing();
+      intervalId = setInterval(playRing, (ringDuration + ringSilence) * 1000);
+
+
+      // Create a dummy audio element to manage state via the ref
+      const audio = new Audio();
+      audio.onpause = () => {
+         clearInterval(intervalId);
+         oscillator.stop();
+         audioContext.close();
+      };
+      audioRef.current = audio;
+
+    } else if (callState !== 'connecting' && audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+    }
+
+    return () => {
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current = null;
+        }
+    }
+  }, [callState])
+
 
   const handleConnect = () => {
     if (agentUrl) {
@@ -42,6 +96,10 @@ export function HeroSection() {
 
   const handleCloseDialog = () => {
     setDialogOpen(false);
+    if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current = null;
+    }
     setTimeout(() => {
         setCallState('idle');
         setAgentUrl('');
