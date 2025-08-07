@@ -19,11 +19,14 @@ export function HeroSection() {
     setDialogOpen(true);
     setCallState('connecting');
     try {
-      const { url } = await getElevenLabsSignedUrl();
+      const { url } = await getElevenLabsSignedUrl({
+        userId: "herbert_001",
+        subscriptionTier: "Pro",
+        preferredTone: "professional",
+        goal: "build passive income"
+      });
       setAgentUrl(url);
-      setTimeout(() => {
-        setCallState('ready');
-      }, 1500); 
+      setCallState('ready');
     } catch (error) {
       console.error("Failed to get call URL:", error);
       setCallState('error');
@@ -32,7 +35,7 @@ export function HeroSection() {
 
   const handleConnect = () => {
     if (agentUrl) {
-      window.location.href = agentUrl;
+      window.open(agentUrl, '_blank', 'noopener,noreferrer');
     }
   };
 

@@ -23,18 +23,18 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  
+  const hasInitialized = useRef(false);
+
   useEffect(() => {
-    // Set initial message only once
-    if (messages.length === 0) {
-      setMessages([
+    if (!hasInitialized.current) {
+        setMessages([
           {
             sender: 'natalie',
             text: "Hello! I'm Natalie, your business strategist. How can I help you today?",
           },
         ]);
+        hasInitialized.current = true;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const scrollToBottom = () => {
