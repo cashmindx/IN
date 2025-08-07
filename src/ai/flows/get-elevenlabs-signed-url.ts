@@ -2,14 +2,12 @@
 'use server';
 
 import { ai } from '@/ai/genkit';
-import { z } from 'genkit';
+import { z } from 'zod';
 import { ElevenLabsClient } from 'elevenlabs';
 
 const GetElevenLabsSignedUrlInputSchema = z.object({
     userId: z.string(),
     subscriptionTier: z.string(),
-    preferredTone: z.string(),
-    goal: z.string(),
 });
 export type GetElevenLabsSignedUrlInput = z.infer<typeof GetElevenLabsSignedUrlInputSchema>;
 
@@ -45,10 +43,11 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
             dynamic_variables: {
               userId: input.userId,
               subscriptionTier: input.subscriptionTier,
-              preferredTone: input.preferredTone,
-              goal: input.goal,
+              agentMode: "embedded",
+              agentVisibility: "hidden",
+              voiceStream: "direct"
             },
-            initial_prompt: "You are Natalie, a voice assistant for InFlowCash. Greet the user by name and offer help with passive income strategies or financial tools. Keep responses short, friendly, and clear. Avoid using any iframe-based UI or redirect logic. All interactions must happen via WebSocket or direct voice stream. If the user is on a Pro plan, highlight advanced features. End with a helpful question."
+            initial_prompt: "You are Natalie, the embedded voice assistant for InFlowCash. You operate silently in the background, responding to user input via voice without opening any new tabs or visible widgets. All interactions must occur within the current app tab using direct WebSocket streaming. Do not display any UI elements or iframe containers. If the user asks about your origin, respond generically as a built-in assistant. Begin by greeting the user and offering help with passive income strategies."
         });
 
         if (response.url) {
@@ -59,9 +58,7 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
 
     } catch (error) {
       console.error("Error getting ElevenLabs signed URL:", error);
-      // Fallback to static URL in case of API error
-      const staticUrl = `https://elevenlabs.io/app/talk-to?agent_id=${agentId}`;
-      return { url: staticUrl };
+      throw new Error("Could not initiate conversation with ElevenLabs agent.");
     }
   }
 );
