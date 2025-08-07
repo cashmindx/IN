@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Phone, Mic, MicOff, Loader2 } from 'lucide-react';
+import { Phone, Mic, MicOff, Loader2, Check } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { getElevenLabsSignedUrl } from '@/ai/flows/get-elevenlabs-signed-url';
@@ -20,7 +20,6 @@ export function HeroSection() {
 
   const handleCallClick = async () => {
     if (callState !== 'idle' && callState !== 'error') {
-      // Disconnect if already connected or connecting
       wsRef.current?.close();
       setCallState('idle');
       return;
@@ -29,8 +28,7 @@ export function HeroSection() {
     setCallState('connecting');
     try {
       const { url } = await getElevenLabsSignedUrl({
-        userId: "herbert_001",
-        subscriptionTier: "Pro",
+        agentId: "agent_9601k1vj4ffqf6dafbzgk46e5yqe",
       });
 
       if (!audioContextRef.current) {
@@ -93,23 +91,24 @@ export function HeroSection() {
     } catch(e) {
         console.error('Error playing audio', e);
         isPlayingRef.current = false;
+        // Try to play the next chunk if this one fails
+        setTimeout(playAudioQueue, 0);
     }
   };
   
   const getCallButtonState = () => {
     switch (callState) {
         case 'connecting':
-            return { text: "Connecting...", icon: <Loader2 className="animate-spin" />, disabled: true };
+            return { text: "Connecting...", icon: <Loader2 className="animate-spin" />, disabled: true, variant: "outline", className: "bg-background/80" };
         case 'connected':
-             return { text: "Connected", icon: <Mic />, disabled: false };
         case 'listening':
-            return { text: "Listening...", icon: <Mic />, disabled: false };
+            return { text: "Listening...", icon: <Mic className="text-green-500" />, disabled: false, variant: "destructive", className: "" };
         case 'speaking':
-            return { text: "Natalie is Speaking...", icon: <MicOff />, disabled: false };
+            return { text: "Natalie is Speaking...", icon: <MicOff />, disabled: false, variant: "destructive", className: "" };
         case 'error':
-            return { text: "Error - Try Again", icon: <Phone />, disabled: false };
+            return { text: "Error - Try Again", icon: <Phone />, disabled: false, variant: "default", className: "" };
         default:
-            return { text: "Call Natalie", icon: <Phone />, disabled: false };
+            return { text: "Call Natalie", icon: <Phone />, disabled: false, variant: "default", className: "" };
     }
   }
 
@@ -133,7 +132,7 @@ export function HeroSection() {
           <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Receive proven, tailor-made business strategies</li>
         </ul>
         <div className="flex flex-wrap gap-4">
-          <Button size="lg" onClick={handleCallClick} disabled={getCallButtonState().disabled}>
+          <Button size="lg" onClick={handleCallClick} disabled={getCallButtonState().disabled} variant={getCallButtonState().variant as any} className={getCallButtonState().className}>
             {getCallButtonState().icon}
             {getCallButtonState().text}
           </Button>
