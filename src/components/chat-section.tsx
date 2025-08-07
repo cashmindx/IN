@@ -26,13 +26,15 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
   
   useEffect(() => {
     // Set initial message only once
-    setMessages([
-        {
-          sender: 'natalie',
-          text: "Hello! I'm Natalie, your business strategist. How can I help you today?",
-        },
-      ]);
-  }, []);
+    if (messages.length === 0) {
+      setMessages([
+          {
+            sender: 'natalie',
+            text: "Hello! I'm Natalie, your business strategist. How can I help you today?",
+          },
+        ]);
+    }
+  }, [messages.length]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

@@ -4,8 +4,8 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Phone, X, Check, MicOff } from 'lucide-react';
-import { useState } from 'react';
+import { Phone, X, Check, Mic, MicOff } from 'lucide-react';
+import { useState, useRef, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -13,20 +13,53 @@ import { getElevenLabsSignedUrl } from '@/ai/flows/get-elevenlabs-signed-url';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'connecting' | 'ready' | 'error'>('idle');
-  const [agentUrl, setAgentUrl] = useState('');
+  const [callState, setCallState] = useState<'idle' | 'connecting' | 'connected' | 'error'>('idle');
+  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
+  const [audioQueue, setAudioQueue] = useState<Blob[]>([]);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const audioPlayerRef = useRef<HTMLAudioElement>(null);
+  const socketRef = useRef<WebSocket | null>(null);
 
   const handleCallClick = async () => {
     setDialogOpen(true);
     setCallState('connecting');
 
     try {
-        const { url } = await getElevenLabsSignedUrl();
-        setAgentUrl(url);
-        // Simulate connection time to show the 'ringing' state
-        setTimeout(() => {
-            setCallState('ready');
-        }, 2000);
+      const { url } = await getElevenLabsSignedUrl();
+      const socket = new WebSocket(url);
+      socketRef.current = socket;
+
+      socket.onopen = async () => {
+        setCallState('connected');
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+        
+        recorder.ondataavailable = (event) => {
+          if (event.data.size > 0 && socket.readyState === WebSocket.OPEN) {
+            socket.send(event.data);
+          }
+        };
+
+        recorder.start(500); // Send data every 500ms
+        setMediaRecorder(recorder);
+      };
+
+      socket.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        if (data.audio) {
+            const audioBlob = new Blob([new Uint8Array(atob(data.audio).split('').map(char => char.charCodeAt(0)))], { type: 'audio/mpeg' });
+            setAudioQueue(prev => [...prev, audioBlob]);
+        }
+      };
+
+      socket.onerror = (error) => {
+        console.error("WebSocket Error:", error);
+        setCallState('error');
+      };
+      
+      socket.onclose = () => {
+        handleCloseDialog();
+      };
     } catch (error) {
       console.error("Failed to get call URL:", error);
       setCallState('error');
@@ -34,27 +67,55 @@ export function HeroSection() {
   };
 
   const handleConnect = () => {
-    if (agentUrl) {
-      window.open(agentUrl, '_blank', 'noopener,noreferrer');
-      handleCloseDialog();
+    if (callState === 'connected' && socketRef.current) {
+        // Here you can send the initial prompt if needed
     }
   }
 
   const handleCloseDialog = () => {
+    mediaRecorder?.stop();
+    socketRef.current?.close();
+    setMediaRecorder(null);
+    socketRef.current = null;
+    setAudioQueue([]);
+    setIsPlaying(false);
     setDialogOpen(false);
-    // Reset state after the dialog is closed
     setTimeout(() => {
         setCallState('idle');
-        setAgentUrl('');
     }, 300);
   }
+
+  useEffect(() => {
+    if (audioQueue.length > 0 && !isPlaying) {
+      playNextInQueue();
+    }
+  }, [audioQueue, isPlaying]);
+
+  const playNextInQueue = () => {
+    if (audioQueue.length === 0) {
+      setIsPlaying(false);
+      return;
+    }
+    setIsPlaying(true);
+    const nextAudio = audioQueue[0];
+    const url = URL.createObjectURL(nextAudio);
+    if(audioPlayerRef.current) {
+        audioPlayerRef.current.src = url;
+        audioPlayerRef.current.play().catch(e => console.error("Audio play failed:", e));
+        audioPlayerRef.current.onended = () => {
+            setAudioQueue(prev => prev.slice(1));
+            setIsPlaying(false); // Will trigger the useEffect to play the next one
+        };
+    }
+  };
+
 
   const getCallStatus = () => {
     switch (callState) {
         case 'connecting':
             return { text: "Connecting...", color: "text-primary", icon: <Phone className="animate-shake" /> };
-        case 'ready':
-            return { text: "Ready to Connect", color: "text-green-500", icon: <Phone /> };
+        case 'connected':
+            return { text: "Connected", color: "text-green-500", icon: <Mic /> };
         case 'error':
             return { text: "Connection Failed", color: "text-destructive", icon: <MicOff /> };
         default:
@@ -132,10 +193,10 @@ export function HeroSection() {
                         <p>{getCallStatus().text}</p>
                     </div>
                     
-                    {callState === 'ready' && (
-                        <Button onClick={handleConnect} size="lg">
+                    {callState === 'connected' && (
+                        <Button onClick={handleCloseDialog} size="lg" variant="destructive">
                             <Phone className="mr-2"/>
-                            Connect to Call
+                            End Call
                         </Button>
                     )}
 
@@ -145,6 +206,7 @@ export function HeroSection() {
                         </Button>
                     )}
                 </div>
+                <audio ref={audioPlayerRef} className="hidden" />
             </div>
         </DialogContent>
       </Dialog>
