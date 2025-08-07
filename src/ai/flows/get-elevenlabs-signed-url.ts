@@ -2,16 +2,15 @@
 'use server';
 
 /**
- * @fileOverview Provides a signed URL for the ElevenLabs agent conversation.
+ * @fileOverview Provides a URL for the ElevenLabs agent conversation.
  *
- * - `getElevenLabsSignedUrl` - A function that returns a signed URL to the agent.
+ * - `getElevenLabsSignedUrl` - A function that returns a URL to the agent.
  */
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { ElevenLabsClient } from 'elevenlabs';
 
 const GetElevenLabsSignedUrlOutputSchema = z.object({
-  url: z.string().describe('The signed URL for the ElevenLabs agent conversation.'),
+  url: z.string().describe('The URL for the ElevenLabs agent conversation.'),
 });
 
 export type GetElevenLabsSignedUrlOutput = z.infer<typeof GetElevenLabsSignedUrlOutputSchema>;
@@ -27,13 +26,8 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
     outputSchema: GetElevenLabsSignedUrlOutputSchema,
   },
   async () => {
-    if (!process.env.ELEVENLABS_API_KEY) {
-      throw new Error('ELEVENLABS_API_KEY environment variable not set.');
-    }
-    const elevenlabs = new ElevenLabsClient({
-        apiKey: process.env.ELEVENLABS_API_KEY,
-    });
-    const { url } = await elevenlabs.agents.getSignedUrl();
-    return { url };
+    // This URL is provided by the user and is static.
+    const agentUrl = 'https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd';
+    return { url: agentUrl };
   }
 );

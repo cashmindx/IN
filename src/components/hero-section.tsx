@@ -4,116 +4,54 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Phone, X, Check, Mic, MicOff } from 'lucide-react';
-import { useState, useRef, useEffect } from 'react';
+import { Phone, X, Check, Loader2 } from 'lucide-react';
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getElevenLabsSignedUrl } from '@/ai/flows/get-elevenlabs-signed-url';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'connecting' | 'connected' | 'error'>('idle');
-  const [mediaRecorder, setMediaRecorder] = useState<MediaRecorder | null>(null);
-  const [audioQueue, setAudioQueue] = useState<Blob[]>([]);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const audioPlayerRef = useRef<HTMLAudioElement>(null);
-  const socketRef = useRef<WebSocket | null>(null);
-
+  const [callState, setCallState] = useState<'idle' | 'connecting' | 'ready' | 'error'>('idle');
+  const [agentUrl, setAgentUrl] = useState<string>('');
+  
   const handleCallClick = async () => {
     setDialogOpen(true);
     setCallState('connecting');
-
     try {
       const { url } = await getElevenLabsSignedUrl();
-      const socket = new WebSocket(url);
-      socketRef.current = socket;
-
-      socket.onopen = async () => {
-        setCallState('connected');
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const recorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
-        
-        recorder.ondataavailable = (event) => {
-          if (event.data.size > 0 && socket.readyState === WebSocket.OPEN) {
-            socket.send(event.data);
-          }
-        };
-
-        recorder.start(500); // Send data every 500ms
-        setMediaRecorder(recorder);
-      };
-
-      socket.onmessage = (event) => {
-        const data = JSON.parse(event.data);
-        if (data.audio) {
-            const audioBlob = new Blob([new Uint8Array(atob(data.audio).split('').map(char => char.charCodeAt(0)))], { type: 'audio/mpeg' });
-            setAudioQueue(prev => [...prev, audioBlob]);
-        }
-      };
-
-      socket.onerror = (error) => {
-        console.error("WebSocket Error:", error);
-        setCallState('error');
-      };
-      
-      socket.onclose = () => {
-        handleCloseDialog();
-      };
+      setAgentUrl(url);
+      setTimeout(() => {
+        setCallState('ready');
+      }, 1500); 
     } catch (error) {
       console.error("Failed to get call URL:", error);
       setCallState('error');
     }
   };
 
-  const handleCloseDialog = () => {
-    mediaRecorder?.stop();
-    mediaRecorder?.stream.getTracks().forEach(track => track.stop());
-    socketRef.current?.close();
-    setMediaRecorder(null);
-    socketRef.current = null;
-    setAudioQueue([]);
-    setIsPlaying(false);
-    setDialogOpen(false);
-    setTimeout(() => {
-        setCallState('idle');
-    }, 300);
-  }
-
-  useEffect(() => {
-    if (audioQueue.length > 0 && !isPlaying) {
-      playNextInQueue();
-    }
-  }, [audioQueue, isPlaying]);
-
-  const playNextInQueue = () => {
-    if (audioQueue.length === 0) {
-      setIsPlaying(false);
-      return;
-    }
-    setIsPlaying(true);
-    const nextAudio = audioQueue[0];
-    const url = URL.createObjectURL(nextAudio);
-    if(audioPlayerRef.current) {
-        audioPlayerRef.current.src = url;
-        audioPlayerRef.current.play().catch(e => console.error("Audio play failed:", e));
-        audioPlayerRef.current.onended = () => {
-            URL.revokeObjectURL(url);
-            setAudioQueue(prev => prev.slice(1));
-            setIsPlaying(false); // Will trigger the useEffect to play the next one
-        };
+  const handleConnect = () => {
+    if (agentUrl) {
+      window.location.href = agentUrl;
     }
   };
 
-
+  const handleCloseDialog = () => {
+    setDialogOpen(false);
+    setTimeout(() => {
+        setCallState('idle');
+        setAgentUrl('');
+    }, 300);
+  }
+  
   const getCallStatus = () => {
     switch (callState) {
         case 'connecting':
             return { text: "Connecting...", color: "text-primary", icon: <Phone className="animate-shake" /> };
-        case 'connected':
-            return { text: "Connected", color: "text-green-500", icon: <Mic /> };
+        case 'ready':
+            return { text: "Ready to Connect", color: "text-green-500", icon: <Phone /> };
         case 'error':
-            return { text: "Connection Failed", color: "text-destructive", icon: <MicOff /> };
+            return { text: "Connection Failed", color: "text-destructive", icon: <X /> };
         default:
             return { text: "Live Call with Natalie", color: "text-foreground", icon: <Phone /> };
     }
@@ -176,23 +114,24 @@ export function HeroSection() {
             <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative overflow-hidden">
                 <div className="flex flex-col items-center gap-6 text-center">
                     <div className="relative">
-                        <Avatar className={cn(
-                            "w-24 h-24",
-                            callState === 'connecting' && "animate-pulse"
-                        )}>
-                            <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
-                            <AvatarFallback>N</AvatarFallback>
-                        </Avatar>
+                        <Image src="/natalie.jpg" width={96} height={96} alt="Natalie" className="w-24 h-24 rounded-full" data-ai-hint="professional woman portrait" />
                     </div>
                     <div className={cn("flex items-center gap-2 text-lg font-medium", getCallStatus().color)}>
                         {getCallStatus().icon}
                         <p>{getCallStatus().text}</p>
                     </div>
                     
-                    {callState === 'connected' && (
-                        <Button onClick={handleCloseDialog} size="lg" variant="destructive">
+                    {callState === 'connecting' && (
+                       <Button size="lg" disabled>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Please wait
+                        </Button>
+                    )}
+
+                    {callState === 'ready' && (
+                        <Button onClick={handleConnect} size="lg">
                             <Phone className="mr-2"/>
-                            End Call
+                            Connect to Call
                         </Button>
                     )}
 
@@ -202,7 +141,6 @@ export function HeroSection() {
                         </Button>
                     )}
                 </div>
-                <audio ref={audioPlayerRef} className="hidden" />
             </div>
         </DialogContent>
       </Dialog>
