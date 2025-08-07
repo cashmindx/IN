@@ -35,8 +35,7 @@ export function HeroSection() {
   };
 
   useEffect(() => {
-    if (callState === 'connecting' && !audioRef.current) {
-      // A simple, synthesized ringtone using the Web Audio API to avoid external file dependencies.
+    if (callState === 'connecting' && typeof window !== 'undefined') {
       const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
       const oscillator = audioContext.createOscillator();
       const gainNode = audioContext.createGain();
@@ -57,20 +56,19 @@ export function HeroSection() {
         oscillator.connect(gainNode);
         setTimeout(() => oscillator.disconnect(gainNode), ringDuration * 1000);
       }
-
-      // Start the oscillator, but it's silent until connected to the gainNode
+      
       oscillator.start();
       playRing();
       intervalId = setInterval(playRing, (ringDuration + ringSilence) * 1000);
 
-
-      // Create a dummy audio element to manage state via the ref
-      const audio = new Audio();
-      audio.onpause = () => {
+      const cleanup = () => {
          clearInterval(intervalId);
          oscillator.stop();
          audioContext.close();
       };
+      
+      const audio = new Audio();
+      audio.onpause = cleanup;
       audioRef.current = audio;
 
     } else if (callState !== 'connecting' && audioRef.current) {

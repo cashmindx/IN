@@ -25,7 +25,7 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
   },
   async () => {
     // This is a stable, public URL to the agent page.
-    const agentUrl = "https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe";
+    const agentUrl = "https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd";
     return { url: agentUrl };
   }
 );
