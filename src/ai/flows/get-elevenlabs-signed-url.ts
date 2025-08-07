@@ -26,10 +26,15 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
     outputSchema: GetElevenLabsSignedUrlOutputSchema,
   },
   async () => {
-    // This is a simplified implementation. In a real-world scenario, you would
-    // securely generate a short-lived token on the server to authenticate the user.
-    const ELEVENLABS_TOKEN = process.env.ELEVENLABS_API_KEY || "YOUR_ELEVENLABS_API_KEY";
-    const url = `https://elevenlabs.io/talk-to-agent/${AGENT_ID}?token=${ELEVENLABS_TOKEN}`;
+    const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
+    if (!ELEVENLABS_API_KEY) {
+      throw new Error("ElevenLabs API key is not configured.");
+    }
+    
+    // In a real application, you might use this key to generate a short-lived
+    // token for the user, but for this agent, we can construct the URL directly.
+    const url = `https://elevenlabs.io/talk-to-agent/${AGENT_ID}?token=${ELEVENLABS_API_KEY}`;
+    
     return { url };
   }
 );
