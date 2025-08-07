@@ -16,7 +16,7 @@ const GetElevenLabsSignedUrlOutputSchema = z.object({
 });
 
 export async function getElevenLabsSignedUrl(): Promise<z.infer<typeof GetElevenLabsSignedUrlOutputSchema>> {
-    return getElevenLabsSignedUrlFlow();
+    return await getElevenLabsSignedUrlFlow();
 }
 
 const getElevenLabsSignedUrlFlow = ai.defineFlow(
