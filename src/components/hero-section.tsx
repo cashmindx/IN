@@ -15,11 +15,7 @@ export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [callState, setCallState] = useState<'idle' | 'connecting' | 'ready' | 'error'>('idle');
   const [agentUrl, setAgentUrl] = useState('');
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const oscillatorRef = useRef<OscillatorNode | null>(null);
-  const gainNodeRef = useRef<GainNode | null>(null);
-  const ringIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  
+
   const handleCallClick = async () => {
     setDialogOpen(true);
     setCallState('connecting');
@@ -27,7 +23,7 @@ export function HeroSection() {
     try {
         const { url } = await getElevenLabsSignedUrl();
         setAgentUrl(url);
-        // Simulate ringing
+        // Simulate connection time
         setTimeout(() => {
             setCallState('ready');
         }, 3000);
@@ -36,75 +32,6 @@ export function HeroSection() {
       setCallState('error');
     }
   };
-
-  const stopRinging = () => {
-    if (ringIntervalRef.current) {
-      clearInterval(ringIntervalRef.current);
-      ringIntervalRef.current = null;
-    }
-    if (oscillatorRef.current) {
-      oscillatorRef.current.stop();
-      oscillatorRef.current.disconnect();
-      oscillatorRef.current = null;
-    }
-     if (gainNodeRef.current) {
-      gainNodeRef.current.disconnect();
-      gainNodeRef.current = null;
-    }
-    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-      audioContextRef.current.close();
-      audioContextRef.current = null;
-    }
-  };
-
-  useEffect(() => {
-    if (callState === 'connecting' && typeof window !== 'undefined') {
-      try {
-        const context = new (window.AudioContext || (window as any).webkitAudioContext)();
-        audioContextRef.current = context;
-        
-        const oscillator = context.createOscillator();
-        oscillatorRef.current = oscillator;
-
-        const gainNode = context.createGain();
-        gainNodeRef.current = gainNode;
-
-        oscillator.connect(gainNode);
-        gainNode.connect(context.destination);
-
-        oscillator.type = 'sine';
-        oscillator.frequency.setValueAtTime(440, context.currentTime); // A4
-        gainNode.gain.setValueAtTime(0, context.currentTime); // Start silent
-
-        const playRingSegment = () => {
-          if (!context || context.state === 'closed') return;
-          const now = context.currentTime;
-          gainNode.gain.cancelScheduledValues(now);
-          gainNode.gain.setValueAtTime(0, now);
-          // Ring
-          gainNode.gain.linearRampToValueAtTime(0.1, now + 0.1);
-          gainNode.gain.linearRampToValueAtTime(0, now + 1.5);
-          // Second tone
-          gainNode.gain.setValueAtTime(0, now + 1.6);
-          gainNode.gain.linearRampToValueAtTime(0.1, now + 1.7);
-          gainNode.gain.linearRampToValueAtTime(0, now + 3.0);
-        };
-        
-        oscillator.start();
-        playRingSegment();
-        ringIntervalRef.current = setInterval(playRingSegment, 4000);
-      } catch (e) {
-          console.error("Could not play ringing sound:", e);
-      }
-    } else {
-        stopRinging();
-    }
-
-    return () => {
-        stopRinging();
-    }
-  }, [callState]);
-
 
   const handleConnect = () => {
     if (agentUrl) {
@@ -115,7 +42,6 @@ export function HeroSection() {
 
   const handleCloseDialog = () => {
     setDialogOpen(false);
-    stopRinging();
     setTimeout(() => {
         setCallState('idle');
         setAgentUrl('');
