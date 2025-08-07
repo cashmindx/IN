@@ -12,7 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connecting'>('idle');
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'readyToConnect'>('idle');
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -42,7 +42,7 @@ export function HeroSection() {
     audioRef.current?.play().catch(e => console.error("Audio play failed:", e));
     
     timerRef.current = setTimeout(() => {
-        setCallState('connecting');
+        setCallState('readyToConnect');
         if (audioRef.current) {
           audioRef.current.pause();
           audioRef.current.currentTime = 0;
@@ -65,6 +65,11 @@ export function HeroSection() {
       clearTimeout(timerRef.current);
     }
   }
+  
+  const handleConnectClick = () => {
+    window.open(elevenLabsUrl, '_blank', 'noopener,noreferrer');
+    handleCloseDialog();
+  };
 
   return (
     <>
@@ -108,13 +113,12 @@ export function HeroSection() {
 
       <Dialog open={dialogOpen} onOpenChange={(open) => !open && handleCloseDialog()}>
         <DialogContent className={cn(
-            "p-0 border-0 flex flex-col transition-all duration-300",
-            callState === 'connecting' ? "h-[80vh] w-[90%] max-w-4xl" : "h-[350px] w-[90%] max-w-sm"
+            "p-0 border-0 flex flex-col transition-all duration-300 h-[350px] w-[90%] max-w-sm"
         )}>
           <DialogHeader className="p-4 pb-0 flex-row justify-between items-center">
             <DialogTitle className="text-center flex-grow">
               {callState === 'ringing' && 'Calling Natalie...'}
-              {callState === 'connecting' && 'Live Call with Natalie'}
+              {callState === 'readyToConnect' && 'Ready to Connect'}
             </DialogTitle>
              <DialogClose asChild>
                 <button onClick={handleCloseDialog} className="p-1 rounded-full bg-background/50 hover:bg-background/80 z-20">
@@ -123,25 +127,24 @@ export function HeroSection() {
             </DialogClose>
           </DialogHeader>
             <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative overflow-hidden">
-             {callState === 'ringing' && (
+             {(callState === 'ringing' || callState === 'readyToConnect') && (
                 <div className="flex flex-col items-center gap-4 text-center">
                     <div className="relative mb-4">
                         <Avatar className="w-24 h-24">
                         <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
                         <AvatarFallback>N</AvatarFallback>
                         </Avatar>
-                        <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
+                        {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
                     </div>
-                    <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>
+                    {callState === 'ringing' && <p className="text-lg font-medium text-primary animate-pulse">Ringing...</p>}
+                    {callState === 'readyToConnect' && (
+                        <Button onClick={handleConnectClick} size="lg">
+                            <Phone className="mr-2"/>
+                            Connect to Call
+                        </Button>
+                    )}
                 </div>
              )}
-            {callState === 'connecting' && (
-                <iframe
-                    src={elevenLabsUrl}
-                    className="w-full h-full border-0"
-                    allow="microphone"
-                ></iframe>
-            )}
             </div>
         </DialogContent>
       </Dialog>
