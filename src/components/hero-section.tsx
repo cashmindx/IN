@@ -15,24 +15,10 @@ export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [callState, setCallState] = useState<'idle' | 'ringing' | 'connecting' | 'error'>('idle');
   const [callUrl, setCallUrl] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined' && !audioRef.current) {
-        const audio = new Audio('/ringing.mp3');
-        audio.loop = true;
-        audioRef.current = audio;
-    }
-    // Cleanup on unmount
-    return () => {
-      audioRef.current?.pause();
-    };
-  }, []);
-
+  
   const handleCallClick = async () => {
     setDialogOpen(true);
     setCallState('ringing');
-    audioRef.current?.play().catch(e => console.error("Ringing audio play failed:", e));
 
     try {
         // After a short delay, pretend to connect
@@ -40,12 +26,10 @@ export function HeroSection() {
             setCallState('connecting');
             const { url } = await getElevenLabsSignedUrl();
             setCallUrl(url);
-            audioRef.current?.pause();
         }, 3000); // Ring for 3 seconds
     } catch (error) {
       console.error("Failed to get call URL:", error);
       setCallState('error');
-      audioRef.current?.pause();
     }
   };
 
@@ -58,7 +42,6 @@ export function HeroSection() {
 
   const handleCloseDialog = () => {
     setDialogOpen(false);
-    audioRef.current?.pause();
     // Use a timeout to allow the dialog to animate out before resetting state
     setTimeout(() => {
         setCallState('idle');
