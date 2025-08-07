@@ -2,11 +2,11 @@
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
-import { loadScript } from '@paypal/paypal-js';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import Script from 'next/script';
 
 
 const plans = [
@@ -86,151 +86,153 @@ export function PricingSection() {
         setSelectedPlanId(plan.priceId);
     };
 
-    useEffect(() => {
-      const renderPayPalButtons = async () => {
-        const plan = plans.find(p => p.priceId === selectedPlanId);
-        if (!plan || !selectedPlanId || !paypalRef.current) {
-          return;
-        }
-
-        setIsLoading(selectedPlanId);
-        paypalRef.current.innerHTML = '';
-        
-        try {
-          const paypal = await loadScript({
-              clientId: process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || 'AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4',
-              currency: 'USD',
-              'disable-funding': 'paylater,venmo',
-          });
-
-          if (paypal && paypal.Buttons) {
-            paypal.Buttons({
-              style: {
-                  layout: 'vertical',
-                  color: 'gold',
-                  shape: 'rect',
-                  label: 'pay'
-              },
-              createOrder: (data, actions) => {
-                  return actions.order.create({
-                      purchase_units: [
-                          {
-                              description: `${plan.name} Plan`,
-                              amount: {
-                                  value: plan.price.replace('$', ''),
-                                  currency_code: 'USD',
-                              },
+    const renderPayPalButtons = (plan: Plan) => {
+      if (!paypalRef.current || !window.paypal) return;
+      
+      setIsLoading(plan.priceId);
+      paypalRef.current.innerHTML = '';
+      
+      window.paypal.Buttons({
+          style: {
+              layout: 'vertical',
+              color: 'gold',
+              shape: 'rect',
+              label: 'pay'
+          },
+          createOrder: (data, actions) => {
+              return actions.order.create({
+                  purchase_units: [
+                      {
+                          description: `${plan.name} Plan`,
+                          amount: {
+                              value: plan.price.replace('$', ''),
+                              currency_code: 'USD',
                           },
-                      ],
-                  });
-              },
-              onApprove: async (data, actions) => {
-                  if (actions.order) {
-                      const details = await actions.order.capture();
-                      console.log('Payment successful:', details);
-                      toast({
-                          title: 'Payment Successful',
-                          description: 'Your plan has been activated.',
-                      });
-                      setSelectedPlanId(null);
-                  }
-              },
-              onError: (err) => {
-                  console.error('PayPal Error:', err);
+                      },
+                  ],
+              });
+          },
+          onApprove: async (data, actions) => {
+              if (actions.order) {
+                  const details = await actions.order.capture();
+                  console.log('Payment successful:', details);
                   toast({
-                      variant: 'destructive',
-                      title: 'Payment Failed',
-                      description: 'There was an error processing your payment. Please try again.',
+                      title: 'Payment Successful',
+                      description: 'Your plan has been activated.',
                   });
-                  setSelectedPlanId(null);
-              },
-              onCancel: () => {
                   setSelectedPlanId(null);
               }
-            }).render(paypalRef.current).catch(err => {
-              console.error('PayPal render error:', err);
-            });
+          },
+          onError: (err) => {
+              console.error('PayPal Error:', err);
+              toast({
+                  variant: 'destructive',
+                  title: 'Payment Failed',
+                  description: 'There was an error processing your payment. Please try again.',
+              });
+              setSelectedPlanId(null);
+          },
+          onCancel: () => {
+              setSelectedPlanId(null);
           }
-        } catch (error) {
-            console.error('PayPal Error:', error);
-            toast({
+        }).render(paypalRef.current).catch(err => {
+          console.error('PayPal render error:', err);
+          setIsLoading(null);
+        }).finally(() => {
+          setIsLoading(null);
+        });
+    }
+
+    useEffect(() => {
+      const plan = plans.find(p => p.priceId === selectedPlanId);
+      if (plan && window.paypal) {
+        renderPayPalButtons(plan);
+      }
+    }, [selectedPlanId]);
+
+
+    return (
+      <>
+       <Script 
+          src={`https://www.paypal.com/sdk/js?client-id=${process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || 'AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4'}&currency=USD&disable-funding=paylater,venmo`}
+          strategy="afterInteractive"
+          onLoad={() => {
+            const plan = plans.find(p => p.priceId === selectedPlanId);
+            if (plan) {
+              renderPayPalButtons(plan);
+            }
+          }}
+          onError={(e) => {
+            console.error("PayPal script failed to load", e);
+             toast({
                 variant: 'destructive',
                 title: 'An error occurred',
                 description: 'Could not connect to PayPal. Please try again later.',
             });
-        } finally {
-            setIsLoading(null);
-        }
-      };
-
-      if (selectedPlanId) {
-        renderPayPalButtons();
-      }
-
-    }, [selectedPlanId, toast]);
-
-    return (
-      <section id="pricing" className="container py-24 sm:py-32">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
-          Our
-          <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
-            {' '}
-            Consultation Plans
-          </span>
-        </h2>
-        <p className="text-center text-muted-foreground mb-12">
-          Choose a plan that fits your business needs.
-        </p>
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
-          {plans.map((plan) => (
-            <Card
-              key={plan.name}
-              className={cn('flex flex-col', {
-                'border-primary ring-2 ring-primary': plan.popular,
-                'border-primary': selectedPlanId === plan.priceId,
-              })}
-            >
-              <CardHeader>
-                <CardTitle>{plan.name}</CardTitle>
-                <CardDescription>
-                  <span className="text-3xl font-bold text-foreground">{plan.price}</span>
-                  <span className="text-muted-foreground">{plan.period}</span>
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                <ul className="space-y-4">
-                  {plan.features.map((feature) => (
-                    <li key={feature} className="flex items-center">
-                      <Check className="w-5 h-5 text-primary mr-2" />
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </CardContent>
-              <CardFooter className="flex-col items-stretch">
-                {selectedPlanId === plan.priceId ? (
-                   <div ref={paypalRef} className="w-full">
-                     {isLoading === plan.priceId && (
-                       <div className="flex justify-center items-center p-8">
-                         <Loader2 className="h-8 w-8 animate-spin text-primary" />
-                       </div>
-                     )}
-                   </div>
-                ) : (
-                  <Button 
-                    className="w-full" 
-                    variant={plan.popular ? 'default' : 'outline'} 
-                    onClick={() => handlePlanClick(plan)}
-                    disabled={!!isLoading && isLoading !== plan.priceId}
-                  >
-                    {isLoading === plan.priceId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    {plan.buttonText}
-                  </Button>
-                )}
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
-      </section>
+          }}
+        />
+        <section id="pricing" className="container py-24 sm:py-32">
+          <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
+            Our
+            <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
+              {' '}
+              Consultation Plans
+            </span>
+          </h2>
+          <p className="text-center text-muted-foreground mb-12">
+            Choose a plan that fits your business needs.
+          </p>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {plans.map((plan) => (
+              <Card
+                key={plan.name}
+                className={cn('flex flex-col', {
+                  'border-primary ring-2 ring-primary': plan.popular,
+                  'border-primary': selectedPlanId === plan.priceId,
+                })}
+              >
+                <CardHeader>
+                  <CardTitle>{plan.name}</CardTitle>
+                  <CardDescription>
+                    <span className="text-3xl font-bold text-foreground">{plan.price}</span>
+                    <span className="text-muted-foreground">{plan.period}</span>
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex-grow">
+                  <ul className="space-y-4">
+                    {plan.features.map((feature) => (
+                      <li key={feature} className="flex items-center">
+                        <Check className="w-5 h-5 text-primary mr-2" />
+                        {feature}
+                      </li>
+                    ))}
+                  </ul>
+                </CardContent>
+                <CardFooter className="flex-col items-stretch">
+                  {selectedPlanId === plan.priceId ? (
+                    <div ref={paypalRef} className="w-full">
+                      {isLoading === plan.priceId && (
+                        <div className="flex justify-center items-center p-8">
+                          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <Button 
+                      className="w-full" 
+                      variant={plan.popular ? 'default' : 'outline'} 
+                      onClick={() => handlePlanClick(plan)}
+                      disabled={!!isLoading && isLoading !== plan.priceId}
+                    >
+                      {isLoading === plan.priceId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+                      {plan.buttonText}
+                    </Button>
+                  )}
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        </section>
+      </>
     );
 }
