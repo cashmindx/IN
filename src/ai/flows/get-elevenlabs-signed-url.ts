@@ -13,7 +13,9 @@ const GetElevenLabsSignedUrlOutputSchema = z.object({
   url: z.string().describe('The URL for the ElevenLabs agent conversation.'),
 });
 
-export async function getElevenLabsSignedUrl(): Promise<z.infer<typeof GetElevenLabsSignedUrlOutputSchema>> {
+export type GetElevenLabsSignedUrlOutput = z.infer<typeof GetElevenLabsSignedUrlOutputSchema>;
+
+export async function getElevenLabsSignedUrl(): Promise<GetElevenLabsSignedUrlOutput> {
     return await getElevenLabsSignedUrlFlow();
 }
 

@@ -4,8 +4,8 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Phone, X, Check, Loader2, MicOff } from 'lucide-react';
-import { useState, useEffect, useRef } from 'react';
+import { Phone, X, Check, MicOff } from 'lucide-react';
+import { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -23,10 +23,10 @@ export function HeroSection() {
     try {
         const { url } = await getElevenLabsSignedUrl();
         setAgentUrl(url);
-        // Simulate connection time
+        // Simulate connection time to show the 'ringing' state
         setTimeout(() => {
             setCallState('ready');
-        }, 3000);
+        }, 2000);
     } catch (error) {
       console.error("Failed to get call URL:", error);
       setCallState('error');
@@ -42,6 +42,7 @@ export function HeroSection() {
 
   const handleCloseDialog = () => {
     setDialogOpen(false);
+    // Reset state after the dialog is closed
     setTimeout(() => {
         setCallState('idle');
         setAgentUrl('');
@@ -110,7 +111,7 @@ export function HeroSection() {
               Live Call with Natalie
             </DialogTitle>
              <DialogClose asChild>
-                <button onClick={handleCloseDialog} className="p-1 rounded-full bg-background/50 hover:bg-background/80 z-20">
+                <button className="p-1 rounded-full bg-background/50 hover:bg-background/80 z-20">
                     <X className="w-5 h-5" />
                 </button>
             </DialogClose>
