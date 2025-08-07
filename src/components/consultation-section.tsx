@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { aiConsultation, type AIConsultationInput } from '@/ai/flows/ai-consultation';
 import { Loader2, Sparkles } from 'lucide-react';
+import { ClientOnly } from './client-only';
 
 const formSchema = z.object({
   businessDescription: z.string().min(20, 'Please provide a more detailed description (at least 20 characters).'),
@@ -71,62 +72,64 @@ export function ConsultationSection() {
                 <CardDescription>Tell us about your business so we can tailor your strategy.</CardDescription>
             </CardHeader>
             <CardContent>
-                <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                        <FormField
-                        control={form.control}
-                        name="businessDescription"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Business Description</FormLabel>
-                            <FormControl>
-                                <Textarea placeholder="Describe your business, industry, target market, and current challenges." {...field} rows={5} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                        <FormField
-                        control={form.control}
-                        name="businessGoals"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Business Goals</FormLabel>
-                            <FormControl>
-                                <Input placeholder="What are your specific goals? (e.g., increase sales by 20%)" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                         <FormField
-                        control={form.control}
-                        name="userExpertise"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Your Expertise</FormLabel>
-                            <FormControl>
-                                <Input placeholder="e.g., Beginner in e-commerce, expert in marketing" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                        />
-                        <Button type="submit" disabled={isLoading} className="w-full">
-                            {isLoading ? (
-                                <>
-                                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                    Generating...
-                                </>
-                            ) : (
-                                <>
-                                    Generate Strategy
-                                    <Sparkles className="ml-2 h-4 w-4" />
-                                </>
-                            )}
-                        </Button>
-                    </form>
-                </Form>
+                <ClientOnly>
+                  <Form {...form}>
+                      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                          <FormField
+                          control={form.control}
+                          name="businessDescription"
+                          render={({ field }) => (
+                              <FormItem>
+                              <FormLabel>Business Description</FormLabel>
+                              <FormControl>
+                                  <Textarea placeholder="Describe your business, industry, target market, and current challenges." {...field} rows={5} />
+                              </FormControl>
+                              <FormMessage />
+                              </FormItem>
+                          )}
+                          />
+                          <FormField
+                          control={form.control}
+                          name="businessGoals"
+                          render={({ field }) => (
+                              <FormItem>
+                              <FormLabel>Business Goals</FormLabel>
+                              <FormControl>
+                                  <Input placeholder="What are your specific goals? (e.g., increase sales by 20%)" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                              </FormItem>
+                          )}
+                          />
+                          <FormField
+                          control={form.control}
+                          name="userExpertise"
+                          render={({ field }) => (
+                              <FormItem>
+                              <FormLabel>Your Expertise</FormLabel>
+                              <FormControl>
+                                  <Input placeholder="e.g., Beginner in e-commerce, expert in marketing" {...field} />
+                              </FormControl>
+                              <FormMessage />
+                              </FormItem>
+                          )}
+                          />
+                          <Button type="submit" disabled={isLoading} className="w-full">
+                              {isLoading ? (
+                                  <>
+                                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                      Generating...
+                                  </>
+                              ) : (
+                                  <>
+                                      Generate Strategy
+                                      <Sparkles className="ml-2 h-4 w-4" />
+                                  </>
+                              )}
+                          </Button>
+                      </form>
+                  </Form>
+                </ClientOnly>
             </CardContent>
         </Card>
         

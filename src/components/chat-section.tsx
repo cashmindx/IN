@@ -1,5 +1,3 @@
-
-
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
@@ -9,6 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getAiAssistedPrompt } from '@/ai/flows/ai-assisted-prompting';
 import { cn } from '@/lib/utils';
 import React from 'react';
+import { ClientOnly } from './client-only';
 
 type Message = {
   sender: 'user' | 'natalie';
@@ -146,18 +145,20 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
           <div ref={messagesEndRef} />
         </div>
         <div className="p-4 border-t bg-background">
-          <form onSubmit={handleSendMessage} className="flex items-center gap-2">
-            <Input
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a business question..."
-              className="flex-grow"
-              disabled={isLoading}
-            />
-            <Button type="submit" disabled={isLoading}>
-              Send
-            </Button>
-          </form>
+          <ClientOnly>
+            <form onSubmit={handleSendMessage} className="flex items-center gap-2">
+              <Input
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Ask a business question..."
+                className="flex-grow"
+                disabled={isLoading}
+              />
+              <Button type="submit" disabled={isLoading}>
+                Send
+              </Button>
+            </form>
+          </ClientOnly>
         </div>
       </div>
     </section>
