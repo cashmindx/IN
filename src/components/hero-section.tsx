@@ -35,7 +35,7 @@ export function HeroSection() {
 
   const handleConnect = () => {
     if (agentUrl) {
-      window.open(agentUrl, '_blank');
+      window.location.href = agentUrl;
       handleCloseDialog();
     }
   }
