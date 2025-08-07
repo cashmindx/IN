@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Phone, X, Check, Loader2, Mic, MicOff } from 'lucide-react';
+import { Phone, X, Check, Loader2, MicOff } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -23,7 +23,10 @@ export function HeroSection() {
     try {
         const { url } = await getElevenLabsSignedUrl();
         setAgentUrl(url);
-        setCallState('ready');
+        // Simulate ringing
+        setTimeout(() => {
+            setCallState('ready');
+        }, 2000);
     } catch (error) {
       console.error("Failed to get call URL:", error);
       setCallState('error');
@@ -48,7 +51,7 @@ export function HeroSection() {
   const getCallStatus = () => {
     switch (callState) {
         case 'connecting':
-            return { text: "Connecting...", color: "text-primary", icon: <Loader2 className="animate-spin" /> };
+            return { text: "Connecting...", color: "text-primary", icon: <Phone className="animate-shake" /> };
         case 'ready':
             return { text: "Ready to Connect", color: "text-green-500", icon: <Phone /> };
         case 'error':
