@@ -13,8 +13,8 @@ import { getElevenLabsSignedUrl } from '@/ai/flows/get-elevenlabs-signed-url';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'connecting' | 'connected' | 'error'>('idle');
-  const socketRef = useRef<WebSocket | null>(null);
+  const [callState, setCallState] = useState<'idle' | 'connecting' | 'ready' | 'error'>('idle');
+  const [agentUrl, setAgentUrl] = useState('');
   
   const handleCallClick = async () => {
     setDialogOpen(true);
@@ -22,59 +22,26 @@ export function HeroSection() {
 
     try {
         const { url } = await getElevenLabsSignedUrl();
-        socketRef.current = new WebSocket(url);
-
-        socketRef.current.onopen = () => {
-            console.log("WebSocket connected");
-            setCallState('connected');
-            
-            // Send initial prompt and user data
-            socketRef.current?.send(JSON.stringify({
-              "type": "conversation_initiation_client_data",
-              "dynamic_variables": {
-                "userId": "herbert_001",
-                "subscriptionTier": "Pro",
-                "preferredTone": "professional",
-                "goal": "build passive income"
-              },
-              "initial_prompt": "You are Natalie, a warm and confident voice assistant for InFlowCash. Greet the user by name and offer to help with passive income strategies, subscription features, or financial tools. Keep your tone friendly and professional. If the user is on a Pro plan, highlight advanced features. If they’re on Free, gently suggest upgrading. Always end with a helpful question or suggestion."
-            }));
-        };
-
-        socketRef.current.onmessage = (event) => {
-            const message = JSON.parse(event.data);
-            console.log("Message from Natalie:", message);
-            // TODO: Handle incoming audio stream
-        };
-
-        socketRef.current.onerror = (error) => {
-            console.error("WebSocket error:", error);
-            setCallState('error');
-        };
-
-        socketRef.current.onclose = () => {
-            console.log("WebSocket disconnected");
-            if (callState !== 'error') {
-              handleCloseDialog();
-            }
-        };
-
+        setAgentUrl(url);
+        setCallState('ready');
     } catch (error) {
       console.error("Failed to get call URL:", error);
       setCallState('error');
     }
   };
 
-  const handleDisconnect = () => {
-    socketRef.current?.close();
-    handleCloseDialog();
+  const handleConnect = () => {
+    if (agentUrl) {
+      window.open(agentUrl, '_blank');
+      handleCloseDialog();
+    }
   }
 
   const handleCloseDialog = () => {
-    socketRef.current?.close();
     setDialogOpen(false);
     setTimeout(() => {
         setCallState('idle');
+        setAgentUrl('');
     }, 300);
   }
 
@@ -82,8 +49,8 @@ export function HeroSection() {
     switch (callState) {
         case 'connecting':
             return { text: "Connecting...", color: "text-primary", icon: <Loader2 className="animate-spin" /> };
-        case 'connected':
-            return { text: "Connected", color: "text-green-500", icon: <Mic /> };
+        case 'ready':
+            return { text: "Ready to Connect", color: "text-green-500", icon: <Phone /> };
         case 'error':
             return { text: "Connection Failed", color: "text-destructive", icon: <MicOff /> };
         default:
@@ -161,10 +128,10 @@ export function HeroSection() {
                         <p>{getCallStatus().text}</p>
                     </div>
                     
-                    {callState === 'connected' && (
-                        <Button onClick={handleDisconnect} size="lg" variant="destructive">
+                    {callState === 'ready' && (
+                        <Button onClick={handleConnect} size="lg">
                             <Phone className="mr-2"/>
-                            Disconnect
+                            Connect to Call
                         </Button>
                     )}
 

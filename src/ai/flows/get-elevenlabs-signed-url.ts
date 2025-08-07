@@ -1,20 +1,16 @@
 'use server';
 
 /**
- * @fileOverview Provides a signed URL for the ElevenLabs WebSocket.
+ * @fileOverview Provides a URL for the ElevenLabs agent conversation.
  *
- * - `getElevenLabsSignedUrl` - A function that returns a WebSocket URL.
+ * - `getElevenLabsSignedUrl` - A function that returns a URL to the agent.
  */
 
 import { ai } from '@/ai/genkit';
 import { z } from 'genkit';
-import { ElevenLabsClient } from 'elevenlabs';
-
-const AGENT_ID = "agent_9601k1vj4ffqf6dafbzgk46e5yqe";
-const USER_ID = "inflowcash_user"; // A unique identifier for the user
 
 const GetElevenLabsSignedUrlOutputSchema = z.object({
-  url: z.string().describe('The signed WebSocket URL for the ElevenLabs agent.'),
+  url: z.string().describe('The URL for the ElevenLabs agent conversation.'),
 });
 
 export async function getElevenLabsSignedUrl(): Promise<z.infer<typeof GetElevenLabsSignedUrlOutputSchema>> {
@@ -28,12 +24,8 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
     outputSchema: GetElevenLabsSignedUrlOutputSchema,
   },
   async () => {
-    const elevenlabs = new ElevenLabsClient({
-        apiKey: process.env.ELEVENLABS_API_KEY
-    });
-    
-    const { url } = await elevenlabs.agents.getConversationUrl(AGENT_ID, USER_ID);
-
-    return { url };
+    // This is a stable, public URL to the agent page.
+    const agentUrl = "https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe";
+    return { url: agentUrl };
   }
 );
