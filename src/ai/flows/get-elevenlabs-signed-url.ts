@@ -12,7 +12,7 @@ import { z } from 'genkit';
 const AGENT_ID = "agent_9601k1vj4ffqf6dafbzgk46e5yqe";
 
 const GetElevenLabsSignedUrlOutputSchema = z.object({
-  url: z.string().describe('The WebSocket URL for ElevenLabs.'),
+  url: z.string().describe('The web page URL for the ElevenLabs agent.'),
 });
 
 export async function getElevenLabsSignedUrl(): Promise<z.infer<typeof GetElevenLabsSignedUrlOutputSchema>> {
@@ -26,14 +26,8 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
     outputSchema: GetElevenLabsSignedUrlOutputSchema,
   },
   async () => {
-    const ELEVENLABS_API_KEY = process.env.ELEVENLABS_API_KEY;
-    if (!ELEVENLABS_API_KEY) {
-      throw new Error("ElevenLabs API key is not configured.");
-    }
-    
-    // In a real application, you might use this key to generate a short-lived
-    // token for the user, but for this agent, we can construct the URL directly.
-    const url = `https://elevenlabs.io/talk-to-agent/${AGENT_ID}?token=${ELEVENLABS_API_KEY}`;
+    // This is the public URL to the agent's conversation page.
+    const url = `https://elevenlabs.io/app/talk-to?agent_id=${AGENT_ID}`;
     
     return { url };
   }
