@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Phone, X, Check, Wifi, WifiOff, Loader2 } from 'lucide-react';
+import { Phone, X, Check, Loader2 } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -13,117 +13,69 @@ import { getElevenLabsSignedUrl } from '@/ai/flows/get-elevenlabs-signed-url';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'connecting' | 'connected' | 'error'>('idle');
-  const socketRef = useRef<WebSocket | null>(null);
+  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connecting' | 'error'>('idle');
+  const [callUrl, setCallUrl] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioQueue = useRef<Blob[]>([]);
-  const isPlaying = useRef(false);
 
-  useEffect(() => {
-    // Cleanup on unmount
-    return () => {
-      socketRef.current?.close();
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-    };
-  }, []);
-
-  const playNextInQueue = () => {
-    if (isPlaying.current || audioQueue.current.length === 0) {
-      return;
-    }
-    isPlaying.current = true;
-    const audioBlob = audioQueue.current.shift();
-    if (audioBlob && audioRef.current) {
-      const audioUrl = URL.createObjectURL(audioBlob);
-      audioRef.current.src = audioUrl;
-      audioRef.current.play()
-        .then(() => {
-          // When playback finishes, play the next item.
-        })
-        .catch(e => {
-          console.error("Audio play failed:", e);
-          isPlaying.current = false;
-        });
-    } else {
-        isPlaying.current = false;
-    }
-  };
-  
   useEffect(() => {
     if (typeof window !== 'undefined' && !audioRef.current) {
-      const audio = new Audio();
-      audio.onended = () => {
-          isPlaying.current = false;
-          playNextInQueue();
-      };
-      audioRef.current = audio;
+        const audio = new Audio('/ringing.mp3');
+        audio.loop = true;
+        audioRef.current = audio;
     }
+    // Cleanup on unmount
+    return () => {
+      audioRef.current?.pause();
+    };
   }, []);
 
   const handleCallClick = async () => {
     setDialogOpen(true);
-    setCallState('connecting');
+    setCallState('ringing');
+    audioRef.current?.play().catch(e => console.error("Ringing audio play failed:", e));
 
     try {
-      const { signedUrl } = await getElevenLabsSignedUrl();
-      socketRef.current = new WebSocket(signedUrl);
-
-      socketRef.current.onopen = () => {
-        setCallState('connected');
-        console.log("WebSocket connected");
-        // You might need to send an initialization message
-        socketRef.current?.send(JSON.stringify({ type: "conversation_initiation_client_data" }));
-      };
-
-      socketRef.current.onmessage = (event) => {
-        const message = JSON.parse(event.data);
-        console.log("Agent says:", message);
-        if (message.type === "audio" && message.audio) {
-           const audioBlob = new Blob([new Uint8Array(atob(message.audio).split("").map(char => char.charCodeAt(0)))], { type: "audio/mpeg" });
-           audioQueue.current.push(audioBlob);
-           playNextInQueue();
-        }
-      };
-
-      socketRef.current.onerror = (err) => {
-        console.error("WebSocket error:", err);
-        setCallState('error');
-      };
-
-      socketRef.current.onclose = () => {
-        console.log("WebSocket disconnected");
-        if(callState !== 'error') {
-            setCallState('idle');
-        }
-      };
-
+        // After a short delay, pretend to connect
+        setTimeout(async () => {
+            setCallState('connecting');
+            const { url } = await getElevenLabsSignedUrl();
+            setCallUrl(url);
+            audioRef.current?.pause();
+        }, 3000); // Ring for 3 seconds
     } catch (error) {
-      console.error("Failed to get signed URL:", error);
+      console.error("Failed to get call URL:", error);
       setCallState('error');
+      audioRef.current?.pause();
     }
   };
 
+  const handleConnect = () => {
+    if (callUrl) {
+      window.open(callUrl, '_blank');
+      handleCloseDialog();
+    }
+  }
+
   const handleCloseDialog = () => {
     setDialogOpen(false);
-    socketRef.current?.close();
+    audioRef.current?.pause();
     // Use a timeout to allow the dialog to animate out before resetting state
     setTimeout(() => {
         setCallState('idle');
+        setCallUrl(null);
     }, 300);
   }
 
   const getCallStatus = () => {
     switch (callState) {
+        case 'ringing':
+            return { text: "Calling Natalie...", color: "text-primary" };
         case 'connecting':
-            return { icon: <Loader2 className="animate-spin" />, text: "Connecting...", color: "text-primary" };
-        case 'connected':
-            return { icon: <Wifi />, text: "Connected", color: "text-green-500" };
+            return { text: "Ready to connect", color: "text-green-500" };
         case 'error':
-            return { icon: <WifiOff />, text: "Connection Failed", color: "text-destructive" };
+            return { text: "Connection Failed", color: "text-destructive" };
         default:
-            return { icon: <Phone />, text: "Calling Natalie...", color: "text-primary" };
+            return { text: "Live Call with Natalie", color: "text-foreground" };
     }
   }
 
@@ -182,18 +134,28 @@ export function HeroSection() {
             </DialogClose>
           </DialogHeader>
             <div className="flex-grow flex flex-col items-center justify-center bg-background rounded-b-lg p-6 relative overflow-hidden">
-                <div className="flex flex-col items-center gap-4 text-center">
-                    <div className="relative mb-4">
-                        <Avatar className="w-24 h-24">
-                        <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
-                        <AvatarFallback>N</AvatarFallback>
+                <div className="flex flex-col items-center gap-6 text-center">
+                    <div className="relative">
+                        <Avatar className={cn(
+                            "w-24 h-24",
+                            callState === 'ringing' && "animate-shake"
+                        )}>
+                            <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
+                            <AvatarFallback>N</AvatarFallback>
                         </Avatar>
-                        {callState === 'connected' && <div className="absolute inset-0 rounded-full border-4 border-green-500 animate-ping"></div>}
+                         {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
                     </div>
-                    <div className={cn("flex items-center gap-2 text-lg font-medium", getCallStatus().color)}>
-                        {getCallStatus().icon}
-                        <p>{getCallStatus().text}</p>
-                    </div>
+                    <p className={cn("text-lg font-medium", getCallStatus().color)}>
+                        {getCallStatus().text}
+                    </p>
+                    
+                    {callState === 'connecting' && (
+                        <Button onClick={handleConnect} size="lg">
+                            <Phone className="mr-2"/>
+                            Connect to Call
+                        </Button>
+                    )}
+
                      {callState === 'error' && (
                         <Button onClick={handleCallClick} variant="outline">
                             Try Again

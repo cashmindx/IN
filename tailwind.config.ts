@@ -97,7 +97,7 @@ export default {
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
-        'shake': 'shake 1s ease-in-out infinite',
+        'shake': 'shake 0.5s ease-in-out',
       },
     },
   },
