@@ -4,7 +4,7 @@
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Phone, X, Check, Loader2 } from 'lucide-react';
+import { Phone, X, Check, Loader2, Mic, MicOff } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogClose } from '@/components/ui/dialog';
 import { cn } from '@/lib/utils';
@@ -13,52 +13,81 @@ import { getElevenLabsSignedUrl } from '@/ai/flows/get-elevenlabs-signed-url';
 
 export function HeroSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [callState, setCallState] = useState<'idle' | 'ringing' | 'connecting' | 'error'>('idle');
-  const [callUrl, setCallUrl] = useState<string | null>(null);
+  const [callState, setCallState] = useState<'idle' | 'connecting' | 'connected' | 'error'>('idle');
+  const socketRef = useRef<WebSocket | null>(null);
   
   const handleCallClick = async () => {
     setDialogOpen(true);
-    setCallState('ringing');
+    setCallState('connecting');
 
     try {
-        // After a short delay, pretend to connect
-        setTimeout(async () => {
-            setCallState('connecting');
-            const { url } = await getElevenLabsSignedUrl();
-            setCallUrl(url);
-        }, 3000); // Ring for 3 seconds
+        const { url } = await getElevenLabsSignedUrl();
+        socketRef.current = new WebSocket(url);
+
+        socketRef.current.onopen = () => {
+            console.log("WebSocket connected");
+            setCallState('connected');
+            
+            // Send initial prompt and user data
+            socketRef.current?.send(JSON.stringify({
+              "type": "conversation_initiation_client_data",
+              "dynamic_variables": {
+                "userId": "herbert_001",
+                "subscriptionTier": "Pro",
+                "preferredTone": "professional",
+                "goal": "build passive income"
+              },
+              "initial_prompt": "You are Natalie, a warm and confident voice assistant for InFlowCash. Greet the user by name and offer to help with passive income strategies, subscription features, or financial tools. Keep your tone friendly and professional. If the user is on a Pro plan, highlight advanced features. If they’re on Free, gently suggest upgrading. Always end with a helpful question or suggestion."
+            }));
+        };
+
+        socketRef.current.onmessage = (event) => {
+            const message = JSON.parse(event.data);
+            console.log("Message from Natalie:", message);
+            // TODO: Handle incoming audio stream
+        };
+
+        socketRef.current.onerror = (error) => {
+            console.error("WebSocket error:", error);
+            setCallState('error');
+        };
+
+        socketRef.current.onclose = () => {
+            console.log("WebSocket disconnected");
+            if (callState !== 'error') {
+              handleCloseDialog();
+            }
+        };
+
     } catch (error) {
       console.error("Failed to get call URL:", error);
       setCallState('error');
     }
   };
 
-  const handleConnect = () => {
-    if (callUrl) {
-      window.open(callUrl, '_blank');
-      handleCloseDialog();
-    }
+  const handleDisconnect = () => {
+    socketRef.current?.close();
+    handleCloseDialog();
   }
 
   const handleCloseDialog = () => {
+    socketRef.current?.close();
     setDialogOpen(false);
-    // Use a timeout to allow the dialog to animate out before resetting state
     setTimeout(() => {
         setCallState('idle');
-        setCallUrl(null);
     }, 300);
   }
 
   const getCallStatus = () => {
     switch (callState) {
-        case 'ringing':
-            return { text: "Calling Natalie...", color: "text-primary" };
         case 'connecting':
-            return { text: "Ready to connect", color: "text-green-500" };
+            return { text: "Connecting...", color: "text-primary", icon: <Loader2 className="animate-spin" /> };
+        case 'connected':
+            return { text: "Connected", color: "text-green-500", icon: <Mic /> };
         case 'error':
-            return { text: "Connection Failed", color: "text-destructive" };
+            return { text: "Connection Failed", color: "text-destructive", icon: <MicOff /> };
         default:
-            return { text: "Live Call with Natalie", color: "text-foreground" };
+            return { text: "Live Call with Natalie", color: "text-foreground", icon: <Phone /> };
     }
   }
 
@@ -121,21 +150,21 @@ export function HeroSection() {
                     <div className="relative">
                         <Avatar className={cn(
                             "w-24 h-24",
-                            callState === 'ringing' && "animate-shake"
+                            callState === 'connecting' && "animate-pulse"
                         )}>
                             <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait" />
                             <AvatarFallback>N</AvatarFallback>
                         </Avatar>
-                         {callState === 'ringing' && <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>}
                     </div>
-                    <p className={cn("text-lg font-medium", getCallStatus().color)}>
-                        {getCallStatus().text}
-                    </p>
+                    <div className={cn("flex items-center gap-2 text-lg font-medium", getCallStatus().color)}>
+                        {getCallStatus().icon}
+                        <p>{getCallStatus().text}</p>
+                    </div>
                     
-                    {callState === 'connecting' && (
-                        <Button onClick={handleConnect} size="lg">
+                    {callState === 'connected' && (
+                        <Button onClick={handleDisconnect} size="lg" variant="destructive">
                             <Phone className="mr-2"/>
-                            Connect to Call
+                            Disconnect
                         </Button>
                     )}
 
