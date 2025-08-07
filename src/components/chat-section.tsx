@@ -34,7 +34,8 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
           },
         ]);
     }
-  }, [messages.length]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });

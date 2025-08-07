@@ -66,14 +66,9 @@ export function HeroSection() {
     }
   };
 
-  const handleConnect = () => {
-    if (callState === 'connected' && socketRef.current) {
-        // Here you can send the initial prompt if needed
-    }
-  }
-
   const handleCloseDialog = () => {
     mediaRecorder?.stop();
+    mediaRecorder?.stream.getTracks().forEach(track => track.stop());
     socketRef.current?.close();
     setMediaRecorder(null);
     socketRef.current = null;
@@ -103,6 +98,7 @@ export function HeroSection() {
         audioPlayerRef.current.src = url;
         audioPlayerRef.current.play().catch(e => console.error("Audio play failed:", e));
         audioPlayerRef.current.onended = () => {
+            URL.revokeObjectURL(url);
             setAudioQueue(prev => prev.slice(1));
             setIsPlaying(false); // Will trigger the useEffect to play the next one
         };
