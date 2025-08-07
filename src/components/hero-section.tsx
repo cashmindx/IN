@@ -19,11 +19,9 @@ export function HeroSection() {
   const elevenLabsUrl = "https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd";
 
   useEffect(() => {
-    // Initialize audio only on the client side
-    if (typeof window !== 'undefined' && !audioRef.current) {
-        audioRef.current = new Audio('/phone-ringing.mp3');
-        audioRef.current.loop = true;
-    }
+    // Initialize audio only on the client side to prevent hydration errors.
+    audioRef.current = new Audio('/phone-ringing.mp3');
+    audioRef.current.loop = true;
 
     // Cleanup timer and audio on component unmount
     return () => {
