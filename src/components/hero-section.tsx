@@ -20,7 +20,7 @@ export function HeroSection() {
 
   useEffect(() => {
     // Initialize audio only on the client side to prevent hydration errors.
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !audioRef.current) {
       audioRef.current = new Audio('/phone-ringing.mp3');
       audioRef.current.loop = true;
     }
