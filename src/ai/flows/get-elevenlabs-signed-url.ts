@@ -42,7 +42,7 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
             }
         );
 
-        const signedUrl = response.data?.signed_url;
+        const signedUrl = response.data?.url;
         if (!signedUrl) {
             throw new Error("No signed URL returned from ElevenLabs API.");
         }
