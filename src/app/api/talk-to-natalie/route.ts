@@ -1,20 +1,39 @@
+import { NextResponse } from 'next/server';
 
-import { natalieConversation } from '@/ai/flows/natalie-conversation';
-import { NextRequest, NextResponse } from 'next/server';
-
-export async function POST(req: NextRequest) {
+export async function POST(request: Request) {
   try {
-    const { message, conversationHistory } = await req.json();
-
-    if (!message) {
-      return NextResponse.json({ error: 'Message is required' }, { status: 400 });
+    const { message } = await request.json();
+    if (!message || typeof message !== 'string') {
+      return NextResponse.json({ error: 'Message is required and must be a string' }, { status: 400 });
     }
 
-    const response = await natalieConversation({ userInput: message, currentConversation: conversationHistory });
+    // IMPORTANT: Replace 'YOUR_PROJECT_ID' with your actual Google Cloud project ID.
+    const response = await fetch('https://us-central1-YOUR_PROJECT_ID.cloudfunctions.net/talkToNatalie', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message }),
+    });
 
-    return NextResponse.json({ text: response.text, audioUrl: response.audioUrl });
-  } catch (error: any) {
-    console.error('Error in talk-to-natalie API:', error);
-    return NextResponse.json({ error: error.message || 'An internal server error occurred' }, { status: 500 });
+    if (!response.ok) {
+      throw new Error(`Cloud Function error: ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    if (data.error) {
+      throw new Error(data.error);
+    }
+
+    return NextResponse.json({
+      text: data.response,
+      audioUrl: data.audio,
+    });
+  } catch (error) {
+    console.error('Error calling ElevenLabs proxy:', error);
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : 'Failed to communicate with ElevenLabs' },
+      { status: 500 }
+    );
   }
 }
