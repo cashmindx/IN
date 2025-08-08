@@ -36,6 +36,16 @@ const elevenlabs = new ElevenLabsClient({
     apiKey: process.env.ELEVENLABS_API_KEY,
 });
 
+const natalieResponsePrompt = ai.definePrompt({
+    name: 'natalieResponsePrompt',
+    input: { schema: z.object({ message: z.string() }) },
+    prompt: `You are Natalie, an expert business consultant. A user has asked you the following question. Provide a concise, helpful, and encouraging response.
+    
+    User's Question: {{{message}}}
+    
+    Natalie's Response:`,
+});
+
 const natalieConversationFlow = ai.defineFlow(
   {
     name: 'natalieConversationFlow',
@@ -48,12 +58,15 @@ const natalieConversationFlow = ai.defineFlow(
         throw new Error('Missing ElevenLabs Voice ID in environment variables.');
     }
 
-    // This flow now takes the user's message, converts it to speech,
-    // and echoes the original message back as the text response.
+    // 1. Generate a text response from the AI model.
+    const { output } = await natalieResponsePrompt({ message });
+    if (!output) {
+      throw new Error('Failed to generate a text response from the AI.');
+    }
+    const responseText = output as string;
 
-    const responseText = message;
+    // 2. Convert the generated text response to audio.
     let audioUrl: string | null = null;
-    
     try {
         const audioResponse = await elevenlabs.textToSpeech.convert(voiceId, {
             text: responseText,
