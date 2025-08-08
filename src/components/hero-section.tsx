@@ -35,6 +35,11 @@ export function HeroSection() {
   useEffect(() => {
     if (isModalOpen) {
       audioRef.current?.play().catch(e => console.error("Audio play failed:", e));
+    } else {
+        if (audioRef.current) {
+            audioRef.current.pause();
+            audioRef.current.currentTime = 0;
+        }
     }
   }, [isModalOpen]);
 
@@ -91,7 +96,7 @@ export function HeroSection() {
           </DialogHeader>
           <div className="flex-grow flex items-center justify-center">
             <iframe
-              src="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd"
+              src="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe"
               className="w-full h-full border-0"
               allow="microphone"
             ></iframe>
@@ -105,7 +110,7 @@ export function HeroSection() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <audio ref={audioRef} src="/ringtone.mp3" loop />
+      <audio ref={audioRef} src="/ringtone.mp3" />
     </>
   );
 }
