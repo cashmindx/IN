@@ -1,3 +1,4 @@
+
 // types/paypal.d.ts
 export {};
 

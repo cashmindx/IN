@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
+import { AuthButtons } from './auth-buttons';
 
 export function SiteHeader() {
   return (
@@ -16,16 +17,14 @@ export function SiteHeader() {
           </Link>
         </div>
         <div className="flex flex-1 items-center justify-end space-x-2">
-          <nav className="hidden md:flex items-center">
+          <nav className="hidden md:flex items-center gap-2">
             <Button variant="ghost" asChild>
               <Link href="#pricing">Pricing</Link>
             </Button>
             <Button variant="ghost" asChild>
               <Link href="#consult">Get Strategy</Link>
             </Button>
-            <Button asChild>
-              <Link href="#pricing">Get Started</Link>
-            </Button>
+            <AuthButtons />
           </nav>
         </div>
       </div>

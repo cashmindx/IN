@@ -2,66 +2,40 @@
 'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useState, useEffect, useRef } from 'react';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Script from 'next/script';
-
+import { useAuth } from '@/hooks/use-auth';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 
 const plans = [
   {
     name: 'Free',
     price: '$0',
-    period: 'one-time',
     features: [
-      'One 15-minute call',
-      'Basic Business Analysis',
-      'Email Support',
+      { text: '5 free sessions', included: true },
+      { text: 'Basic business tips', included: true },
+      { text: 'Passive income guides', included: false },
+      { text: 'Unlimited chat with Natalie', included: false },
     ],
-    buttonText: 'Get Started',
-    priceId: '',
+    buttonText: 'Current Plan',
+    isCurrent: true,
   },
   {
-    name: 'Starter',
-    price: '$10',
-    period: '/week',
+    name: 'Pro',
+    price: '$19',
+    period: '/ month',
     features: [
-      '15 minutes weekly call',
-      'Advanced Strategies',
-      'Priority Support',
-      'Assisted Prompts',
+      { text: 'Unlimited sessions', included: true },
+      { text: 'Passive income strategies', included: true },
+      { text: 'Hobby-to-income guides', included: true },
+      { text: 'Step-by-step business growth plan', included: true },
     ],
-    buttonText: 'Choose Plan',
-    priceId: 'P-STARTER',
-    popular: true,
-  },
-  {
-    name: 'Professional',
-    price: '$25',
-    period: '/week',
-    features: [
-      '30 minutes weekly call',
-      'Dedicated Agent',
-      '24/7 Phone Support',
-    ],
-    buttonText: 'Choose Plan',
-    priceId: 'P-PRO',
-    popular: false,
-  },
-   {
-    name: 'Enterprise',
-    price: '$99',
-    period: '/week',
-    features: [
-      '1 hour weekly call',
-      'Dedicated Agent',
-      '24/7 Phone Support',
-    ],
-    buttonText: 'Choose Plan',
-    priceId: 'P-ENTERPRISE',
-    popular: false,
+    buttonText: 'Upgrade to Pro',
+    priceId: 'PRO_PLAN',
   },
 ];
 
@@ -69,15 +43,21 @@ type Plan = (typeof plans)[0];
 
 export function PricingSection() {
     const { toast } = useToast();
+    const { user } = useAuth();
     const [isLoading, setIsLoading] = useState<string | null>(null);
     const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
     const paypalRef = useRef<HTMLDivElement>(null);
 
     const handlePlanClick = async (plan: Plan) => {
-        if (!plan.priceId) {
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (!user) {
+            toast({
+                title: 'Authentication Required',
+                description: 'Please log in to upgrade your plan.',
+                variant: 'destructive',
+            });
             return;
         }
+        if (plan.isCurrent) return;
 
         if (selectedPlanId === plan.priceId) {
             setSelectedPlanId(null);
@@ -94,12 +74,6 @@ export function PricingSection() {
       paypalRef.current.innerHTML = '';
       
       window.paypal.Buttons({
-          style: {
-              layout: 'vertical',
-              color: 'gold',
-              shape: 'rect',
-              label: 'pay'
-          },
           createOrder: (data: any, actions: any) => {
               return actions.order.create({
                   purchase_units: [
@@ -116,12 +90,33 @@ export function PricingSection() {
           onApprove: async (data: any, actions: any) => {
               if (actions.order) {
                   const details = await actions.order.capture();
-                  console.log('Payment successful:', details);
-                  toast({
-                      title: 'Payment Successful',
-                      description: 'Your plan has been activated.',
-                  });
-                  setSelectedPlanId(null);
+                  
+                  const functions = getFunctions();
+                  const paypalPaymentSuccess = httpsCallable(functions, 'paypalPaymentSuccess');
+
+                  try {
+                    await paypalPaymentSuccess({
+                        uid: user?.uid,
+                        plan: 'Pro',
+                        expires: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString()
+                    });
+
+                    toast({
+                        title: 'Payment Successful',
+                        description: 'Your Pro plan has been activated.',
+                    });
+
+                  } catch (error) {
+                     console.error('Payment processing error:', error);
+                     toast({
+                        variant: 'destructive',
+                        title: 'Payment Failed',
+                        description: 'There was an error activating your plan. Please contact support.',
+                    });
+                  } finally {
+                    setSelectedPlanId(null);
+                    setIsLoading(null);
+                  }
               }
           },
           onError: (err: any) => {
@@ -132,15 +127,17 @@ export function PricingSection() {
                   description: 'There was an error processing your payment. Please try again.',
               });
               setSelectedPlanId(null);
+              setIsLoading(null);
           },
           onCancel: () => {
               setSelectedPlanId(null);
+              setIsLoading(null);
           }
         }).render(paypalRef.current).catch((err: any) => {
           console.error('PayPal render error:', err);
           setIsLoading(null);
         }).finally(() => {
-          setIsLoading(null);
+          // Note: The loader is handled in onApprove/onError/onCancel
         });
     }
 
@@ -149,7 +146,7 @@ export function PricingSection() {
       if (plan && window.paypal) {
         renderPayPalButtons(plan);
       }
-    }, [selectedPlanId]);
+    }, [selectedPlanId, user]);
 
 
     return (
@@ -181,39 +178,38 @@ export function PricingSection() {
             </span>
           </h2>
           <p className="text-center text-muted-foreground mb-12">
-            Choose a plan that fits your business needs.
+            Unlock Natalie’s full business growth power 🚀
           </p>
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 justify-center">
             {plans.map((plan) => (
               <Card
                 key={plan.name}
                 className={cn('flex flex-col', {
-                  'border-primary ring-2 ring-primary': plan.popular,
                   'border-primary': selectedPlanId === plan.priceId,
                 })}
               >
                 <CardHeader>
                   <CardTitle>{plan.name}</CardTitle>
-                  <CardDescription>
+                   <CardDescription>
                     <span className="text-3xl font-bold text-foreground">{plan.price}</span>
-                    <span className="text-muted-foreground">{plan.period}</span>
+                    {plan.period && <span className="text-muted-foreground">{plan.period}</span>}
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow">
                   <ul className="space-y-4">
                     {plan.features.map((feature) => (
-                      <li key={feature} className="flex items-center">
-                        <Check className="w-5 h-5 text-primary mr-2" />
-                        {feature}
+                      <li key={feature.text} className="flex items-center">
+                        {feature.included ? <Check className="w-5 h-5 text-primary mr-2" /> : <X className="w-5 h-5 text-muted-foreground mr-2" />}
+                        {feature.text}
                       </li>
                     ))}
                   </ul>
                 </CardContent>
                 <CardFooter className="flex-col items-stretch">
-                  {selectedPlanId === plan.priceId ? (
+                   {selectedPlanId === plan.priceId ? (
                     <div ref={paypalRef} className="w-full">
                       {isLoading === plan.priceId && (
-                        <div className="flex justify-center items-center p-8">
+                        <div className="flex justify-center items-center p-4">
                           <Loader2 className="h-8 w-8 animate-spin text-primary" />
                         </div>
                       )}
@@ -221,9 +217,9 @@ export function PricingSection() {
                   ) : (
                     <Button 
                       className="w-full" 
-                      variant={plan.popular ? 'default' : 'outline'} 
+                      variant={plan.isCurrent ? 'outline' : 'default'} 
                       onClick={() => handlePlanClick(plan)}
-                      disabled={!!isLoading && isLoading !== plan.priceId}
+                      disabled={!!isLoading && isLoading !== plan.priceId || plan.isCurrent}
                     >
                       {isLoading === plan.priceId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                       {plan.buttonText}
