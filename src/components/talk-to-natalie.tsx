@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Send } from 'lucide-react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogPortal } from '@/components/ui/dialog';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
 import { ClientOnly } from './client-only';
@@ -19,7 +19,7 @@ export function TalkToNatalie() {
   const [input, setInput] = useState('');
   const [response, setResponse] = useState<NatalieResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isResponseDialogOpen, setIsResponseDialogOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const { toast } = useToast();
 
@@ -44,7 +44,7 @@ export function TalkToNatalie() {
       }
 
       setResponse(data);
-      setIsDialogOpen(true);
+      setIsResponseDialogOpen(true);
       setInput('');
 
     } catch (error) {
@@ -60,27 +60,16 @@ export function TalkToNatalie() {
   };
   
   useEffect(() => {
-    if (isDialogOpen && response?.audioUrl && audioRef.current) {
+    if (isResponseDialogOpen && response?.audioUrl && audioRef.current) {
         audioRef.current.src = response.audioUrl;
         audioRef.current.play().catch(e => console.error("Audio play failed:", e));
     }
-  }, [isDialogOpen, response]);
+  }, [isResponseDialogOpen, response]);
 
 
   return (
-    <section id="chat" className="container py-24 sm:py-32">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
-            Talk to
-            <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
-            {' '}
-            Natalie
-            </span>
-        </h2>
-        <p className="text-center text-muted-foreground mb-12">
-            Engage with our Business Strategist for real-time advice.
-        </p>
-      
-      <Card className="mx-auto w-full max-w-3xl shadow-xl">
+    <section id="chat">
+      <Card className="mx-auto w-full shadow-none border-0">
         <CardHeader>
             <CardTitle>Ask Natalie</CardTitle>
             <CardDescription>Type your business question below and get an instant response.</CardDescription>
@@ -104,8 +93,8 @@ export function TalkToNatalie() {
       </Card>
 
       {response && (
-        <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-          <Dialog.Portal>
+        <Dialog open={isResponseDialogOpen} onOpenChange={setIsResponseDialogOpen}>
+          <DialogPortal>
             <DialogContent className="sm:max-w-[425px]">
               <DialogHeader>
                 <DialogTitle>Natalie’s Response</DialogTitle>
@@ -127,8 +116,8 @@ export function TalkToNatalie() {
                 </DialogClose>
               </DialogFooter>
             </DialogContent>
-          </Dialog.Portal>
-        </Dialog.Root>
+          </DialogPortal>
+        </Dialog>
       )}
     </section>
   );

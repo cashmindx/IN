@@ -2,9 +2,8 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import Link from 'next/link';
 import Image from 'next/image';
-import { Check, Phone } from 'lucide-react';
+import { Check, MessageCircle, Phone } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -15,25 +14,27 @@ import {
   DialogClose,
 } from '@/components/ui/dialog';
 import { useState, useRef, useEffect } from 'react';
+import { TalkToNatalie } from './talk-to-natalie';
 
 export function HeroSection() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCallModalOpen, setIsCallModalOpen] = useState(false);
+  const [isChatModalOpen, setIsChatModalOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const handleCallClick = () => {
-    setIsModalOpen(true);
+    setIsCallModalOpen(true);
   };
 
-  const handleClose = () => {
+  const handleCallModalClose = () => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
-    setIsModalOpen(false);
+    setIsCallModalOpen(false);
   };
 
   useEffect(() => {
-    if (isModalOpen) {
+    if (isCallModalOpen) {
       audioRef.current?.play().catch(e => console.error("Audio play failed:", e));
     } else {
         if (audioRef.current) {
@@ -41,7 +42,7 @@ export function HeroSection() {
             audioRef.current.currentTime = 0;
         }
     }
-  }, [isModalOpen]);
+  }, [isCallModalOpen]);
 
 
   return (
@@ -75,8 +76,9 @@ export function HeroSection() {
             data-ai-hint="futuristic business meeting"
             />
             <div className="flex flex-wrap gap-4">
-                <Button size="lg" asChild>
-                    <Link href="#chat">Chat with Natalie</Link>
+                <Button size="lg" onClick={() => setIsChatModalOpen(true)}>
+                    <MessageCircle className="mr-2 h-5 w-5" />
+                    Chat with Natalie
                 </Button>
                 <Button size="lg" variant="outline" onClick={handleCallClick}>
                     <Phone className="mr-2 h-5 w-5" />
@@ -86,7 +88,7 @@ export function HeroSection() {
         </div>
       </section>
 
-      <Dialog open={isModalOpen} onOpenChange={handleClose}>
+      <Dialog open={isCallModalOpen} onOpenChange={handleCallModalClose}>
         <DialogContent className="sm:max-w-[425px] md:max-w-4xl h-3/4 flex flex-col">
           <DialogHeader>
             <DialogTitle>Connecting to Natalie...</DialogTitle>
@@ -103,7 +105,7 @@ export function HeroSection() {
           </div>
           <DialogFooter>
             <DialogClose asChild>
-              <Button type="button" variant="secondary" onClick={handleClose}>
+              <Button type="button" variant="secondary" onClick={handleCallModalClose}>
                 End Call
               </Button>
             </DialogClose>
@@ -111,6 +113,12 @@ export function HeroSection() {
         </DialogContent>
       </Dialog>
       <audio ref={audioRef} src="/ringtone.mp3" />
+
+      <Dialog open={isChatModalOpen} onOpenChange={setIsChatModalOpen}>
+        <DialogContent className="sm:max-w-4xl">
+           <TalkToNatalie />
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
