@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { cn } from '@/lib/utils';
 import { Loader2, Send } from 'lucide-react';
 import { ClientOnly } from './client-only';
 
@@ -22,14 +21,13 @@ export function TalkToNatalie() {
   const audioRef = useRef<HTMLAudioElement>(null);
 
   useEffect(() => {
-    if (messages.length === 0) {
-      setMessages([
-        {
-          sender: 'natalie',
-          text: "Hello! I'm Natalie, your business strategist. How can I help you today?",
-        },
-      ]);
-    }
+    // Initial greeting from Natalie
+    setMessages([
+      {
+        sender: 'natalie',
+        text: "Hello! I'm Natalie, your business strategist. How can I help you today?",
+      },
+    ]);
   }, []);
 
   const scrollToBottom = () => {
@@ -41,8 +39,8 @@ export function TalkToNatalie() {
   useEffect(() => {
     const lastMessage = messages[messages.length - 1];
     if (lastMessage?.sender === 'natalie' && lastMessage.audioUrl && audioRef.current) {
-        audioRef.current.src = lastMessage.audioUrl;
-        audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+      audioRef.current.src = lastMessage.audioUrl;
+      audioRef.current.play().catch(e => console.error("Audio play failed:", e));
     }
   }, [messages]);
 
@@ -51,13 +49,14 @@ export function TalkToNatalie() {
     if (!input.trim() || isLoading) return;
 
     const userMessage: Message = { sender: 'user', text: input };
-    setMessages((prev) => [...prev, userMessage]);
+    const newMessages = [...messages, userMessage];
+    setMessages(newMessages);
     const currentInput = input;
     setInput('');
     setIsLoading(true);
 
     try {
-      const conversationHistory = [...messages, userMessage].map(msg => `${msg.sender}: ${msg.text}`).join('\n');
+      const conversationHistory = newMessages.map(msg => `${msg.sender}: ${msg.text}`).join('\n');
       
       const res = await fetch('/api/talk-to-natalie', {
         method: 'POST',
