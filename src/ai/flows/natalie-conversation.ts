@@ -32,18 +32,8 @@ export async function natalieConversation(
   return natalieConversationFlow(input);
 }
 
-const elevenlabs = new ElevenLabsClient();
-
-const nataliePrompt = ai.definePrompt({
-  name: 'nataliePrompt',
-  input: { schema: NatalieConversationInputSchema },
-  output: { schema: z.object({ text: z.string() }) },
-  prompt: `You are Natalie, a sharp, insightful, and friendly business consultant.
-  A user is asking for your advice. Provide a helpful and concise response to their message.
-
-  User's Message: {{{message}}}
-
-  Natalie's Response:`,
+const elevenlabs = new ElevenLabsClient({
+    apiKey: process.env.ELEVENLABS_API_KEY,
 });
 
 const natalieConversationFlow = ai.defineFlow(
@@ -52,37 +42,65 @@ const natalieConversationFlow = ai.defineFlow(
     inputSchema: NatalieConversationInputSchema,
     outputSchema: NatalieConversationOutputSchema,
   },
-  async (input) => {
-    const { output: textOutput } = await nataliePrompt(input);
-    if (!textOutput) {
-      throw new Error('Failed to generate a text response.');
+  async ({ message }) => {
+    const agentId = process.env.ELEVENLABS_AGENT_ID;
+    const voiceId = process.env.ELEVENLABS_VOICE_ID;
+
+    if (!agentId || !voiceId) {
+        throw new Error('Missing ElevenLabs Agent ID or Voice ID in environment variables.');
     }
+
+    let responseText = '';
+    let audioUrl: string | null = null;
 
     try {
-      const audio = await elevenlabs.textToSpeech({
-        voice: "Rachel",
-        text: textOutput.text,
+      const responseStream = await elevenlabs.conversation.sendMessage(agentId, {
+        message: message,
+        voiceId: voiceId,
+        model: 'eleven_multilingual_v2',
       });
-
-      // Convert the ReadableStream (audio) to a base64 data URI
-      const chunks: Buffer[] = [];
-      for await (const chunk of audio) {
-        chunks.push(chunk as Buffer);
-      }
-      const audioBuffer = Buffer.concat(chunks);
-      const audioUrl = `data:audio/mpeg;base64,${audioBuffer.toString('base64')}`;
       
-      return {
-        text: textOutput.text,
-        audioUrl: audioUrl,
-      };
+      const chunks: Buffer[] = [];
+      for await (const chunk of responseStream) {
+        if (chunk.text) {
+          responseText += chunk.text;
+        }
+        if (chunk.audio) {
+          chunks.push(chunk.audio as Buffer);
+        }
+      }
+
+      if (chunks.length > 0) {
+        const audioBuffer = Buffer.concat(chunks);
+        audioUrl = `data:audio/mpeg;base64,${audioBuffer.toString('base64')}`;
+      }
 
     } catch (error) {
-        console.error("ElevenLabs TTS failed, returning text only.", error);
-        return {
-            text: textOutput.text,
-            audioUrl: null,
+        console.error("ElevenLabs conversational API failed. Falling back to text-only.", error);
+        // Fallback to a simple text generation if conversation fails
+        const fallbackPrompt = ai.definePrompt({
+            name: 'natalieFallbackPrompt',
+            input: { schema: z.object({ message: z.string() }) },
+            output: { schema: z.object({ text: z.string() }) },
+            prompt: `You are Natalie, a sharp, insightful, and friendly business consultant.
+            A user is asking for your advice. Provide a helpful and concise response to their message.
+            User's Message: {{{message}}}
+            Natalie's Response:`,
+        });
+        const { output } = await fallbackPrompt({ message });
+        if (!output) {
+            throw new Error('Fallback text generation failed.');
         }
+        responseText = output.text;
     }
+
+    if (!responseText) {
+        throw new Error('Failed to generate any response.');
+    }
+
+    return {
+      text: responseText,
+      audioUrl: audioUrl,
+    };
   }
 );
