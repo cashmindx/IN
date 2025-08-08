@@ -1,0 +1,25 @@
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Require sign-in for everything except public pages
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+
+    // User data rules
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Limit Pro features to Pro plan
+      function isPro() {
+        return resource.data.subscription.plan == "Pro"
+          && resource.data.subscription.expires > request.time;
+      }
+
+      // Prevent overuse if not Pro
+      allow get, update: if isPro() || resource.data.usage.sessionCount <= 5;
+    }
+  }
+}
