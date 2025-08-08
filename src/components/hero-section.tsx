@@ -42,6 +42,10 @@ export function HeroSection() {
             className="rounded-lg shadow-xl"
             data-ai-hint="futuristic business meeting"
             />
+            <div className="text-center">
+              <p className="text-lg font-semibold text-accent">Natalie Sterling</p>
+              <p className="text-sm text-muted-foreground">Business Strategist</p>
+            </div>
         </div>
       </section>
   );
