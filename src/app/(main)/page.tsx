@@ -1,4 +1,5 @@
 import { ConsultationSection } from "@/components/consultation-section";
+import { ElevenLabsWidget } from "@/components/elevenlabs-widget";
 import { HeroSection } from "@/components/hero-section";
 import { PricingSection } from "@/components/pricing-section";
 import { SiteFooter } from "@/components/site-footer";
@@ -19,6 +20,7 @@ export default function Home() {
       </main>
       <SiteFooter />
       <Toaster />
+      <ElevenLabsWidget />
     </div>
   );
 }

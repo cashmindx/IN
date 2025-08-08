@@ -3,24 +3,12 @@
 
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { Check, MessageCircle, Phone } from 'lucide-react';
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-} from '@/components/ui/dialog';
-import { useState } from 'react';
-import { TalkToNatalie } from './talk-to-natalie';
+import { Check } from 'lucide-react';
 import Link from 'next/link';
 
 export function HeroSection() {
-  const [isChatModalOpen, setIsChatModalOpen] = useState(false);
-  const elevenLabsAgentUrl = "https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd";
 
   return (
-    <>
       <section className="container grid lg:grid-cols-2 gap-12 items-center py-24 sm:py-32">
         <div className="flex flex-col gap-6 items-start">
           <h1 className="text-4xl md:text-5xl font-bold font-headline">
@@ -39,6 +27,9 @@ export function HeroSection() {
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Develop sustainable passive income streams</li>
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Receive proven, tailor-made business strategies</li>
           </ul>
+           <Button size="lg" asChild>
+              <Link href="#pricing">Get Started</Link>
+            </Button>
         </div>
         <div className="flex flex-col items-center gap-4">
             <Image
@@ -49,30 +40,7 @@ export function HeroSection() {
             className="rounded-lg shadow-xl"
             data-ai-hint="futuristic business meeting"
             />
-            <div className="flex flex-wrap gap-4">
-                <Button size="lg" onClick={() => setIsChatModalOpen(true)}>
-                    <MessageCircle className="mr-2 h-5 w-5" />
-                    Chat with Natalie
-                </Button>
-                <Button size="lg" variant="outline" asChild>
-                    <Link href={elevenLabsAgentUrl} target="_blank" rel="noopener noreferrer">
-                        <Phone className="mr-2 h-5 w-5" />
-                        Call Natalie
-                    </Link>
-                </Button>
-            </div>
         </div>
       </section>
-
-      <Dialog open={isChatModalOpen} onOpenChange={setIsChatModalOpen}>
-        <DialogContent className="sm:max-w-2xl h-[70vh] flex flex-col">
-          <DialogHeader>
-            <DialogTitle>Chat with Natalie</DialogTitle>
-            <DialogDescription>Your AI business consultant.</DialogDescription>
-          </DialogHeader>
-           <TalkToNatalie />
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }
