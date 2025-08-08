@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -17,35 +18,25 @@ import { useState, useRef, useEffect } from 'react';
 
 export function HeroSection() {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isConnecting, setIsConnecting] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const handleCallClick = () => {
     setIsModalOpen(true);
   };
 
-  const handleConnect = () => {
-    setIsConnecting(true);
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-    }
-  };
-  
   const handleClose = () => {
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
     setIsModalOpen(false);
-    setIsConnecting(false);
   };
 
   useEffect(() => {
-    if (isModalOpen && !isConnecting) {
+    if (isModalOpen) {
       audioRef.current?.play().catch(e => console.error("Audio play failed:", e));
     }
-  }, [isModalOpen, isConnecting]);
+  }, [isModalOpen]);
 
 
   return (
@@ -93,31 +84,17 @@ export function HeroSection() {
       <Dialog open={isModalOpen} onOpenChange={handleClose}>
         <DialogContent className="sm:max-w-[425px] md:max-w-4xl h-3/4 flex flex-col">
           <DialogHeader>
-            <DialogTitle>{isConnecting ? 'Connected to Natalie' : 'Calling Natalie...'}</DialogTitle>
+            <DialogTitle>Connected to Natalie</DialogTitle>
             <DialogDescription>
-              {isConnecting ? 'You are now live with your business consultant.' : 'Please wait while we connect your call.'}
+              You are now live with your business consultant.
             </DialogDescription>
           </DialogHeader>
           <div className="flex-grow flex items-center justify-center">
-            {isConnecting ? (
-              <iframe
-                src="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd"
-                className="w-full h-full border-0"
-                allow="microphone"
-              ></iframe>
-            ) : (
-                <div className="flex flex-col items-center gap-4">
-                    <div className="relative w-32 h-32">
-                        <div className="absolute inset-0 rounded-full bg-primary/20 animate-ping"></div>
-                        <div className="absolute inset-2 rounded-full bg-primary/40 animate-ping delay-200"></div>
-                        <div className="relative flex items-center justify-center w-full h-full bg-primary rounded-full">
-                            <Phone className="w-16 h-16 text-primary-foreground" />
-                        </div>
-                    </div>
-                    <p className="text-lg font-semibold">Ringing...</p>
-                    <Button onClick={handleConnect}>Connect</Button>
-                </div>
-            )}
+            <iframe
+              src="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd"
+              className="w-full h-full border-0"
+              allow="microphone"
+            ></iframe>
           </div>
           <DialogFooter>
             <DialogClose asChild>
