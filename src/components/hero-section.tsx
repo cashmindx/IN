@@ -43,8 +43,7 @@ export function HeroSection() {
             data-ai-hint="futuristic business meeting"
             />
             <div className="text-center">
-              <p className="text-lg font-semibold text-accent">Natalie Sterling</p>
-              <p className="text-sm text-muted-foreground">Business Strategist</p>
+              <p className="text-lg font-semibold text-accent">Natalie Sterling - InFlowCash Business Strategist</p>
             </div>
         </div>
       </section>
