@@ -142,7 +142,7 @@ export function HeroSection() {
           )}
         </DialogContent>
       </Dialog>
-      <audio ref={ringtoneRef} src="/ringtone.mp3" preload="auto"></audio>
+      <audio ref={ringtoneRef} src="https://actions.google.com/sounds/v1/alarms/digital_watch_alarm_long.ogg" preload="auto"></audio>
     </>
   );
 }
