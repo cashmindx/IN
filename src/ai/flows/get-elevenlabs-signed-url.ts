@@ -32,8 +32,8 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
 
     try {
         const response = await axios.post(
-            'https://api.elevenlabs.io/v1/convai/generate-signed-url',
-            { agent_id: agentId },
+            `https://api.elevenlabs.io/v1/voice-chat/${agentId}/get-signed-url`,
+            {}, // Empty body
             {
                 headers: {
                     'xi-api-key': process.env.ELEVENLABS_API_KEY,
