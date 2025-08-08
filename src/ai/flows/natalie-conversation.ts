@@ -1,3 +1,4 @@
+
 // A Genkit flow that simulates a conversation with Natalie, a business consultant.
 
 'use server';
