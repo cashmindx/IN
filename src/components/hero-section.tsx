@@ -7,6 +7,9 @@ import { Check, MessageCircle, Phone } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
 } from '@/components/ui/dialog';
 import { useState } from 'react';
 import { TalkToNatalie } from './talk-to-natalie';
@@ -63,6 +66,10 @@ export function HeroSection() {
 
       <Dialog open={isChatModalOpen} onOpenChange={setIsChatModalOpen}>
         <DialogContent className="sm:max-w-4xl">
+          <DialogHeader>
+            <DialogTitle className="sr-only">Chat with Natalie</DialogTitle>
+            <DialogDescription className="sr-only">A dialog to chat with Natalie, your AI business consultant.</DialogDescription>
+          </DialogHeader>
            <TalkToNatalie />
         </DialogContent>
       </Dialog>
