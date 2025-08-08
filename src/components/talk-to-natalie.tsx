@@ -1,70 +1,40 @@
 
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Loader2, Send } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from '@/components/ui/dialog';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { useToast } from '@/hooks/use-toast';
 import { ClientOnly } from './client-only';
 
-type Message = {
-  sender: 'user' | 'natalie';
+type NatalieResponse = {
   text: string;
-  audioUrl?: string | null;
+  audioUrl: string | null;
 };
 
 export function TalkToNatalie() {
-  const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
+  const [response, setResponse] = useState<NatalieResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
-
-  useEffect(() => {
-    // Initial greeting from Natalie
-    setMessages([
-      {
-        sender: 'natalie',
-        text: "Hello! I'm Natalie, your business strategist. How can I help you today?",
-      },
-    ]);
-  }, []);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  useEffect(scrollToBottom, [messages, isLoading]);
-
-  useEffect(() => {
-    const lastMessage = messages[messages.length - 1];
-    if (lastMessage?.sender === 'natalie' && lastMessage.audioUrl && audioRef.current) {
-      audioRef.current.src = lastMessage.audioUrl;
-      audioRef.current.play().catch(e => console.error("Audio play failed:", e));
-    }
-  }, [messages]);
+  const { toast } = useToast();
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
 
-    const userMessage: Message = { sender: 'user', text: input };
-    const newMessages = [...messages, userMessage];
-    setMessages(newMessages);
-    const currentInput = input;
-    setInput('');
     setIsLoading(true);
+    setResponse(null);
 
     try {
-      const conversationHistory = newMessages.map(msg => `${msg.sender}: ${msg.text}`).join('\n');
-      
       const res = await fetch('/api/talk-to-natalie', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ message: currentInput, conversationHistory }),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: input }),
       });
 
       const data = await res.json();
@@ -73,21 +43,33 @@ export function TalkToNatalie() {
         throw new Error(data.error || 'Failed to fetch response');
       }
 
-      const natalieMessage: Message = { sender: 'natalie', text: data.text, audioUrl: data.audioUrl };
-      setMessages((prev) => [...prev, natalieMessage]);
+      setResponse(data);
+      setIsDialogOpen(true);
+      setInput('');
 
     } catch (error) {
       console.error('Error getting response:', error);
-      const errorMessage: Message = { sender: 'natalie', text: "Sorry, I'm having trouble connecting. Please try again later." };
-      setMessages((prev) => [...prev, errorMessage]);
+      toast({
+        variant: 'destructive',
+        title: 'An error occurred',
+        description: error instanceof Error ? error.message : "Sorry, I'm having trouble connecting. Please try again later.",
+      });
     } finally {
       setIsLoading(false);
     }
   };
+  
+  useEffect(() => {
+    if (isDialogOpen && response?.audioUrl && audioRef.current) {
+        audioRef.current.src = response.audioUrl;
+        audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+    }
+  }, [isDialogOpen, response]);
+
 
   return (
     <section id="chat" className="container py-24 sm:py-32">
-        <h2 className="text-3xl md:text-4xl font-bold text-center mb-2">
+        <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
             Talk to
             <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
             {' '}
@@ -98,56 +80,12 @@ export function TalkToNatalie() {
             Engage with our Business Strategist for real-time advice.
         </p>
       
-      <div className="mx-auto flex flex-col w-full max-w-3xl border rounded-lg shadow-xl bg-background">
-        <div className="flex-grow overflow-y-auto p-4 space-y-4 h-[500px]">
-          {messages.map((message, index) => (
-            <div
-              key={index}
-              className={`flex items-end gap-2 ${
-                message.sender === 'user' ? 'justify-end' : ''
-              }`}
-            >
-              {message.sender === 'natalie' && (
-                <Avatar>
-                  <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait"/>
-                  <AvatarFallback>N</AvatarFallback>
-                </Avatar>
-              )}
-              <div
-                className={`max-w-xs md:max-w-md rounded-lg p-3 ${
-                  message.sender === 'user'
-                    ? 'bg-primary text-primary-foreground'
-                    : 'bg-card-foreground/10 text-card-foreground'
-                }`}
-              >
-                <p className="text-sm">{message.text}</p>
-              </div>
-              {message.sender === 'user' && (
-                 <Avatar>
-                  <AvatarImage src="https://placehold.co/100x100.png" data-ai-hint="male avatar human"/>
-                  <AvatarFallback>U</AvatarFallback>
-                </Avatar>
-              )}
-            </div>
-          ))}
-          {isLoading && (
-            <div className="flex items-end gap-2">
-              <Avatar>
-                <AvatarImage src="/natalie.jpg" data-ai-hint="professional woman portrait"/>
-                <AvatarFallback>N</AvatarFallback>
-              </Avatar>
-              <div className="max-w-xs md:max-w-md rounded-lg p-3 bg-card-foreground/10">
-                <div className="flex items-center space-x-1">
-                    <span className="h-2 w-2 bg-foreground/50 rounded-full animate-pulse [animation-delay:-0.3s]"></span>
-                    <span className="h-2 w-2 bg-foreground/50 rounded-full animate-pulse [animation-delay:-0.15s]"></span>
-                    <span className="h-2 w-2 bg-foreground/50 rounded-full animate-pulse"></span>
-                </div>
-              </div>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-        <div className="p-4 border-t bg-background">
+      <Card className="mx-auto w-full max-w-3xl shadow-xl">
+        <CardHeader>
+            <CardTitle>Ask Natalie</CardTitle>
+            <CardDescription>Type your business question below and get an instant response.</CardDescription>
+        </CardHeader>
+        <CardContent>
           <ClientOnly>
             <form onSubmit={handleSendMessage} className="flex items-center gap-2">
               <Input
@@ -162,9 +100,36 @@ export function TalkToNatalie() {
               </Button>
             </form>
           </ClientOnly>
-        </div>
-      </div>
-      <audio ref={audioRef} className="hidden" />
+        </CardContent>
+      </Card>
+
+      {response && (
+        <Dialog.Root open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+          <Dialog.Portal>
+            <DialogContent className="sm:max-w-[425px]">
+              <DialogHeader>
+                <DialogTitle>Natalie’s Response</DialogTitle>
+                <DialogDescription>
+                  Here is the advice from your business strategist.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="py-4">
+                <p className="text-sm text-muted-foreground">{response.text}</p>
+                {response.audioUrl && (
+                  <div className="mt-4">
+                    <audio ref={audioRef} controls className="w-full" />
+                  </div>
+                )}
+              </div>
+              <DialogFooter>
+                <DialogClose asChild>
+                  <Button type="button">Close</Button>
+                </DialogClose>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog.Portal>
+        </Dialog.Root>
+      )}
     </section>
   );
 }
