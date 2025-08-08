@@ -119,7 +119,7 @@ export function HeroSection() {
                     <DialogTitle className="text-2xl text-center">Calling Natalie...</DialogTitle>
                     <DialogDescription className="text-center">Please wait while we connect you.</DialogDescription>
                 </DialogHeader>
-                <div className="relative animate-shake">
+                <div className="relative">
                     <Image src="/natalie.jpg" width={128} height={128} alt="Natalie" className="rounded-full" />
                     <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
                 </div>

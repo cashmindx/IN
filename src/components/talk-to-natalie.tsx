@@ -4,28 +4,24 @@ import { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { getAiAssistedPrompt } from '@/ai/flows/ai-assisted-prompting';
 import { cn } from '@/lib/utils';
-import React from 'react';
+import { Loader2, Send } from 'lucide-react';
 import { ClientOnly } from './client-only';
 
 type Message = {
   sender: 'user' | 'natalie';
   text: string;
+  audioUrl?: string | null;
 };
 
-type ChatSectionProps = {
-  isModal?: boolean;
-};
-
-export const ChatSection = React.memo(function ChatSection({ isModal = false }: ChatSectionProps) {
+export function TalkToNatalie() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  
+  const audioRef = useRef<HTMLAudioElement>(null);
+
   useEffect(() => {
-    // Set initial message only if messages array is empty
     if (messages.length === 0) {
       setMessages([
         {
@@ -34,7 +30,7 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
         },
       ]);
     }
-  }, [messages.length]);
+  }, []);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -42,24 +38,44 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
 
   useEffect(scrollToBottom, [messages, isLoading]);
 
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage?.sender === 'natalie' && lastMessage.audioUrl && audioRef.current) {
+        audioRef.current.src = lastMessage.audioUrl;
+        audioRef.current.play().catch(e => console.error("Audio play failed:", e));
+    }
+  }, [messages]);
+
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input.trim() || isLoading) return;
 
     const userMessage: Message = { sender: 'user', text: input };
     setMessages((prev) => [...prev, userMessage]);
+    const currentInput = input;
     setInput('');
     setIsLoading(true);
 
     try {
       const conversationHistory = [...messages, userMessage].map(msg => `${msg.sender}: ${msg.text}`).join('\n');
-      const response = await getAiAssistedPrompt({
-        userInput: input,
-        currentConversation: conversationHistory,
+      
+      const res = await fetch('/api/talk-to-natalie', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ message: currentInput, conversationHistory }),
       });
 
-      const natalieMessage: Message = { sender: 'natalie', text: response.suggestedPrompt };
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || 'Failed to fetch response');
+      }
+
+      const natalieMessage: Message = { sender: 'natalie', text: data.text, audioUrl: data.audioUrl };
       setMessages((prev) => [...prev, natalieMessage]);
+
     } catch (error) {
       console.error('Error getting response:', error);
       const errorMessage: Message = { sender: 'natalie', text: "Sorry, I'm having trouble connecting. Please try again later." };
@@ -69,20 +85,8 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
     }
   };
 
-  const containerClasses = cn(
-    "flex flex-col h-full",
-    !isModal && "container py-24 sm:py-32"
-  );
-
-  const chatWrapperClasses = cn(
-    "mx-auto flex flex-col w-full bg-background",
-    isModal ? "h-full" : "max-w-3xl border rounded-lg shadow-xl"
-  );
-
   return (
-    <section id="chat" className={containerClasses}>
-      {!isModal && (
-        <>
+    <section id="chat" className="container py-24 sm:py-32">
         <h2 className="text-3xl md:text-4xl font-bold text-center mb-2">
             Talk to
             <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
@@ -93,11 +97,9 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
         <p className="text-center text-muted-foreground mb-12">
             Engage with our Business Strategist for real-time advice.
         </p>
-        </>
-      )}
       
-      <div className={chatWrapperClasses}>
-        <div className="flex-grow overflow-y-auto p-4 space-y-4 h-full">
+      <div className="mx-auto flex flex-col w-full max-w-3xl border rounded-lg shadow-xl bg-background">
+        <div className="flex-grow overflow-y-auto p-4 space-y-4 h-[500px]">
           {messages.map((message, index) => (
             <div
               key={index}
@@ -155,13 +157,14 @@ export const ChatSection = React.memo(function ChatSection({ isModal = false }: 
                 className="flex-grow"
                 disabled={isLoading}
               />
-              <Button type="submit" disabled={isLoading}>
-                Send
+              <Button type="submit" disabled={isLoading || !input.trim()}>
+                {isLoading ? <Loader2 className="animate-spin" /> : <Send />}
               </Button>
             </form>
           </ClientOnly>
         </div>
       </div>
+      <audio ref={audioRef} className="hidden" />
     </section>
   );
-});
+}
