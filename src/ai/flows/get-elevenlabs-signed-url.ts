@@ -36,7 +36,7 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
             { agent_id: agentId },
             {
                 headers: {
-                    'Authorization': `Bearer ${process.env.ELEVENLABS_API_KEY}`,
+                    'xi-api-key': process.env.ELEVENLABS_API_KEY,
                     'Content-Type': 'application/json',
                 },
             }
