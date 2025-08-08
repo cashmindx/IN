@@ -6,21 +6,7 @@ import Image from 'next/image';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 
-declare global {
-  interface Window {
-    elevenlabs_convai: {
-      open: () => void;
-    };
-  }
-}
-
 export function HeroSection() {
-
-  const handleChatClick = () => {
-    if (window.elevenlabs_convai) {
-      window.elevenlabs_convai.open();
-    }
-  };
 
   return (
       <section className="container grid lg:grid-cols-2 gap-12 items-center py-24 sm:py-32">
@@ -43,10 +29,7 @@ export function HeroSection() {
           </ul>
           <div className="flex gap-4">
             <Button size="lg" asChild>
-                <a href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe" target="_blank" rel="noopener noreferrer">Call Natalie</a>
-            </Button>
-            <Button size="lg" variant="outline" onClick={handleChatClick}>
-                Chat with Natalie
+                <Link href="#pricing">Get Started</Link>
             </Button>
            </div>
         </div>
