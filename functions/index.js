@@ -31,18 +31,33 @@ exports.trackSession = functions.https.onCall(async (data, context) => {
   return { message: "Session tracked successfully." };
 });
 
-// Handle PayPal payment webhook (after payment success)
-exports.paypalPaymentSuccess = functions.https.onRequest(async (req, res) => {
-  const { uid, plan, expires } = req.body;
-
-  if (!uid || !plan) {
-    return res.status(400).send("Invalid request");
+// Handle PayPal payment (callable function from client)
+exports.paypalPaymentSuccess = functions.https.onCall(async (data, context) => {
+  if (!context.auth) {
+    throw new functions.https.HttpsError("unauthenticated", "Sign in required.");
   }
 
-  await admin.firestore().collection("users").doc(uid).update({
-    subscription: { plan, expires: admin.firestore.Timestamp.fromDate(new Date(expires)) },
-    "usage.sessionCount": 0, // Reset usage on upgrade
-  });
+  const { uid, plan, expires, subscriptionId } = data;
 
-  return res.status(200).send("User upgraded to Pro");
+  if (context.auth.uid !== uid) {
+    throw new functions.https.HttpsError("permission-denied", "You can only update your own subscription.");
+  }
+
+  if (!uid || !plan || !expires || !subscriptionId) {
+    throw new functions.https.HttpsError("invalid-argument", "Invalid request data.");
+  }
+
+  await admin.firestore().collection("users").doc(uid).set({
+    subscription: {
+      plan,
+      expires: admin.firestore.Timestamp.fromDate(new Date(expires)),
+      subscriptionId,
+      status: 'active'
+    },
+    usage: {
+      sessionCount: 0
+    }
+  }, { merge: true });
+
+  return { message: "User upgraded to Pro successfully." };
 });

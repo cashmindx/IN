@@ -5,6 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Check, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
+import { functions } from '@/lib/firebase';
+import { httpsCallable } from 'firebase/functions';
+import React, { useEffect, useState } from 'react';
 
 const plans = [
   {
@@ -17,7 +22,6 @@ const plans = [
       { text: 'Unlimited chat with Natalie', included: false },
     ],
     buttonText: 'Get Started',
-    isCurrent: true,
   },
   {
     name: 'Pro',
@@ -30,10 +34,71 @@ const plans = [
       { text: 'Step-by-step business growth plan', included: true },
     ],
     buttonText: 'Upgrade to Pro',
+    paypalPlanId: 'P-1B1796582A292182CMWJ23ZY' // Replace with your actual PayPal Plan ID
   },
 ];
 
 export function PricingSection() {
+    const { user } = useAuth();
+    const { toast } = useToast();
+    const [sdkReady, setSdkReady] = useState(false);
+
+    useEffect(() => {
+      const script = document.createElement('script');
+      script.src = `https://www.paypal.com/sdk/js?client-id=${process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID}&vault=true&intent=subscription`;
+      script.addEventListener('load', () => setSdkReady(true));
+      document.body.appendChild(script);
+
+      return () => {
+          document.body.removeChild(script);
+      }
+    }, []);
+
+    const createSubscription = async (data: { subscriptionID: string }) => {
+        if (!user) {
+            toast({ variant: 'destructive', title: 'You must be logged in to subscribe.' });
+            return;
+        }
+
+        try {
+            const upgradeFunction = httpsCallable(functions, 'paypalPaymentSuccess');
+            await upgradeFunction({
+                uid: user.uid,
+                plan: 'Pro',
+                subscriptionId: data.subscriptionID,
+                expires: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString(),
+            });
+
+            toast({ title: 'Success!', description: 'You have successfully upgraded to Pro.' });
+
+        } catch (error) {
+            console.error("Error upgrading subscription:", error);
+            toast({ variant: 'destructive', title: 'An error occurred during upgrade.' });
+        }
+    };
+    
+    const PayPalButton = ({ plan }: { plan: any }) => {
+        if (!sdkReady || !user) return <Button className="w-full" disabled>{plan.buttonText}</Button>;
+        
+        const PayPalButtonComponent = window.paypal.Buttons({
+            createSubscription: function(data: any, actions: any) {
+                return actions.subscription.create({
+                    'plan_id': plan.paypalPlanId
+                });
+            },
+            onApprove: function(data: any, actions: any) {
+                createSubscription(data);
+            },
+            onError: (err: any) => {
+                console.error("PayPal button error:", err);
+                toast({ variant: 'destructive', title: 'An error occurred with PayPal.' });
+            }
+        });
+
+        return <div id={`paypal-button-container-${plan.name}`}><PayPalButtonComponent /></div>;
+    };
+
+
     return (
         <section id="pricing" className="container py-24 sm:py-32">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
@@ -72,13 +137,17 @@ export function PricingSection() {
                   </ul>
                 </CardContent>
                 <CardFooter>
+                  {plan.name === 'Pro' ? (
+                      user ? <PayPalButton plan={plan} /> : <Button className="w-full" onClick={() => toast({ title: 'Please log in to upgrade.' })}>Upgrade to Pro</Button>
+                  ) : (
                     <Button 
                       className="w-full" 
-                      variant={plan.name === 'Free' ? 'outline' : 'default'} 
+                      variant={'outline'} 
                       asChild
                     >
                       <Link href="#consult">{plan.buttonText}</Link>
                     </Button>
+                  )}
                 </CardFooter>
               </Card>
             ))}
