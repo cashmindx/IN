@@ -24,6 +24,19 @@ const plans = [
     buttonText: 'Get Started',
   },
   {
+    name: 'Basic',
+    price: '$9',
+    period: '/ month',
+    features: [
+      { text: '20 sessions per month', included: true },
+      { text: 'Advanced business tips', included: true },
+      { text: 'Passive income guides', included: true },
+      { text: 'Unlimited chat with Natalie', included: false },
+    ],
+    buttonText: 'Get Started',
+    paypalPlanId: 'P-YOUR_BASIC_PLAN_ID' // Replace with your actual PayPal Plan ID
+  },
+  {
     name: 'Pro',
     price: '$19',
     period: '/ month',
@@ -35,6 +48,17 @@ const plans = [
     ],
     buttonText: 'Upgrade to Pro',
     paypalPlanId: 'P-1B1796582A292182CMWJ23ZY' // Replace with your actual PayPal Plan ID
+  },
+  {
+    name: 'Enterprise',
+    price: 'Contact Us',
+    features: [
+      { text: 'Everything in Pro', included: true },
+      { text: 'Dedicated account manager', included: true },
+      { text: 'Custom feature development', included: true },
+      { text: '24/7 priority support', included: true },
+    ],
+    buttonText: 'Contact Sales',
   },
 ];
 
@@ -54,7 +78,7 @@ export function PricingSection() {
       }
     }, []);
 
-    const createSubscription = async (data: { subscriptionID: string }) => {
+    const createSubscription = async (data: { subscriptionID: string }, planName: string) => {
         if (!user) {
             toast({ variant: 'destructive', title: 'You must be logged in to subscribe.' });
             return;
@@ -64,12 +88,12 @@ export function PricingSection() {
             const upgradeFunction = httpsCallable(functions, 'paypalPaymentSuccess');
             await upgradeFunction({
                 uid: user.uid,
-                plan: 'Pro',
+                plan: planName,
                 subscriptionId: data.subscriptionID,
                 expires: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString(),
             });
 
-            toast({ title: 'Success!', description: 'You have successfully upgraded to Pro.' });
+            toast({ title: 'Success!', description: `You have successfully upgraded to ${planName}.` });
 
         } catch (error) {
             console.error("Error upgrading subscription:", error);
@@ -87,7 +111,7 @@ export function PricingSection() {
                 });
             },
             onApprove: function(data: any, actions: any) {
-                createSubscription(data);
+                createSubscription(data, plan.name);
             },
             onError: (err: any) => {
                 console.error("PayPal button error:", err);
@@ -111,7 +135,7 @@ export function PricingSection() {
           <p className="text-center text-muted-foreground mb-12">
             Unlock Natalie’s full business growth power 🚀
           </p>
-          <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8 justify-center max-w-4xl mx-auto">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 justify-center max-w-7xl mx-auto">
             {plans.map((plan) => (
               <Card
                 key={plan.name}
@@ -137,15 +161,15 @@ export function PricingSection() {
                   </ul>
                 </CardContent>
                 <CardFooter>
-                  {plan.name === 'Pro' ? (
-                      user ? <PayPalButton plan={plan} /> : <Button className="w-full" onClick={() => toast({ title: 'Please log in to upgrade.' })}>Upgrade to Pro</Button>
+                  {plan.paypalPlanId ? (
+                      user ? <PayPalButton plan={plan} /> : <Button className="w-full" onClick={() => toast({ title: 'Please log in to upgrade.' })}>{plan.buttonText}</Button>
                   ) : (
                     <Button 
                       className="w-full" 
-                      variant={'outline'} 
+                      variant={plan.name === 'Enterprise' ? 'default' : 'outline'}
                       asChild
                     >
-                      <Link href="#consult">{plan.buttonText}</Link>
+                      <Link href={plan.name === 'Enterprise' ? 'mailto:sales@inflowcash.com' : '#consult'}>{plan.buttonText}</Link>
                     </Button>
                   )}
                 </CardFooter>
