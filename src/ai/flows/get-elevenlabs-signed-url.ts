@@ -3,7 +3,6 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-import axios from 'axios';
 
 const GetElevenLabsSignedUrlInputSchema = z.object({
     agentId: z.string(),
@@ -26,32 +25,8 @@ const getElevenLabsSignedUrlFlow = ai.defineFlow(
     outputSchema: GetElevenLabsSignedUrlOutputSchema,
   },
   async ({ agentId }) => {
-    if (!process.env.ELEVENLABS_API_KEY) {
-        throw new Error("ELEVENLABS_API_KEY is not set in the environment.");
-    }
-
-    try {
-        const response = await axios.post(
-            `https://api.elevenlabs.io/v1/voice-chat/${agentId}/get-signed-url`,
-            {}, // Empty body
-            {
-                headers: {
-                    'xi-api-key': process.env.ELEVENLABS_API_KEY,
-                    'Content-Type': 'application/json',
-                },
-            }
-        );
-
-        const signedUrl = response.data?.url;
-        if (!signedUrl) {
-            throw new Error("No signed URL returned from ElevenLabs API.");
-        }
-
-        return { url: signedUrl };
-
-    } catch (error: any) {
-      console.error("Error generating signed URL from ElevenLabs:", error.response?.data || error.message);
-      throw new Error("Could not generate signed URL for ElevenLabs agent.");
-    }
+    // Return the static URL directly for stability.
+    const staticUrl = `https://elevenlabs.io/app/talk-to?agent_id=${agentId}`;
+    return { url: staticUrl };
   }
 );

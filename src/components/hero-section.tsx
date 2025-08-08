@@ -18,7 +18,6 @@ export function HeroSection() {
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    // Pre-create the audio element
     if (typeof window !== 'undefined') {
         const audio = new Audio('/ringtone.mp3');
         audio.loop = true;
@@ -112,7 +111,7 @@ export function HeroSection() {
         />
       </section>
 
-      <Dialog open={callState === 'ringing' || callState === 'connected' || callState === 'error'} onOpenChange={(isOpen) => !isOpen && handleCloseModal()}>
+      <Dialog open={callState !== 'idle'} onOpenChange={(isOpen) => !isOpen && handleCloseModal()}>
         <DialogContent className={cn("max-w-md h-[70vh] flex flex-col p-0", callState === 'connected' && "sm:max-w-4xl h-[80vh]")}>
           {callState === 'ringing' && (
             <div className="flex flex-col items-center justify-center h-full gap-6 p-6">
@@ -120,7 +119,7 @@ export function HeroSection() {
                     <DialogTitle className="text-2xl text-center">Calling Natalie...</DialogTitle>
                     <DialogDescription className="text-center">Please wait while we connect you.</DialogDescription>
                 </DialogHeader>
-                <div className="relative">
+                <div className="relative animate-shake">
                     <Image src="/natalie.jpg" width={128} height={128} alt="Natalie" className="rounded-full" />
                     <div className="absolute inset-0 rounded-full border-4 border-primary animate-ping"></div>
                 </div>
