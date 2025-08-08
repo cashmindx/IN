@@ -65,10 +65,10 @@ export function HeroSection() {
       </section>
 
       <Dialog open={isChatModalOpen} onOpenChange={setIsChatModalOpen}>
-        <DialogContent className="sm:max-w-4xl">
+        <DialogContent className="sm:max-w-2xl h-[70vh] flex flex-col">
           <DialogHeader>
-            <DialogTitle className="sr-only">Chat with Natalie</DialogTitle>
-            <DialogDescription className="sr-only">A dialog to chat with Natalie, your AI business consultant.</DialogDescription>
+            <DialogTitle>Chat with Natalie</DialogTitle>
+            <DialogDescription>Your AI business consultant.</DialogDescription>
           </DialogHeader>
            <TalkToNatalie />
         </DialogContent>
