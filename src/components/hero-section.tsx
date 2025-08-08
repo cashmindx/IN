@@ -130,12 +130,18 @@ export function HeroSection() {
           )}
 
           {callState === 'connected' && signedUrl && (
-            <iframe
-              src={signedUrl}
-              title="ElevenLabs Call"
-              className="w-full h-full border-0"
-              allow="microphone"
-            />
+            <>
+              <DialogHeader className="sr-only">
+                <DialogTitle>Live call with Natalie</DialogTitle>
+                <DialogDescription>An active voice call with the InFlowCash business strategist, Natalie.</DialogDescription>
+              </DialogHeader>
+              <iframe
+                src={signedUrl}
+                title="ElevenLabs Call"
+                className="w-full h-full border-0"
+                allow="microphone"
+              />
+            </>
           )}
 
           {callState === 'error' && (
