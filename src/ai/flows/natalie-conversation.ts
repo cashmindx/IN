@@ -77,7 +77,7 @@ const natalieConversationFlow = ai.defineFlow(
 
     } catch (error) {
         console.error("ElevenLabs conversational API failed. Falling back to text-only.", error);
-        // Fallback to a simple text generation if conversation fails
+        
         const fallbackPrompt = ai.definePrompt({
             name: 'natalieFallbackPrompt',
             input: { schema: z.object({ message: z.string() }) },
@@ -87,11 +87,29 @@ const natalieConversationFlow = ai.defineFlow(
             User's Message: {{{message}}}
             Natalie's Response:`,
         });
+
         const { output } = await fallbackPrompt({ message });
         if (!output) {
             throw new Error('Fallback text generation failed.');
         }
         responseText = output.text;
+        
+        // Also generate audio for the fallback text
+        try {
+            const audioResponse = await elevenlabs.textToSpeech.convert(voiceId, {
+                text: responseText,
+                model_id: 'eleven_multilingual_v2',
+            });
+            const chunks: Buffer[] = [];
+            for await (const chunk of audioResponse) {
+                chunks.push(chunk);
+            }
+            const audioBuffer = Buffer.concat(chunks);
+            audioUrl = `data:audio/mpeg;base64,${audioBuffer.toString('base64')}`;
+        } catch (ttsError) {
+            console.error("ElevenLabs TTS fallback also failed.", ttsError);
+            audioUrl = null; // Ensure audioUrl is null if TTS fails
+        }
     }
 
     if (!responseText) {
