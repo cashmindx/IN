@@ -86,17 +86,17 @@ export function HeroSection() {
         </div>
       </section>
 
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
+      <Dialog open={isModalOpen} onOpenChange={handleClose}>
         <DialogContent className="sm:max-w-[425px] md:max-w-4xl h-3/4 flex flex-col">
           <DialogHeader>
-            <DialogTitle>Connected to Natalie</DialogTitle>
+            <DialogTitle>Connecting to Natalie...</DialogTitle>
             <DialogDescription>
-              You are now live with your business consultant.
+              Please wait while we connect your call. You may be prompted to allow microphone access.
             </DialogDescription>
           </DialogHeader>
           <div className="flex-grow flex items-center justify-center">
             <iframe
-              src="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe"
+              src="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe&conversation_signature=cvtkn_3901k1vkk1k9fmwbfz753qn06rnd"
               className="w-full h-full border-0"
               allow="microphone"
             ></iframe>
