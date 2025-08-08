@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -40,13 +41,8 @@ const natalieConversationFlow = ai.defineFlow(
     }
     const elevenlabs = new ElevenLabsClient({ apiKey });
 
-    // Note: The ElevenLabs `sendMessage` method for conversational agents is not
-    // available in the Node SDK as of the latest version. We will use two separate calls:
-    // 1. Generate a text response using a Genkit prompt.
-    // 2. Synthesize the text response to speech using ElevenLabs TTS.
-
-    // 1. Generate text response
-    const { output: textOutput } = await ai.generate({
+    // 1. Generate text response using Genkit prompt
+    const { output } = await ai.generate({
       prompt: `You are Natalie, a friendly and professional business strategist for InFlowCash.
         Your goal is to provide helpful, concise, and actionable advice.
         Keep your responses conversational and to the point.
@@ -60,12 +56,13 @@ const natalieConversationFlow = ai.defineFlow(
         Natalie's Response:`,
     });
 
-    if (!textOutput) {
+    const responseText = output as string;
+
+    if (!responseText) {
       throw new Error('Failed to generate text response.');
     }
-    const responseText = textOutput as string;
-
-    // 2. Synthesize audio
+    
+    // 2. Synthesize audio from the generated text
     const audio = await elevenlabs.generate({
       voice: 'Rachel', // A voice similar to a professional strategist
       model_id: 'eleven_multilingual_v2',
