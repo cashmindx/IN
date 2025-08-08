@@ -48,25 +48,12 @@ const natalieConversationFlow = ai.defineFlow(
         throw new Error('Missing ElevenLabs Voice ID in environment variables.');
     }
 
-    // 1. Generate the text response from the LLM
-    const textPrompt = ai.definePrompt({
-        name: 'natalieTextPrompt',
-        input: { schema: z.object({ message: z.string() }) },
-        output: { schema: z.object({ text: z.string() }) },
-        prompt: `You are Natalie, a sharp, insightful, and friendly business consultant.
-        A user is asking for your advice. Provide a helpful and concise response to their message.
-        User's Message: {{{message}}}
-        Natalie's Response:`,
-    });
+    // This flow now takes the user's message, converts it to speech,
+    // and echoes the original message back as the text response.
 
-    const { output: textOutput } = await textPrompt({ message });
-    if (!textOutput?.text) {
-        throw new Error('Failed to generate a text response.');
-    }
-    const responseText = textOutput.text;
-    
-    // 2. Convert the generated text to audio
+    const responseText = message;
     let audioUrl: string | null = null;
+    
     try {
         const audioResponse = await elevenlabs.textToSpeech.convert(voiceId, {
             text: responseText,
