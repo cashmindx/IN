@@ -81,7 +81,7 @@ export function HeroSection() {
         </div>
       </section>
 
-      <Dialog open={isModalOpen} onOpenChange={handleClose}>
+      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
         <DialogContent className="sm:max-w-[425px] md:max-w-4xl h-3/4 flex flex-col">
           <DialogHeader>
             <DialogTitle>Connected to Natalie</DialogTitle>
