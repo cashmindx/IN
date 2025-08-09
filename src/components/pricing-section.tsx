@@ -198,6 +198,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
                     onCancel={onCancel}
                     onError={onError}
                     disabled={isLoading}
+                    disabledFundingSources={["card"]}
                 />
                 
                 <PayPalButtons
