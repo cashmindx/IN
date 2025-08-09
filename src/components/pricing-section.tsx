@@ -226,7 +226,7 @@ export function PricingSection() {
             </span>
           </h2>
           <p className="text-center text-muted-foreground mb-12">
-            Unlock Natalie’s full business growth power 🚀
+            Choose a plan to get started with your personal business coach.
           </p>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 justify-center max-w-7xl mx-auto">
             {plans.map((plan) => (

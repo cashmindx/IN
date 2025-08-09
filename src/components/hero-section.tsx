@@ -13,14 +13,13 @@ export function HeroSection() {
       <section className="grid lg:grid-cols-2 gap-12 items-center py-16 sm:py-24">
         <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left">
           <h1 className="text-3xl md:text-5xl font-bold font-headline">
-            Unlock Your Business Potential with{' '}
+            Turn Your Ideas into Income with a{' '}
             <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
-              Expert Insights
+              Personal Business Coach
             </span>
           </h1>
           <p className="text-lg text-muted-foreground">
-            InFlowCash helps you turn ideas into income, grow your business, and create passive income streams so you can earn while you sleep.
-            Get personalized business strategies, step-by-step guidance, and expert advice to start, scale, and succeed—whether you’re starting from scratch or taking your current business to the next level.
+            InFlowCash gives you clear, actionable strategies to turn ideas into profitable ventures, grow your business, and create passive income streams. Get personalized guidance, tools, and resources tailored to your goals.
           </p>
           <ul className="space-y-2 text-muted-foreground self-center lg:self-start">
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Transform your interests into profitable ventures</li>

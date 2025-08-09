@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -62,7 +63,7 @@ export function ConsultationSection() {
         </span>
       </h2>
       <p className="text-center text-muted-foreground mb-12">
-        Fill out the form below to receive a custom business strategy from our consultant.
+        Fill out the form below to receive a custom business strategy from your personal AI coach.
       </p>
 
       <div className="grid md:grid-cols-2 gap-12">

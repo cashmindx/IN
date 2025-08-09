@@ -1,3 +1,4 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
@@ -9,7 +10,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--fon
 
 export const metadata: Metadata = {
   title: 'InFlowCash',
-  description: 'Business consultation providing personalized strategies.',
+  description: 'Your personal business coach for turning ideas into income, growing your business, and creating passive income streams.',
 };
 
 export default function RootLayout({
