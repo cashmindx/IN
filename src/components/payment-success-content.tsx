@@ -89,9 +89,9 @@ export function PaymentSuccessContent() {
             {status === 'success' && details && (
               <div className="text-left bg-muted/30 p-4 rounded-md mb-6 space-y-2 text-sm">
                 <h3 className="font-semibold text-base mb-2">Transaction Details</h3>
-                <p><strong>Plan:</strong> {details.plan}</p>
-                <p><strong>Amount:</strong> {details.amount}</p>
-                <p><strong>Order ID:</strong> {details.orderId}</p>
+                {details.plan && <p><strong>Plan:</strong> {details.plan}</p>}
+                {details.amount && <p><strong>Amount:</strong> {details.amount}</p>}
+                {details.orderId && <p><strong>Order ID:</strong> {details.orderId}</p>}
                 {details.payerEmail && <p><strong>Email:</strong> {details.payerEmail}</p>}
                 
                 {details.paymentMethod === 'card' && details.cardBrand && (

@@ -12,7 +12,9 @@ admin.initializeApp();
 const clientId = process.env.PAYPAL_CLIENT_ID || "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
 const clientSecret = process.env.PAYPAL_CLIENT_SECRET || "EKe-QazJLMrNC8KN_voT2IzC9FfolhelY58DCpq3mM_yEpxPgfSKg9ZjJ0DDftdy20mVwLIJZa1Qw6yp";
 
-const environment = new functions.config().paypal 
+// This will be true if the functions are deployed with paypal config set
+const isProduction = !!functions.config().paypal;
+const environment = isProduction 
     ? new paypal.core.LiveEnvironment(functions.config().paypal.client_id, functions.config().paypal.client_secret)
     : new paypal.core.SandboxEnvironment(clientId, clientSecret);
 const client = new paypal.core.PayPalHttpClient(environment);

@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Check, Loader2 } from 'lucide-react';
@@ -12,8 +12,9 @@ import { getFunctions, httpsCallable } from 'firebase/functions';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import type { OnApproveData, OnApproveActions } from "@paypal/paypal-js";
+import type { OnApproveData } from "@paypal/paypal-js";
 import { app } from '@/lib/firebase';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const plans = [
     {
@@ -124,7 +125,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const createOrder = async (paymentSource: 'paypal' | 'card') => {
+    const createOrder = async (data: Record<string, unknown>, actions: any, paymentSource: 'paypal' | 'card') => {
         setIsLoading(true);
         setErrorMessage(null);
         try {
@@ -139,7 +140,6 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
 
             if (result.data.orderID) {
                 localStorage.setItem('selectedPlan', planName);
-                setIsLoading(false);
                 return result.data.orderID;
             } else {
                 throw new Error('No order ID returned from server');
@@ -149,12 +149,13 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             const message = error.details?.message || error.message || 'Could not initiate checkout. Please try again.';
             setErrorMessage(message);
             toast({ variant: 'destructive', title: 'Error', description: message });
-            setIsLoading(false);
             throw new Error(message); 
+        } finally {
+            setIsLoading(false);
         }
     };
     
-    const onApprove = (data: OnApproveData, actions: OnApproveActions) => {
+    const onApprove = (data: OnApproveData) => {
         setIsLoading(true);
         toast({ title: 'Payment Approved', description: 'Finalizing your transaction...' });
         window.location.href = `/payment-success?token=${data.orderID}`;
@@ -170,8 +171,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
         console.error('PayPal Checkout Error:', err);
         let message = "An error occurred during the transaction. Please try again.";
         // This is a generic error message, but we can inspect `err` for more details
-        // For example, err.message might contain "INSTRUMENT_DECLINED"
-        if (err && typeof err.message === 'string' && err.message.includes("INSTRUMENT_DECLINED")) {
+        if (err && typeof err.toString === 'function' && err.toString().includes("INSTRUMENT_DECLINED")) {
           message = "Your payment method was declined. Please try a different card or funding source.";
         }
         setErrorMessage(message);
@@ -192,21 +192,19 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             )}
             
             <div style={{ display: isLoading ? 'none' : 'block' }}>
-                {/* PayPal Button */}
                 <PayPalButtons
                     style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal', tagline: false }}
-                    createOrder={() => createOrder('paypal')}
+                    createOrder={(data, actions) => createOrder(data, actions, 'paypal')}
                     onApprove={onApprove}
                     onCancel={onCancel}
                     onError={onError}
                     disabled={isLoading}
                 />
                 
-                {/* Card Button */}
                 <PayPalButtons
                     fundingSource="card"
                     style={{ layout: 'vertical', color: 'black', shape: 'rect', label: 'pay' }}
-                    createOrder={() => createOrder('card')}
+                    createOrder={(data, actions) => createOrder(data, actions, 'card')}
                     onApprove={onApprove}
                     onCancel={onCancel}
                     onError={onError}
