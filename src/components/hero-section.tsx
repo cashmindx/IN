@@ -5,8 +5,8 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
-import { GetStartedButton } from './login-button';
 import { useAuth } from '@/hooks/use-auth';
+import { GetStartedButton } from './login-button';
 
 export function HeroSection() {
   const { user } = useAuth();

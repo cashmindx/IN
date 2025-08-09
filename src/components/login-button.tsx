@@ -8,7 +8,7 @@ import { LogIn } from 'lucide-react';
 export function GetStartedButton() {
   return (
     <Button size="lg" asChild>
-      <Link href="/#pricing">
+      <Link href="/signup">
         <LogIn className="mr-2" />
         Get Started
       </Link>
