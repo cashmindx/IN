@@ -7,22 +7,16 @@ import { Button, buttonVariants } from './ui/button';
 import { LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { VariantProps } from 'class-variance-authority';
+import Link from 'next/link';
 
-interface LoginButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
+interface GetStartedButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
 
-export function LoginButton({ className, variant, size, ...props }: LoginButtonProps) {
-  const handleGoogleSignIn = async () => {
-    try {
-      await signInWithPopup(auth, googleProvider);
-    } catch (error) {
-      console.error('Error signing in with Google:', error);
-      alert('Login failed. Please try again.');
-    }
-  };
-
+export function GetStartedButton({ className, variant, size, ...props }: GetStartedButtonProps) {
   return (
-    <Button onClick={handleGoogleSignIn} size="lg" className={cn(buttonVariants({variant, size, className}))} {...props}>
-      <LogIn className="mr-2 h-4 w-4" /> Log In to InFlowCash
+    <Button size="lg" asChild className={cn(buttonVariants({variant, size, className}))} {...props}>
+      <Link href="/signup">
+        <LogIn className="mr-2 h-4 w-4" /> Get Started Now
+      </Link>
     </Button>
   );
 }

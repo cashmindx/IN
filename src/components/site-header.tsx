@@ -6,9 +6,10 @@ import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from './user-avatar';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
-import { Menu } from 'lucide-react';
+import { Menu, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
-import { LoginButton } from './login-button';
+import { AuthButtons } from './auth-buttons';
+
 
 export function SiteHeader() {
   const { user } = useAuth();
@@ -24,15 +25,15 @@ export function SiteHeader() {
         <div className="flex flex-1 items-center justify-end space-x-2">
           <nav className="hidden md:flex items-center gap-2">
             <Button variant="ghost" asChild>
-              <Link href="#pricing">Pricing</Link>
+              <Link href="/#pricing">Pricing</Link>
             </Button>
             <Button variant="ghost" asChild>
-              <Link href="#consult">Get Strategy</Link>
+              <Link href="/#consult">Get Strategy</Link>
             </Button>
           </nav>
           
           <div className="hidden md:block">
-            {user ? <UserAvatar /> : <LoginButton variant="outline" size="sm" />}
+            <AuthButtons />
           </div>
 
           <Sheet>
@@ -44,10 +45,10 @@ export function SiteHeader() {
             </SheetTrigger>
             <SheetContent side="right">
                 <nav className="grid gap-6 text-lg font-medium mt-6">
-                    <Link href="#pricing" className="text-muted-foreground hover:text-foreground">Pricing</Link>
-                    <Link href="#consult" className="text-muted-foreground hover:text-foreground">Get Strategy</Link>
-                    <div className="mt-4">
-                      {user ? <UserAvatar /> : <LoginButton />}
+                    <Link href="/#pricing" className="text-muted-foreground hover:text-foreground">Pricing</Link>
+                    <Link href="/#consult" className="text-muted-foreground hover:text-foreground">Get Strategy</Link>
+                    <div className="mt-4 border-t pt-4">
+                      <AuthButtons />
                     </div>
                 </nav>
             </SheetContent>
