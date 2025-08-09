@@ -11,8 +11,8 @@ export function HeroSection() {
 
   return (
       <section className="container grid lg:grid-cols-2 gap-12 items-center py-16 sm:py-24">
-        <div className="flex flex-col gap-6 items-start">
-          <h1 className="text-4xl md:text-5xl font-bold font-headline">
+        <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left">
+          <h1 className="text-3xl md:text-5xl font-bold font-headline">
             Unlock Your Business Potential with{' '}
             <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
               Expert Insights
@@ -22,7 +22,7 @@ export function HeroSection() {
             InFlowCash helps you turn ideas into income, grow your business, and create passive income streams so you can earn while you sleep.
             Get personalized business strategies, step-by-step guidance, and expert advice to start, scale, and succeed—whether you’re starting from scratch or taking your current business to the next level.
           </p>
-          <ul className="space-y-2 text-muted-foreground">
+          <ul className="space-y-2 text-muted-foreground self-center lg:self-start">
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Transform your interests into profitable ventures</li>
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Drive customer acquisition and revenue growth</li>
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Develop sustainable passive income streams</li>
