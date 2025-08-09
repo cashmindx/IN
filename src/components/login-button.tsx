@@ -16,12 +16,13 @@ export function LoginButton({ className, variant, size, ...props }: LoginButtonP
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
       console.error('Error signing in with Google:', error);
+      alert('Login failed. Please try again.');
     }
   };
 
   return (
     <Button onClick={handleGoogleSignIn} size="lg" className={cn(buttonVariants({variant, size, className}))} {...props}>
-      🔐 Log In to InFlowCash
+      <LogIn className="mr-2 h-4 w-4" /> Log In to InFlowCash
     </Button>
   );
 }

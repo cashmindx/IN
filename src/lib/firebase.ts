@@ -16,6 +16,7 @@ const firebaseConfig = {
   appId: "1:1234567890:web:321abc456def7890"
 };
 
+
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const auth = getAuth(app);

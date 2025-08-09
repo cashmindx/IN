@@ -32,7 +32,7 @@ export function SiteHeader() {
           </nav>
           
           <div className="hidden md:block">
-            {user ? <UserAvatar /> : <LoginButton variant="sm" />}
+            {user ? <UserAvatar /> : <LoginButton variant="outline" size="sm" />}
           </div>
 
           <Sheet>
