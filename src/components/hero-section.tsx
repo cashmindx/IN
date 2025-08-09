@@ -41,7 +41,7 @@ export function HeroSection() {
         </div>
         <div className="flex flex-col items-center justify-center gap-4">
             <Image
-            src="https://storage.googleapis.com/fsm-studio-template-assets/natalie-sterling-2.jpeg"
+            src="/natalie.jpg"
             alt="Portrait of Natalie Sterling, a business strategist for InFlowCash"
             width={600}
             height={750}

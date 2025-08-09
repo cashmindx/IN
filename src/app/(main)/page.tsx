@@ -109,7 +109,7 @@ export default function Home() {
               <div className="flex flex-col md:flex-row items-center gap-8">
                 <div className="flex-shrink-0">
                   <Image
-                    src="https://storage.googleapis.com/fsm-studio-template-assets/natalie-sterling-2.jpeg"
+                    src="/natalie.jpg"
                     alt="Portrait of Natalie Sterling"
                     width={150}
                     height={150}
