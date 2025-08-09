@@ -40,11 +40,12 @@ export function HeroSection() {
         <div className="flex flex-col items-center gap-4">
             <Image
             src="https://storage.googleapis.com/fsm-studio-template-assets/natalie-sterling.png"
-            alt="Consultant working"
+            alt="Portrait of Natalie Sterling, a business strategist for InFlowCash"
             width={400}
             height={500}
             className="rounded-lg shadow-xl"
             data-ai-hint="woman portrait"
+            priority
             />
             <div className="text-center">
               <p className="text-lg font-semibold text-accent">Natalie Sterling - InFlowCash Business Strategist</p>
