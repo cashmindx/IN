@@ -53,13 +53,23 @@ export function HeroSection() {
         </div>
         <div className="relative flex flex-col items-center justify-center gap-4">
             <div className="aspect-w-1 aspect-h-1 w-full overflow-hidden rounded-lg shadow-2xl shadow-primary/20">
-              <ClientOnly>
-                <elevenlabs-convai agent-id="agent_9601k1vj4ffqf6dafbzgk46e5yqe"></elevenlabs-convai>
-              </ClientOnly>
+              <Image
+                  src="https://storage.googleapis.com/fsm-studio-template-assets/natalie-large.jpg"
+                  alt="Natalie - InFlowCash Business Strategist"
+                  width={600}
+                  height={600}
+                  className="object-cover w-full h-full"
+                  data-ai-hint="woman business professional"
+                />
             </div>
             <div className="text-center mt-4">
               <p className="text-lg font-semibold text-accent">Natalie Sterling</p>
               <p className="text-sm text-muted-foreground">Your Personal AI Business Strategist</p>
+            </div>
+             <div className="w-full mt-4">
+              <ClientOnly>
+                <elevenlabs-convai agent-id="agent_9601k1vj4ffqf6dafbzgk46e5yqe"></elevenlabs-convai>
+              </ClientOnly>
             </div>
         </div>
       </section>
