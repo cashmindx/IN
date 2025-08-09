@@ -23,26 +23,32 @@ export function PaymentSuccessContent() {
     const orderID = searchParams.get('token'); // This is the PayPal Order ID
     const planName = localStorage.getItem('selectedPlan');
 
-    if (!orderID || !planName) {
-      setMessage('Invalid payment details. Please return to the homepage and try again.');
+    if (!orderID) {
+      setMessage('Invalid payment details. No order ID found.');
       setStatus('error');
       router.push('/#pricing');
       return;
     }
+     if (!planName) {
+      setMessage('Could not determine the purchased plan. Please check your account or contact support.');
+      // We can still try to capture, but the details might be incomplete.
+    }
+
 
     const capturePayment = async () => {
       try {
         const functions = getFunctions(app);
         const captureOrder = httpsCallable(functions, 'captureOrder');
         
-        const result: any = await captureOrder({ orderID, planName });
+        const result: any = await captureOrder({ orderID, planName: planName || 'Unknown Plan' });
 
         if (result.data.success) {
+            const capturedPlan = result.data.captureDetails?.plan || planName;
             toast({
               title: 'Payment Successful!',
-              description: `Your subscription to the ${planName} plan is now active.`,
+              description: `Your subscription to the ${capturedPlan} plan is now active.`,
             });
-            setMessage(`Your purchase of the ${planName} plan was successful!`);
+            setMessage(`Your purchase of the ${capturedPlan} plan was successful!`);
             setStatus('success');
             setDetails(result.data.captureDetails); 
             localStorage.removeItem('selectedPlan');
@@ -63,7 +69,7 @@ export function PaymentSuccessContent() {
 
     capturePayment();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams, router, toast]);
+  }, []);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -87,10 +93,12 @@ export function PaymentSuccessContent() {
                 <p><strong>Amount:</strong> {details.amount}</p>
                 <p><strong>Order ID:</strong> {details.orderId}</p>
                 {details.payerEmail && <p><strong>Email:</strong> {details.payerEmail}</p>}
-                {details.paymentMethod === 'card' && (
-                    <>
-                        <p><strong>Payment Method:</strong> {details.cardBrand} ending in {details.cardLast4}</p>
-                    </>
+                
+                {details.paymentMethod === 'card' && details.cardBrand && (
+                    <p><strong>Payment Method:</strong> {details.cardBrand} ending in {details.cardLast4}</p>
+                )}
+                {details.paymentMethod === 'paypal' && (
+                    <p><strong>Payment Method:</strong> PayPal</p>
                 )}
               </div>
             )}

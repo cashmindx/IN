@@ -6,14 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { PayPalScriptProvider, PayPalButtons, PayPalCardFields } from '@paypal/react-paypal-js';
+import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
 import { useToast } from '@/hooks/use-toast';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import type { OnApproveData, OnApproveActions, CreateOrderActions, CreateOrderData } from "@paypal/paypal-js";
+import type { OnApproveData, OnApproveActions } from "@paypal/paypal-js";
 import { app } from '@/lib/firebase';
 
 const plans = [
@@ -124,7 +123,6 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const cardFieldsRef = React.useRef<any>(null);
 
     const createOrder = async (paymentSource: 'paypal' | 'card') => {
         setIsLoading(true);
@@ -141,6 +139,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
 
             if (result.data.orderID) {
                 localStorage.setItem('selectedPlan', planName);
+                setIsLoading(false);
                 return result.data.orderID;
             } else {
                 throw new Error('No order ID returned from server');
@@ -150,29 +149,29 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             const message = error.details?.message || error.message || 'Could not initiate checkout. Please try again.';
             setErrorMessage(message);
             toast({ variant: 'destructive', title: 'Error', description: message });
-            throw error; // Propagate error to PayPal SDK
-        } finally {
-          setIsLoading(false);
+            setIsLoading(false);
+            throw new Error(message); 
         }
     };
     
     const onApprove = (data: OnApproveData, actions: OnApproveActions) => {
         setIsLoading(true);
         toast({ title: 'Payment Approved', description: 'Finalizing your transaction...' });
-        // The capture is done on the server-side in the payment-success page
         window.location.href = `/payment-success?token=${data.orderID}`;
         return Promise.resolve();
     };
 
     const onCancel = () => {
+        setIsLoading(false);
         toast({ title: 'Checkout Cancelled', description: 'Your checkout process was cancelled.' });
     };
 
     const onError = (err: any) => {
         console.error('PayPal Checkout Error:', err);
         let message = "An error occurred during the transaction. Please try again.";
-        // Check for specific error messages from PayPal
-        if (err && err.message && err.message.includes("INSTRUMENT_DECLINED")) {
+        // This is a generic error message, but we can inspect `err` for more details
+        // For example, err.message might contain "INSTRUMENT_DECLINED"
+        if (err && typeof err.message === 'string' && err.message.includes("INSTRUMENT_DECLINED")) {
           message = "Your payment method was declined. Please try a different card or funding source.";
         }
         setErrorMessage(message);
@@ -180,74 +179,48 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
         setIsLoading(false);
     };
 
-    const handleCardSubmit = async () => {
-      if (!cardFieldsRef.current || isLoading) return;
-
-      const cardFieldsState = await cardFieldsRef.current.getState();
-      if (!cardFieldsState.isFormValid) {
-          setErrorMessage("The card information is incomplete or invalid.");
-          toast({ variant: 'destructive', title: 'Invalid Card', description: 'Please check your card details and try again.' });
-          return;
-      }
-      
-      setIsLoading(true);
-      setErrorMessage(null);
-
-      try {
-          await cardFieldsRef.current.submit();
-          // onApprove will be called by the CardFields component if the order is approved
-      } catch (error: any) {
-          console.error("Card processing error", error);
-          const message = error.message || "Failed to process card payment.";
-          setErrorMessage(message);
-          toast({ variant: 'destructive', title: 'Payment Error', description: message });
-          setIsLoading(false);
-      }
-    };
 
     return (
-        <ClientOnly>
-          <Tabs defaultValue="paypal" className="w-full">
-            <TabsList className="grid w-full grid-cols-2">
-              <TabsTrigger value="paypal">Pay with PayPal</TabsTrigger>
-              <TabsTrigger value="card">Pay with Card</TabsTrigger>
-            </TabsList>
-            <TabsContent value="paypal" className="mt-4">
-               {errorMessage && !isLoading && <Alert variant="destructive" className="mb-4"><AlertTitle>Error</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert>}
-               {isLoading && !errorMessage && <div className="flex justify-center items-center p-4"><Loader2 className="h-6 w-6 animate-spin" /></div>}
-               <div style={{ display: isLoading ? 'none' : 'block' }}>
-                  <PayPalButtons
-                      style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' }}
-                      createOrder={() => createOrder('paypal')}
-                      onApprove={onApprove}
-                      onCancel={onCancel}
-                      onError={onError}
-                      disabled={isLoading}
-                  />
-               </div>
-            </TabsContent>
-            <TabsContent value="card" className="mt-4 space-y-4">
-              {errorMessage && <Alert variant="destructive" className="mb-4"><AlertTitle>Error</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert>}
-              <div className="p-2 border rounded-md bg-background/50">
-                  <PayPalCardFields
-                      ref={cardFieldsRef}
-                      createOrder={() => createOrder('card')}
-                      onApprove={onApprove}
-                      onError={onError}
-                  />
+      <ClientOnly>
+        <div className='space-y-4'>
+            {errorMessage && <Alert variant="destructive" className="mb-4"><AlertTitle>Error</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert>}
+            
+            {isLoading && (
+              <div className="flex justify-center items-center p-4">
+                  <Loader2 className="h-6 w-6 animate-spin" /> <span className="ml-2">Processing...</span>
               </div>
-              <Button onClick={handleCardSubmit} disabled={isLoading} className="w-full">
-                  {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</> : `Pay $${priceAmount} USD`}
-              </Button>
-            </TabsContent>
-          </Tabs>
-        </ClientOnly>
+            )}
+            
+            <div style={{ display: isLoading ? 'none' : 'block' }}>
+                {/* PayPal Button */}
+                <PayPalButtons
+                    style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal', tagline: false }}
+                    createOrder={() => createOrder('paypal')}
+                    onApprove={onApprove}
+                    onCancel={onCancel}
+                    onError={onError}
+                    disabled={isLoading}
+                />
+                
+                {/* Card Button */}
+                <PayPalButtons
+                    fundingSource="card"
+                    style={{ layout: 'vertical', color: 'black', shape: 'rect', label: 'pay' }}
+                    createOrder={() => createOrder('card')}
+                    onApprove={onApprove}
+                    onCancel={onCancel}
+                    onError={onError}
+                    disabled={isLoading}
+                />
+            </div>
+        </div>
+      </ClientOnly>
     );
 }
 
 export function PricingSection() {
     return (
-      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', components: 'buttons,card-fields', intent: 'capture' }}>
+      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', components: 'buttons', intent: 'capture' }}>
         <section id="pricing" className="container py-24 sm:py-32">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
             Our
