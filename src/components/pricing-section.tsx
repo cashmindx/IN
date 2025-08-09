@@ -2,15 +2,14 @@
 'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, X, Clock } from 'lucide-react';
+import { Check, X, Clock, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { functions } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
-import React, { useEffect, useState, useRef } from 'react';
-import { Loader2 } from 'lucide-react';
+import React, { useState } from 'react';
 
 const plans = [
   {
@@ -27,17 +26,18 @@ const plans = [
   {
     name: 'Micro Starter',
     price: '$9',
+    priceAmount: '9.00',
     period: '/ month',
     description: "Ideal for solopreneurs or side hustlers.",
     features: [
       { text: "1 strategy session/month", included: true },
     ],
     buttonText: 'Upgrade',
-    paypalPlanId: 'P-MICRO_STARTER_ID' // Replace with your actual PayPal Plan ID
   },
   {
     name: 'Starter Plan',
     price: '$29',
+    priceAmount: '29.00',
     period: '/ month',
     description: "Great for early-stage founders needing consistent support.",
     features: [
@@ -46,11 +46,11 @@ const plans = [
       { text: "Actionable business tips", included: true }
     ],
     buttonText: 'Upgrade',
-    paypalPlanId: 'P-STARTER_PLAN_ID' // Replace with your actual PayPal Plan ID
   },
   {
     name: 'Growth Tier',
     price: '$49',
+    priceAmount: '49.00',
     period: '/ month',
     description: "Designed for growing businesses.",
     features: [
@@ -58,11 +58,11 @@ const plans = [
       { text: "Access to templates", included: true }
     ],
     buttonText: 'Upgrade',
-    paypalPlanId: 'P-GROWTH_TIER_ID' // Replace with your actual PayPal Plan ID
   },
   {
     name: 'Pro Plan',
     price: '$99',
+    priceAmount: '99.00',
     period: '/ month',
     description: "Ideal for growing businesses ready to scale.",
     features: [
@@ -72,11 +72,11 @@ const plans = [
       { text: "Deeper strategy support", included: true }
     ],
     buttonText: 'Upgrade to Pro',
-    paypalPlanId: 'P-PRO_PLAN_ID' // Replace with your actual PayPal Plan ID
   },
   {
     name: 'Team Tier',
     price: '$149',
+    priceAmount: '149.00',
     period: '/ month',
     description: "Perfect for small teams.",
     features: [
@@ -85,7 +85,6 @@ const plans = [
       { text: "Collaborative planning", included: true }
     ],
     buttonText: 'Choose Team',
-    paypalPlanId: 'P-TEAM_TIER_ID' // Replace with your actual PayPal Plan ID
   },
   {
     name: 'VIP Plan',
@@ -112,86 +111,54 @@ const plans = [
 ];
 
 
-const PayPalButton = ({ plan }: { plan: any }) => {
+const CheckoutButton = ({ plan }: { plan: any }) => {
     const { user } = useAuth();
     const { toast } = useToast();
-    const [sdkReady, setSdkReady] = useState(false);
-    const buttonContainer = useRef<HTMLDivElement>(null);
+    const [isLoading, setIsLoading] = useState(false);
 
-    const createSubscription = async (data: { subscriptionID: string }, planName: string) => {
+    const handleCheckout = async () => {
         if (!user) {
-            toast({ variant: 'destructive', title: 'You must be logged in to subscribe.' });
+            toast({ variant: 'destructive', title: 'Please log in to purchase a plan.' });
             return;
         }
+        setIsLoading(true);
 
         try {
-            const upgradeFunction = httpsCallable(functions, 'paypalPaymentSuccess');
-            await upgradeFunction({
-                uid: user.uid,
-                plan: planName,
-                subscriptionId: data.subscriptionID,
-                expires: new Date(new Date().setMonth(new Date().getMonth() + 1)).toISOString(),
+            const createPaypalCheckout = httpsCallable(functions, 'createPaypalCheckout');
+            const successUrl = `${window.location.origin}/payment-success?plan=${plan.name}`;
+            const cancelUrl = `${window.location.origin}/payment-cancel`;
+
+            const { data }: any = await createPaypalCheckout({
+                amount: plan.priceAmount,
+                success_url: successUrl,
+                cancel_url: cancelUrl
             });
-            toast({ title: 'Success!', description: `You have successfully upgraded to ${planName}.` });
+
+            if (data.url) {
+                window.location.assign(data.url);
+            } else {
+                throw new Error("No checkout URL returned");
+            }
+
         } catch (error) {
-            console.error("Error upgrading subscription:", error);
-            toast({ variant: 'destructive', title: 'An error occurred during upgrade.' });
+            console.error("Error creating PayPal checkout:", error);
+            toast({ variant: 'destructive', title: 'An error occurred', description: 'Could not initiate PayPal checkout. Please try again.' });
+            setIsLoading(false);
         }
     };
 
-    useEffect(() => {
-      if (!user) return;
-      
-      const script = document.createElement('script');
-      script.src = `https://www.paypal.com/sdk/js?client-id=${process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID}&vault=true&intent=subscription`;
-      script.addEventListener('load', () => setSdkReady(true));
-      document.body.appendChild(script);
-
-      return () => {
-          if (document.body.contains(script)) {
-            document.body.removeChild(script);
-          }
-      }
-    }, [user]);
-
-    useEffect(() => {
-        if (sdkReady && buttonContainer.current && window.paypal) {
-            try {
-                buttonContainer.current.innerHTML = ''; // Clear previous button
-                const paypalButtons = window.paypal.Buttons({
-                    createSubscription: function(data: any, actions: any) {
-                        return actions.subscription.create({
-                            'plan_id': plan.paypalPlanId
-                        });
-                    },
-                    onApprove: function(data: any, actions: any) {
-                        createSubscription(data, plan.name);
-                    },
-                    onError: (err: any) => {
-                        console.error("PayPal button error:", err);
-                        toast({ variant: 'destructive', title: 'An error occurred with PayPal.' });
-                    }
-                });
-                
-                if (paypalButtons.isEligible()) {
-                    paypalButtons.render(buttonContainer.current);
-                }
-            } catch (error) {
-                console.error("Failed to render PayPal buttons", error);
-                toast({ variant: 'destructive', title: 'Could not load payment options.' });
-            }
-        }
-    }, [sdkReady, plan.paypalPlanId, plan.name, user, toast]);
-
-    if (!user) {
-        return <Button className="w-full" onClick={() => toast({ title: 'Please log in to upgrade.' })}>{plan.buttonText}</Button>;
-    }
-
-    if (!sdkReady) {
-        return <Button className="w-full" disabled><Loader2 className="animate-spin mr-2" /> Loading...</Button>;
-    }
-    
-    return <div ref={buttonContainer} id={`paypal-button-container-${plan.name.replace(/\s+/g, '-')}`} />;
+    return (
+        <Button onClick={handleCheckout} disabled={isLoading} className="w-full">
+            {isLoading ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Redirecting...
+                </>
+            ) : (
+                plan.buttonText
+            )}
+        </Button>
+    );
 };
 
 export function PricingSection() {
@@ -234,8 +201,8 @@ export function PricingSection() {
                   </ul>
                 </CardContent>
                 <CardFooter>
-                  {plan.paypalPlanId ? (
-                      <PayPalButton plan={plan} />
+                  {plan.priceAmount ? (
+                      <CheckoutButton plan={plan} />
                   ) : (
                     <Button 
                       className="w-full" 
