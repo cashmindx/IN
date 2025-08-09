@@ -121,7 +121,6 @@ function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmou
   const { user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
 
   const createOrder = async () => {
     if (!user) {
@@ -133,13 +132,18 @@ function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmou
       router.push('/login');
       return '';
     }
-    setIsLoading(true);
+    
     try {
       const functions = getFunctions();
       const createPaypalCheckout = httpsCallable(functions, 'createPaypalCheckout');
       const result: any = await createPaypalCheckout({ planName, price: priceAmount });
-      localStorage.setItem('selectedPlan', planName);
-      return result.data.orderID;
+      
+      if (result.data.orderID) {
+        localStorage.setItem('selectedPlan', planName);
+        return result.data.orderID;
+      } else {
+        throw new Error('No order ID returned from server');
+      }
     } catch (error: any) {
       console.error('Error creating PayPal order:', error);
       toast({
@@ -148,14 +152,12 @@ function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmou
         description: 'Could not initiate checkout. Please try again.',
       });
       return '';
-    } finally {
-        setIsLoading(false);
     }
   };
 
-  const onApprove = async (data: any) => {
-    // The redirection to payment-success page will handle the capture
-    // This is handled by PayPal's return_url
+  const onApprove = (data: any) => {
+    // Redirection to payment-success page handles the capture.
+    // This is configured in the `return_url` on the server.
     return Promise.resolve();
   };
 
@@ -169,19 +171,13 @@ function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmou
   };
 
   return (
-    <div className="w-full relative">
-        {isLoading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
-                <Loader2 className="w-6 h-6 animate-spin" />
-            </div>
-        )}
-        <PayPalButtons
-            style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' }}
-            createOrder={createOrder}
-            onApprove={onApprove}
-            onError={onError}
-            disabled={isLoading}
-        />
+    <div className="w-full">
+      <PayPalButtons
+        style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' }}
+        createOrder={createOrder}
+        onApprove={onApprove}
+        onError={onError}
+      />
     </div>
   );
 }
