@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Check, Loader2 } from 'lucide-react';
@@ -14,7 +14,6 @@ import { ClientOnly } from './client-only';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import type { OnApproveData } from "@paypal/paypal-js";
 import { app } from '@/lib/firebase';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const plans = [
     {
