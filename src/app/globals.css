@@ -60,6 +60,6 @@
 
 @layer components {
   .border-border {
-    @apply border-border;
+    @apply border;
   }
 }
