@@ -1,4 +1,3 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
@@ -28,4 +27,3 @@ export default function RootLayout({
     </html>
   );
 }
-
