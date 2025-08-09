@@ -1,7 +1,17 @@
 
 const functions = require("firebase-functions");
 const admin = require("firebase-admin");
+const paypal = require("@paypal/checkout-server-sdk");
+
 admin.initializeApp();
+
+// Configure PayPal client
+const environment = new paypal.core.SandboxEnvironment(
+  functions.config().paypal.api_key,
+  functions.config().paypal.secret_key
+);
+const client = new paypal.core.PayPalHttpClient(environment);
+
 
 exports.trackSession = functions.https.onCall(async (data, context) => {
   if (!context.auth) {
