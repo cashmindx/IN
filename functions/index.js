@@ -7,8 +7,8 @@ admin.initializeApp();
 
 // Configure PayPal client
 const environment = new paypal.core.SandboxEnvironment(
-  functions.config().paypal.api_key,
-  functions.config().paypal.secret_key
+  "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4",
+  "EKe-QazJLMrNC8KN_voT2IzC9FfolhelY58DCpq3mM_yEpxPgfSKg9ZjJ0DDftdy20mVwLIJZa1Qw6yp"
 );
 const client = new paypal.core.PayPalHttpClient(environment);
 

@@ -12,103 +12,103 @@ import { httpsCallable } from 'firebase/functions';
 import React, { useState } from 'react';
 
 const plans = [
-  {
-    name: 'Free Plan',
-    price: '$0',
-    description: "Perfect for curious entrepreneurs just getting started.",
-    features: [
-      { text: "Business Name Generator", included: true },
-      { text: "Ask 3 Free Questions to Natalie", included: true },
-      { text: "One-time 15-minute Strategy Session", included: true }
-    ],
-    buttonText: 'Get Started',
-  },
-  {
-    name: 'Micro Starter',
-    price: '$9',
-    priceAmount: '9.00',
-    period: '/ month',
-    description: "Ideal for solopreneurs or side hustlers.",
-    features: [
-      { text: "1 strategy session/month", included: true },
-    ],
-    buttonText: 'Upgrade',
-  },
-  {
-    name: 'Starter Plan',
-    price: '$29',
-    priceAmount: '29.00',
-    period: '/ month',
-    description: "Great for early-stage founders needing consistent support.",
-    features: [
-      { text: "Weekly 15-minute strategy sessions", included: true },
-      { text: "Startup guidance", included: true },
-      { text: "Actionable business tips", included: true }
-    ],
-    buttonText: 'Upgrade',
-  },
-  {
-    name: 'Growth Tier',
-    price: '$49',
-    priceAmount: '49.00',
-    period: '/ month',
-    description: "Designed for growing businesses.",
-    features: [
-      { text: "Bi-weekly strategy sessions", included: true },
-      { text: "Access to templates", included: true }
-    ],
-    buttonText: 'Upgrade',
-  },
-  {
-    name: 'Pro Plan',
-    price: '$99',
-    priceAmount: '99.00',
-    period: '/ month',
-    description: "Ideal for growing businesses ready to scale.",
-    features: [
-      { text: "Priority access to Natalie", included: true },
-      { text: "Advanced business tools", included: true },
-      { text: "Fast replies", included: true },
-      { text: "Deeper strategy support", included: true }
-    ],
-    buttonText: 'Upgrade to Pro',
-  },
-  {
-    name: 'Team Tier',
-    price: '$149',
-    priceAmount: '149.00',
-    period: '/ month',
-    description: "Perfect for small teams.",
-    features: [
-      { text: "Support for up to 3 users", included: true },
-      { text: "Shared workspace", included: true },
-      { text: "Collaborative planning", included: true }
-    ],
-    buttonText: 'Choose Team',
-  },
-  {
-    name: 'VIP Plan',
-    price: 'Contact Us',
-    description: "Best for high-growth startups and teams needing full-service strategy.",
-    features: [
-      { text: "Personal AI business advisor", included: true },
-      { text: "Tailored strategies", included: true },
-      { text: "Full support for scaling", included: true }
-    ],
-    buttonText: 'Contact Sales',
-  },
-  {
-    name: 'Equity Tier',
-    price: 'Custom',
-    period: '/ equity or revenue share',
-    description: "For startups with limited cash but high potential.",
-    features: [
-      { text: "Flexible payment via equity or revenue share", included: true },
-      { text: "Full strategy support", included: true }
-    ],
-    buttonText: 'Apply Now',
-  },
-];
+    {
+      name: 'Free Plan',
+      price: '$0',
+      description: "Perfect for curious entrepreneurs just getting started.",
+      features: [
+        { text: "Business Name Generator", included: true },
+        { text: "Ask 3 Free Questions to Natalie", included: true },
+        { text: "One-time 15-minute Strategy Session", included: true }
+      ],
+      buttonText: 'Get Started',
+    },
+    {
+      name: 'Micro Starter',
+      price: '$9',
+      priceAmount: '9.00',
+      period: '/ month',
+      description: "Ideal for solopreneurs or side hustlers.",
+      features: [
+        { text: "1 strategy session/month", included: true },
+      ],
+      buttonText: 'Upgrade',
+    },
+    {
+      name: 'Starter Plan',
+      price: '$29',
+      priceAmount: '29.00',
+      period: '/ month',
+      description: "Great for early-stage founders needing consistent support.",
+      features: [
+        { text: "Weekly 15-minute strategy sessions", included: true },
+        { text: "Startup guidance", included: true },
+        { text: "Actionable business tips", included: true }
+      ],
+      buttonText: 'Upgrade',
+    },
+    {
+      name: 'Growth Tier',
+      price: '$49',
+      priceAmount: '49.00',
+      period: '/ month',
+      description: "Designed for growing businesses.",
+      features: [
+        { text: "Bi-weekly strategy sessions", included: true },
+        { text: "Access to templates", included: true }
+      ],
+      buttonText: 'Upgrade',
+    },
+    {
+      name: 'Pro Plan',
+      price: '$99',
+      priceAmount: '99.00',
+      period: '/ month',
+      description: "Ideal for growing businesses ready to scale.",
+      features: [
+        { text: "Priority access to Natalie", included: true },
+        { text: "Advanced business tools", included: true },
+        { text: "Fast replies", included: true },
+        { text: "Deeper strategy support", included: true }
+      ],
+      buttonText: 'Upgrade to Pro',
+    },
+    {
+      name: 'Team Tier',
+      price: '$149',
+      priceAmount: '149.00',
+      period: '/ month',
+      description: "Perfect for small teams.",
+      features: [
+        { text: "Support for up to 3 users", included: true },
+        { text: "Shared workspace", included: true },
+        { text: "Collaborative planning", included: true }
+      ],
+      buttonText: 'Choose Team',
+    },
+    {
+      name: 'VIP Plan',
+      price: 'Contact Us',
+      description: "Best for high-growth startups and teams needing full-service strategy.",
+      features: [
+        { text: "Personal AI business advisor", included: true },
+        { text: "Tailored strategies", included: true },
+        { text: "Full support for scaling", included: true }
+      ],
+      buttonText: 'Contact Sales',
+    },
+    {
+      name: 'Equity Tier',
+      price: 'Custom',
+      period: '/ equity or revenue share',
+      description: "For startups with limited cash but high potential.",
+      features: [
+        { text: "Flexible payment via equity or revenue share", included: true },
+        { text: "Full strategy support", included: true }
+      ],
+      buttonText: 'Apply Now',
+    },
+  ];
 
 
 const CheckoutButton = ({ plan }: { plan: any }) => {
@@ -125,8 +125,8 @@ const CheckoutButton = ({ plan }: { plan: any }) => {
 
         try {
             const createPaypalCheckout = httpsCallable(functions, 'createPaypalCheckout');
-            const successUrl = `${window.location.origin}/payment-success?plan=${plan.name}`;
-            const cancelUrl = `${window.location.origin}/payment-cancel`;
+            const successUrl = `${window.location.origin}/payment-success?plan=${plan.name}&amount=${plan.priceAmount}`;
+            const cancelUrl = `${window.location.origin}/#pricing`;
 
             const { data }: any = await createPaypalCheckout({
                 amount: plan.priceAmount,
@@ -140,9 +140,9 @@ const CheckoutButton = ({ plan }: { plan: any }) => {
                 throw new Error("No checkout URL returned");
             }
 
-        } catch (error) {
+        } catch (error: any) {
             console.error("Error creating PayPal checkout:", error);
-            toast({ variant: 'destructive', title: 'An error occurred', description: 'Could not initiate PayPal checkout. Please try again.' });
+            toast({ variant: 'destructive', title: 'An error occurred', description: error.message || 'Could not initiate PayPal checkout. Please try again.' });
             setIsLoading(false);
         }
     };
