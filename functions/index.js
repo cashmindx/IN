@@ -14,15 +14,8 @@ const environment = new paypal.core.SandboxEnvironment(
 const client = new paypal.core.PayPalHttpClient(environment);
 
 
-exports.trackSession = functions.https.onCall(async (data, context) => {
-  // This function is now open, but does nothing without a user.
-  // Kept for potential future use or can be removed.
-  return { message: "Session tracking is disabled for anonymous users." };
-});
-
-
-exports.createPaypalCheckout = functions.https.onCall(async (data, context) => {
-    const { planName, price } = data;
+exports.createOrder = functions.https.onCall(async (data, context) => {
+    const { planName, price, paymentSource } = data;
 
     if (!planName || !price) {
         throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "planName" and "price" arguments.');
@@ -38,7 +31,6 @@ exports.createPaypalCheckout = functions.https.onCall(async (data, context) => {
                 value: parseFloat(price).toFixed(2),
             },
             description: `InFlowCash - ${planName}`,
-            // custom_id can be used for anonymous tracking if needed, e.g., session ID.
         }],
         application_context: {
             return_url: `${context.rawRequest.headers.origin}/payment-success`,
@@ -46,18 +38,24 @@ exports.createPaypalCheckout = functions.https.onCall(async (data, context) => {
             brand_name: 'InFlowCash',
             user_action: 'PAY_NOW',
         },
+        payment_source: {
+            [paymentSource]: {}
+        }
     });
 
     try {
         const order = await client.execute(request);
         return { orderID: order.result.id };
     } catch (err) {
-        console.error(err);
+        console.error('Error creating PayPal order:', err.message);
+        if (err.statusCode) {
+             console.error('PayPal Error Details:', err.result);
+        }
         throw new functions.https.HttpsError('internal', 'Failed to create PayPal order.');
     }
 });
 
-exports.paypalPaymentSuccess = functions.https.onCall(async (data, context) => {
+exports.captureOrder = functions.https.onCall(async (data, context) => {
     const { orderID, planName } = data;
     if (!orderID || !planName) {
         throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "orderID" and "planName".');
@@ -68,22 +66,25 @@ exports.paypalPaymentSuccess = functions.https.onCall(async (data, context) => {
 
     try {
         const capture = await client.execute(request);
+        const captureDetails = capture.result;
         
-        // Since there's no logged-in user, we can log the purchase
-        // in a separate collection for administrative purposes.
         const purchasesRef = admin.firestore().collection('purchases').doc(orderID);
         await purchasesRef.set({
             plan: planName,
-            status: 'active',
+            status: captureDetails.status,
             orderId: orderID,
             purchaseDate: admin.firestore.FieldValue.serverTimestamp(),
-            captureDetails: capture.result,
+            captureDetails: captureDetails,
         });
 
         return { success: true, message: "Payment successful and recorded." };
 
     } catch (err) {
         console.error('Error capturing payment:', err.message);
-        throw new functions.https.HttpsError('internal', 'Failed to capture payment.');
+        // Handle specific payment decline errors
+        if (err.statusCode === 422 && err.message.includes('INSTRUMENT_DECLINED')) {
+            throw new functions.https.HttpsError('failed-precondition', 'Your card was declined. Please try a different payment method.');
+        }
+        throw new functions.https.HttpsError('internal', 'Failed to capture payment. Please contact support.');
     }
 });

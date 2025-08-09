@@ -1,15 +1,19 @@
 
 'use client';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js';
+import { PayPalScriptProvider, PayPalButtons, CardFields } from '@paypal/react-paypal-js';
 import { useToast } from '@/hooks/use-toast';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import { Terminal } from 'lucide-react';
 
 const plans = [
     {
@@ -22,7 +26,7 @@ const plans = [
         { text: "One-time 15-minute Strategy Session", included: true }
       ],
       buttonText: 'Get Started',
-      action: '/#consult' // Changed from signup to consult
+      action: '/#consult'
     },
     {
       name: 'Micro Starter',
@@ -111,71 +115,125 @@ const plans = [
       buttonText: 'Apply Now',
       action: 'mailto:equity@inflowcash.com'
     },
-  ];
+];
 
 const PAYPAL_CLIENT_ID = "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
 
-function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmount: string }) {
-  const { toast } = useToast();
+function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount: string }) {
+    const { toast } = useToast();
+    const [isLoading, setIsLoading] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const createOrder = async (): Promise<string> => {
-    try {
-      const functions = getFunctions();
-      const createPaypalCheckout = httpsCallable(functions, 'createPaypalCheckout');
-      const result: any = await createPaypalCheckout({ planName, price: priceAmount });
-      
-      if (result.data.orderID) {
-        localStorage.setItem('selectedPlan', planName);
-        return result.data.orderID;
-      } else {
-        throw new Error('No order ID returned from server');
+    const createOrder = async (paymentSource: 'paypal' | 'card') => {
+        setIsLoading(true);
+        setErrorMessage(null);
+        try {
+            const functions = getFunctions();
+            const createOrderFunction = httpsCallable(functions, 'createOrder');
+            const result: any = await createOrderFunction({ planName, price: priceAmount, paymentSource });
+
+            if (result.data.orderID) {
+                localStorage.setItem('selectedPlan', planName);
+                setIsLoading(false);
+                return result.data.orderID;
+            } else {
+                throw new Error('No order ID returned from server');
+            }
+        } catch (error: any) {
+            console.error('Error creating PayPal order:', error);
+            const message = error.message || 'Could not initiate checkout. Please try again.';
+            setErrorMessage(message);
+            toast({ variant: 'destructive', title: 'Error', description: message });
+            setIsLoading(false);
+            return '';
+        }
+    };
+
+    const onApprove = (data: any, actions: any) => {
+        // This function is intentionally left simple.
+        // The buyer is redirected to the `return_url` (`/payment-success`)
+        // where the payment capture is handled on the server side.
+        // This is a more secure flow.
+        console.log('Payment approved. Redirecting...', data);
+        setIsLoading(true);
+        return actions.redirect();
+    };
+
+    const onCancel = () => {
+        toast({ title: 'Checkout Cancelled', description: 'Your checkout process was cancelled.' });
+    };
+
+    const onError = (err: any) => {
+        console.error('PayPal Checkout Error:', err);
+        const message = "An error occurred during the transaction. Please try again.";
+        setErrorMessage(message);
+        toast({ variant: 'destructive', title: 'Payment Error', description: message });
+    };
+
+    const handleCardSubmit = async (cardFields: any) => {
+      if (!cardFields) return;
+      if (isLoading) return;
+
+      const cardFieldsState = await cardFields.getState();
+      if (!cardFieldsState.isFormValid) {
+          setErrorMessage("The card information is incomplete or invalid.");
+          return;
       }
-    } catch (error: any) {
-      console.error('Error creating PayPal order:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: error.message || 'Could not initiate checkout. Please try again.',
-      });
-      return '';
-    }
-  };
+      
+      setIsLoading(true);
+      setErrorMessage(null);
 
-  const onApprove = async (data: any, actions: any): Promise<void> => {
-    // onApprove is called when the buyer approves the payment.
-    // The redirect to the success page is handled by the `return_url`
-    // set in the backend function. The default behavior of the button
-    // will handle the redirection.
-    return Promise.resolve();
-  };
+      try {
+          const orderID = await createOrder('card');
+          if (orderID) {
+              await cardFields.submit({ orderId: orderID });
+          }
+      } catch (error: any) {
+          const message = error.message || "Failed to process card payment.";
+          setErrorMessage(message);
+          setIsLoading(false);
+      }
+    };
 
-  const onError = (err: any) => {
-    console.error('PayPal Checkout Error:', err);
-    toast({
-      variant: 'destructive',
-      title: 'Payment Error',
-      description: 'An error occurred with PayPal. Please try again.',
-    });
-  };
-
-  return (
-    <div className="w-full">
-      <ClientOnly>
-        <PayPalButtons
-          style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' }}
-          createOrder={createOrder}
-          onApprove={onApprove}
-          onError={onError}
-        />
-      </ClientOnly>
-    </div>
-  );
+    return (
+        <ClientOnly>
+          <Tabs defaultValue="paypal" className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="paypal">Pay with PayPal</TabsTrigger>
+              <TabsTrigger value="card">Pay with Card</TabsTrigger>
+            </TabsList>
+            <TabsContent value="paypal" className="mt-4">
+               {errorMessage && <Alert variant="destructive" className="mb-4"><AlertTitle>Error</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert>}
+               <PayPalButtons
+                    style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' }}
+                    createOrder={() => createOrder('paypal')}
+                    onApprove={onApprove}
+                    onCancel={onCancel}
+                    onError={onError}
+                    disabled={isLoading}
+                />
+            </TabsContent>
+            <TabsContent value="card" className="mt-4 space-y-4">
+              {errorMessage && <Alert variant="destructive" className="mb-4"><AlertTitle>Error</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert>}
+              <div className="p-4 border rounded-md bg-background/50">
+                  <CardFields
+                      createOrder={() => createOrder('card')}
+                      onApprove={onApprove}
+                      onError={onError}
+                  />
+              </div>
+              <Button onClick={() => (window as any).paypal?.CardFields().submit()} disabled={isLoading} className="w-full">
+                  {isLoading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing...</> : `Pay ${priceAmount} USD`}
+              </Button>
+            </TabsContent>
+          </Tabs>
+        </ClientOnly>
+    );
 }
-
 
 export function PricingSection() {
     return (
-      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID }}>
+      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', components: 'buttons,card-fields' }}>
         <section id="pricing" className="container py-24 sm:py-32">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
             Our
@@ -215,7 +273,7 @@ export function PricingSection() {
                 </CardContent>
                 <CardFooter className="mt-auto">
                     {plan.priceAmount ? (
-                      <CheckoutButton planName={plan.name} priceAmount={plan.priceAmount} />
+                      <CheckoutForm planName={plan.name} priceAmount={plan.priceAmount} />
                     ) : (
                       <Button 
                         className="w-full" 
