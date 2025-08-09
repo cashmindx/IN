@@ -9,6 +9,7 @@ import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js';
 import { useToast } from '@/hooks/use-toast';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import Image from 'next/image';
+import { ClientOnly } from './client-only';
 
 const plans = [
     {
@@ -117,11 +118,11 @@ const PAYPAL_CLIENT_ID = "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCz
 function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmount: string }) {
   const { toast } = useToast();
 
-  const createOrder = async () => {
+  const createOrder = async (): Promise<string> => {
     try {
       const functions = getFunctions();
       const createPaypalCheckout = httpsCallable(functions, 'createPaypalCheckout');
-      const result: any = await createPaypalCheckout({ planName, price: parseFloat(priceAmount) });
+      const result: any = await createPaypalCheckout({ planName, price: priceAmount });
       
       if (result.data.orderID) {
         localStorage.setItem('selectedPlan', planName);
@@ -140,9 +141,11 @@ function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmou
     }
   };
 
-  const onApprove = (data: any) => {
-    // Redirection to payment-success page handles the capture.
-    // This is configured in the `return_url` on the server.
+  const onApprove = async (data: any, actions: any): Promise<void> => {
+    // onApprove is called when the buyer approves the payment.
+    // The redirect to the success page is handled by the `return_url`
+    // set in the backend function. The default behavior of the button
+    // will handle the redirection.
     return Promise.resolve();
   };
 
@@ -157,12 +160,14 @@ function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmou
 
   return (
     <div className="w-full">
-      <PayPalButtons
-        style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' }}
-        createOrder={createOrder}
-        onApprove={onApprove}
-        onError={onError}
-      />
+      <ClientOnly>
+        <PayPalButtons
+          style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' }}
+          createOrder={createOrder}
+          onApprove={onApprove}
+          onError={onError}
+        />
+      </ClientOnly>
     </div>
   );
 }
