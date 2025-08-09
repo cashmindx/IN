@@ -16,18 +16,18 @@ import {z} from 'genkit';
 const AIConsultationInputSchema = z.object({
   businessDescription: z
     .string()
-    .describe('A detailed description of the user\u2019s business, including its industry, target market, and current challenges.'),
+    .describe('A detailed description of the user’s business, including its industry, target market, and current challenges.'),
   businessGoals: z
     .string()
     .describe('The specific goals the user wants to achieve for their business.'),
   userExpertise: z
     .string()
-    .describe('The user\u2019s level of expertise in their industry and business management.'),
+    .describe('The user’s level of expertise in their industry and business management.'),
 });
 export type AIConsultationInput = z.infer<typeof AIConsultationInputSchema>;
 
 const AIConsultationOutputSchema = z.object({
-  strategies: z.string().describe('Personalized strategies for the user\u2019s business, tailored to their specific needs and context.'),
+  strategies: z.string().describe('Personalized strategies for the user’s business, tailored to their specific needs and context.'),
 });
 export type AIConsultationOutput = z.infer<typeof AIConsultationOutputSchema>;
 

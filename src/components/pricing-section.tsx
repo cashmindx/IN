@@ -124,7 +124,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const createOrder = async (data: Record<string, unknown>, actions: any, paymentSource: 'paypal' | 'card') => {
+    const createOrder = async (paymentSource: 'paypal' | 'card') => {
         setIsLoading(true);
         setErrorMessage(null);
         try {
@@ -148,9 +148,8 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             const message = error.details?.message || error.message || 'Could not initiate checkout. Please try again.';
             setErrorMessage(message);
             toast({ variant: 'destructive', title: 'Error', description: message });
-            throw new Error(message); 
-        } finally {
             setIsLoading(false);
+            throw new Error(message); 
         }
     };
     
@@ -169,7 +168,6 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
     const onError = (err: any) => {
         console.error('PayPal Checkout Error:', err);
         let message = "An error occurred during the transaction. Please try again.";
-        // This is a generic error message, but we can inspect `err` for more details
         if (err && typeof err.toString === 'function' && err.toString().includes("INSTRUMENT_DECLINED")) {
           message = "Your payment method was declined. Please try a different card or funding source.";
         }
@@ -193,7 +191,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             <div style={{ display: isLoading ? 'none' : 'block' }}>
                 <PayPalButtons
                     style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal', tagline: false }}
-                    createOrder={(data, actions) => createOrder(data, actions, 'paypal')}
+                    createOrder={() => createOrder('paypal')}
                     onApprove={onApprove}
                     onCancel={onCancel}
                     onError={onError}
@@ -204,7 +202,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
                 <PayPalButtons
                     fundingSource="card"
                     style={{ layout: 'vertical', color: 'black', shape: 'rect', label: 'pay' }}
-                    createOrder={(data, actions) => createOrder(data, actions, 'card')}
+                    createOrder={() => createOrder('card')}
                     onApprove={onApprove}
                     onCancel={onCancel}
                     onError={onError}
@@ -219,7 +217,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
 export function PricingSection() {
     return (
       <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', components: 'buttons', intent: 'capture' }}>
-        <section id="pricing" className="container py-16 sm:py-24">
+        <section id="pricing" className="py-16 sm:py-24">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
             Our
             <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">

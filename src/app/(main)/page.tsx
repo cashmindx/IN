@@ -11,11 +11,13 @@ export default function Home() {
   return (
     <div className="flex flex-col min-h-screen">
       <SiteHeader />
-      <main className="flex-grow container">
-        <HeroSection />
-        <ConsultationSection />
-        <PricingSection />
-        <TestimonialsSection />
+      <main className="flex-grow">
+        <div className="container">
+          <HeroSection />
+          <ConsultationSection />
+          <PricingSection />
+          <TestimonialsSection />
+        </div>
       </main>
       <SiteFooter />
       <Toaster />
