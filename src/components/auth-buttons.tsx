@@ -3,7 +3,8 @@
 import { useAuth } from '@/hooks/use-auth';
 import { auth, googleProvider } from '@/lib/firebase';
 import { signInWithPopup, signOut } from 'firebase/auth';
-import { Button } from './ui/button';
+import { Button, buttonVariants } from './ui/button';
+import { VariantProps } from 'class-variance-authority';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,10 +15,11 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import { LogIn, LogOut } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-export function AuthButtons() {
-  const { user } = useAuth();
+interface LoginButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {}
 
+export function LoginButton({ className, variant, size, ...props }: LoginButtonProps) {
   const handleGoogleSignIn = async () => {
     try {
       await signInWithPopup(auth, googleProvider);
@@ -25,6 +27,17 @@ export function AuthButtons() {
       console.error('Error signing in with Google:', error);
     }
   };
+
+  return (
+    <Button onClick={handleGoogleSignIn} className={cn(buttonVariants({variant, size, className}))} {...props}>
+      <LogIn className="mr-2 h-4 w-4" />
+      Log In to InFlowCash
+    </Button>
+  );
+}
+
+export function UserAvatar() {
+  const { user } = useAuth();
 
   const handleSignOut = async () => {
     try {
@@ -62,10 +75,5 @@ export function AuthButtons() {
     );
   }
 
-  return (
-    <Button onClick={handleGoogleSignIn}>
-      <LogIn className="mr-2 h-4 w-4" />
-      Login
-    </Button>
-  );
+  return null;
 }

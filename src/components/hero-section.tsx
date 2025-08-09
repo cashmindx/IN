@@ -5,8 +5,11 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
+import { LoginButton } from './login-button';
+import { useAuth } from '@/hooks/use-auth';
 
 export function HeroSection() {
+  const { user } = useAuth();
 
   return (
       <section className="container grid lg:grid-cols-2 gap-12 items-center py-24 sm:py-32">
@@ -28,8 +31,9 @@ export function HeroSection() {
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Receive proven, tailor-made business strategies</li>
           </ul>
           <div className="flex gap-4">
+            {!user && <LoginButton />}
             <Button size="lg" asChild>
-                <Link href="#pricing">Get Started</Link>
+                <Link href="#pricing">See Plans</Link>
             </Button>
            </div>
         </div>

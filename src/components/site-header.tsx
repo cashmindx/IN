@@ -4,11 +4,14 @@
 import Link from 'next/link';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
-import { AuthButtons } from './auth-buttons';
+import { UserAvatar } from './user-avatar';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 import { Menu } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
+import { LoginButton } from './login-button';
 
 export function SiteHeader() {
+  const { user } = useAuth();
   return (
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-14 items-center">
@@ -27,7 +30,11 @@ export function SiteHeader() {
               <Link href="#consult">Get Strategy</Link>
             </Button>
           </nav>
-          <AuthButtons />
+          
+          <div className="hidden md:block">
+            {user ? <UserAvatar /> : <LoginButton variant="sm" />}
+          </div>
+
           <Sheet>
             <SheetTrigger asChild>
               <Button variant="ghost" size="icon" className="md:hidden">
@@ -39,6 +46,9 @@ export function SiteHeader() {
                 <nav className="grid gap-6 text-lg font-medium mt-6">
                     <Link href="#pricing" className="text-muted-foreground hover:text-foreground">Pricing</Link>
                     <Link href="#consult" className="text-muted-foreground hover:text-foreground">Get Strategy</Link>
+                    <div className="mt-4">
+                      {user ? <UserAvatar /> : <LoginButton />}
+                    </div>
                 </nav>
             </SheetContent>
           </Sheet>
