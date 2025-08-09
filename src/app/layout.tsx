@@ -1,16 +1,13 @@
 
 import type {Metadata} from 'next';
 import './globals.css';
-import { Inter, Plus_Jakarta_Sans } from 'next/font/google'
-import Script from 'next/script';
+import { Inter } from 'next/font/google';
 
-const inter = Inter({ subsets: ['latin'], variable: '--font-body' })
-const plusJakartaSans = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-headline' })
-
+const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
 export const metadata: Metadata = {
-  title: 'InFlowCash',
-  description: 'Your personal business coach for turning ideas into income, growing your business, and creating passive income streams.',
+  title: 'InFlowCash - Your Personal AI Business Strategist',
+  description: 'Connect with Natalie, your dedicated AI business strategist, for personalized consultation on business growth, strategies, and success planning.',
 };
 
 export default function RootLayout({
@@ -20,10 +17,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className={`${inter.variable} ${plusJakartaSans.variable} font-body antialiased`} suppressHydrationWarning>
+      <body className={`${inter.variable} font-body antialiased`}>
         {children}
-        <elevenlabs-convai agent-id="agent_9601k1vj4ffqf6dafbzgk46e5yqe"></elevenlabs-convai>
-        <script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
       </body>
     </html>
   );
