@@ -39,19 +39,12 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
             cancel_url: `${context.rawRequest.headers.origin}/#pricing`,
             brand_name: 'InFlowCash',
             user_action: 'PAY_NOW',
+            shipping_preference: 'NO_SHIPPING',
         },
-    };
-
-    // Add payment_source for card payments
-    if (paymentSource === 'card') {
-        requestBody.payment_source = {
-            card: {}
-        };
-    } else {
-        requestBody.payment_source = {
-            paypal: {}
+        payment_source: {
+            [paymentSource]: {}
         }
-    }
+    };
 
     request.requestBody(requestBody);
 
@@ -86,6 +79,9 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         // Ensure purchase unit and payments details exist
         const amount = captureDetails.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
         const payer = captureDetails.payer;
+        const paymentSource = Object.keys(captureDetails.payment_source)[0];
+        const paymentSourceDetails = captureDetails.payment_source[paymentSource];
+
 
         const purchaseData = {
             plan: planName,
@@ -95,7 +91,10 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
             amount: amount ? `${amount.value} ${amount.currency_code}` : 'N/A',
             payerEmail: payer?.email_address,
             payerName: payer ? `${payer.name?.given_name} ${payer.name?.surname}` : 'N/A',
-            fullDetails: captureDetails, // Storing all details for reference
+            paymentMethod: paymentSource,
+            cardLast4: paymentSource === 'card' ? paymentSourceDetails?.last_digits : null,
+            cardBrand: paymentSource === 'card' ? paymentSourceDetails?.brand : null,
+            fullDetails: captureDetails,
         };
         
         const purchasesRef = admin.firestore().collection('purchases').doc(orderID);
@@ -105,7 +104,7 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
 
     } catch (err) {
         console.error('Error capturing payment:', err.message);
-        // Handle specific payment decline errors
+        
         if (err.statusCode === 422) { // Unprocessable Entity
             const errorDetail = err.result && err.result.details && err.result.details[0];
             if (errorDetail && errorDetail.issue === 'INSTRUMENT_DECLINED') {
@@ -117,5 +116,3 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         throw new functions.https.HttpsError('internal', 'Failed to capture payment. Please contact support.');
     }
 });
-
-    

@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import Link from 'next/link';
+import { app } from '@/lib/firebase';
 
 export function PaymentSuccessContent() {
   const searchParams = useSearchParams();
@@ -25,12 +26,13 @@ export function PaymentSuccessContent() {
     if (!orderID || !planName) {
       setMessage('Invalid payment details. Please return to the homepage and try again.');
       setStatus('error');
+      router.push('/#pricing');
       return;
     }
 
     const capturePayment = async () => {
       try {
-        const functions = getFunctions();
+        const functions = getFunctions(app);
         const captureOrder = httpsCallable(functions, 'captureOrder');
         
         const result: any = await captureOrder({ orderID, planName });
@@ -42,10 +44,10 @@ export function PaymentSuccessContent() {
             });
             setMessage(`Your purchase of the ${planName} plan was successful!`);
             setStatus('success');
-            setDetails(result.data.captureDetails); // Assuming details are returned
+            setDetails(result.data.captureDetails); 
             localStorage.removeItem('selectedPlan');
         } else {
-             throw new Error(result.data.message || 'An unknown error occurred.');
+             throw new Error(result.data.message || 'An unknown error occurred during payment capture.');
         }
       } catch (error: any) {
         console.error('Payment capture failed:', error);
@@ -54,18 +56,19 @@ export function PaymentSuccessContent() {
           title: 'Payment Failed',
           description: error.message || 'There was an issue capturing your payment. Please contact support.',
         });
-        setMessage('There was an error capturing your payment. Please contact support or try again.');
+        setMessage(error.message || 'There was an error capturing your payment. Please contact support or try again.');
         setStatus('error');
       }
     };
 
     capturePayment();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, router, toast]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
-      <Card className="w-full max-w-md mx-4 text-center">
-        <CardHeader>
+      <Card className="w-full max-w-md mx-4">
+        <CardHeader className="text-center">
           {status === 'loading' && <Loader2 className="w-16 h-16 mx-auto animate-spin text-primary" />}
           {status === 'success' && <CheckCircle2 className="w-16 h-16 mx-auto text-green-500" />}
           {status === 'error' && <XCircle className="w-16 h-16 mx-auto text-destructive" />}
@@ -76,7 +79,21 @@ export function PaymentSuccessContent() {
           </CardTitle>
           <CardDescription>{message}</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="text-center">
+            {status === 'success' && details && (
+              <div className="text-left bg-muted/30 p-4 rounded-md mb-6 space-y-2 text-sm">
+                <h3 className="font-semibold text-base mb-2">Transaction Details</h3>
+                <p><strong>Plan:</strong> {details.plan}</p>
+                <p><strong>Amount:</strong> {details.amount}</p>
+                <p><strong>Order ID:</strong> {details.orderId}</p>
+                {details.payerEmail && <p><strong>Email:</strong> {details.payerEmail}</p>}
+                {details.paymentMethod === 'card' && (
+                    <>
+                        <p><strong>Payment Method:</strong> {details.cardBrand} ending in {details.cardLast4}</p>
+                    </>
+                )}
+              </div>
+            )}
             {status !== 'loading' && (
                 <Button asChild>
                     <Link href="/">Return to Homepage</Link>
