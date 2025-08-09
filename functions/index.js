@@ -98,22 +98,53 @@ exports.paypalPaymentSuccess = functions.https.onCall(async (data, context) => {
 });
 
 
+/**
+ * Cloud Function: createPaypalCheckout
+ * Description: Creates a PayPal checkout session and returns the approval URL.
+ * Usage: Call from frontend with amount, success_url, and cancel_url.
+ */
 exports.createPaypalCheckout = functions.https.onCall(async (data, context) => {
-  const request = new paypal.orders.OrdersCreateRequest();
-  request.requestBody({
-    intent: "CAPTURE",
-    purchase_units: [{
-      amount: {
-        currency_code: "USD",
-        value: data.amount
-      }
-    }],
-    application_context: {
-      return_url: data.success_url,
-      cancel_url: data.cancel_url
+  try {
+    // Validate input
+    if (!context.auth) {
+      throw new functions.https.HttpsError("unauthenticated", "User must be signed in.");
     }
-  });
+    if (!data.amount || !data.success_url || !data.cancel_url) {
+      throw new functions.https.HttpsError("invalid-argument", "Missing required parameters.");
+    }
 
-  const order = await client.execute(request);
-  return { url: order.result.links.find(link => link.rel === "approve").href };
+    // Create PayPal order
+    const request = new paypal.orders.OrdersCreateRequest();
+    request.requestBody({
+      intent: "CAPTURE",
+      purchase_units: [{
+        amount: {
+          currency_code: "USD",
+          value: data.amount
+        }
+      }],
+      application_context: {
+        return_url: data.success_url,
+        cancel_url: data.cancel_url
+      }
+    });
+
+    const order = await client.execute(request);
+    const approvalUrl = order.result.links.find(link => link.rel === "approve").href;
+
+    // Optionally log to Firestore
+    await admin.firestore().collection("payments").add({
+      userId: context.auth.uid,
+      method: "paypal",
+      amount: data.amount,
+      orderId: order.result.id,
+      status: "pending",
+      createdAt: admin.firestore.FieldValue.serverTimestamp()
+    });
+
+    return { url: approvalUrl };
+  } catch (error) {
+    console.error("PayPal Checkout Error:", error);
+    throw new functions.https.HttpsError("internal", "Failed to create PayPal checkout.");
+  }
 });
