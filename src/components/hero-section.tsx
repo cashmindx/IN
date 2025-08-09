@@ -37,12 +37,12 @@ export function HeroSection() {
             </Button>
            </div>
         </div>
-        <div className="flex flex-col items-center gap-4">
+        <div className="flex flex-col items-center justify-center gap-4">
             <Image
-            src="https://storage.googleapis.com/fsm-studio-template-assets/natalie-sterling.png"
+            src="https://storage.googleapis.com/fsm-studio-template-assets/natalie-sterling-2.jpeg"
             alt="Portrait of Natalie Sterling, a business strategist for InFlowCash"
-            width={400}
-            height={500}
+            width={600}
+            height={750}
             className="rounded-lg shadow-xl"
             data-ai-hint="woman portrait"
             priority
