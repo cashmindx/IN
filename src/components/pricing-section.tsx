@@ -2,14 +2,9 @@
 'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, X, Clock, Loader2 } from 'lucide-react';
+import { Check, X, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { useAuth } from '@/hooks/use-auth';
-import { useToast } from '@/hooks/use-toast';
-import { functions } from '@/lib/firebase';
-import { httpsCallable } from 'firebase/functions';
-import React, { useState } from 'react';
 
 const plans = [
     {
@@ -32,7 +27,7 @@ const plans = [
       features: [
         { text: "1 strategy session/month", included: true },
       ],
-      buttonText: 'Upgrade',
+      buttonText: 'Get Started',
     },
     {
       name: 'Starter Plan',
@@ -45,7 +40,7 @@ const plans = [
         { text: "Startup guidance", included: true },
         { text: "Actionable business tips", included: true }
       ],
-      buttonText: 'Upgrade',
+      buttonText: 'Get Started',
     },
     {
       name: 'Growth Tier',
@@ -57,7 +52,7 @@ const plans = [
         { text: "Bi-weekly strategy sessions", included: true },
         { text: "Access to templates", included: true }
       ],
-      buttonText: 'Upgrade',
+      buttonText: 'Get Started',
     },
     {
       name: 'Pro Plan',
@@ -71,7 +66,7 @@ const plans = [
         { text: "Fast replies", included: true },
         { text: "Deeper strategy support", included: true }
       ],
-      buttonText: 'Upgrade to Pro',
+      buttonText: 'Get Started',
     },
     {
       name: 'Team Tier',
@@ -84,7 +79,7 @@ const plans = [
         { text: "Shared workspace", included: true },
         { text: "Collaborative planning", included: true }
       ],
-      buttonText: 'Choose Team',
+      buttonText: 'Get Started',
     },
     {
       name: 'VIP Plan',
@@ -109,57 +104,6 @@ const plans = [
       buttonText: 'Apply Now',
     },
   ];
-
-
-const CheckoutButton = ({ plan }: { plan: any }) => {
-    const { user } = useAuth();
-    const { toast } = useToast();
-    const [isLoading, setIsLoading] = useState(false);
-
-    const handleCheckout = async () => {
-        if (!user) {
-            toast({ variant: 'destructive', title: 'Please log in to purchase a plan.' });
-            return;
-        }
-        setIsLoading(true);
-
-        try {
-            const createPaypalCheckout = httpsCallable(functions, 'createPaypalCheckout');
-            const successUrl = `${window.location.origin}/payment-success?plan=${plan.name}&amount=${plan.priceAmount}`;
-            const cancelUrl = `${window.location.origin}/#pricing`;
-
-            const { data }: any = await createPaypalCheckout({
-                amount: plan.priceAmount,
-                success_url: successUrl,
-                cancel_url: cancelUrl
-            });
-
-            if (data.url) {
-                window.location.assign(data.url);
-            } else {
-                throw new Error("No checkout URL returned");
-            }
-
-        } catch (error: any) {
-            console.error("Error creating PayPal checkout:", error);
-            toast({ variant: 'destructive', title: 'An error occurred', description: error.message || 'Could not initiate PayPal checkout. Please try again.' });
-            setIsLoading(false);
-        }
-    };
-
-    return (
-        <Button onClick={handleCheckout} disabled={isLoading} className="w-full">
-            {isLoading ? (
-                <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Redirecting...
-                </>
-            ) : (
-                plan.buttonText
-            )}
-        </Button>
-    );
-};
 
 export function PricingSection() {
     return (
@@ -201,45 +145,16 @@ export function PricingSection() {
                   </ul>
                 </CardContent>
                 <CardFooter>
-                  {plan.priceAmount ? (
-                      <CheckoutButton plan={plan} />
-                  ) : (
                     <Button 
                       className="w-full" 
-                      variant={plan.name === 'VIP Plan' || plan.name === 'Equity Tier' ? 'default' : 'outline'}
+                      variant={plan.name === 'Pro Plan' ? 'default' : 'outline'}
                       asChild
                     >
-                      <Link href={plan.name === 'VIP Plan' ? 'mailto:sales@inflowcash.com' : (plan.name === 'Equity Tier' ? 'mailto:equity@inflowcash.com' : '#consult')}>{plan.buttonText}</Link>
+                      <Link href={plan.name === 'VIP Plan' ? 'mailto:sales@inflowcash.com' : (plan.name === 'Equity Tier' ? 'mailto:equity@inflowcash.com' : '/signup')}>{plan.buttonText}</Link>
                     </Button>
-                  )}
                 </CardFooter>
               </Card>
             ))}
-          </div>
-
-          <div className="mt-20 text-center">
-            <h3 className="text-2xl md:text-3xl font-bold font-headline mb-6">
-              Accepted 
-              <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text"> Payment Methods</span>
-            </h3>
-            <div className="flex flex-wrap justify-center items-center gap-4 max-w-2xl mx-auto">
-                <div className="flex items-center gap-2 p-3 border rounded-lg bg-card">
-                  <Check className="w-5 h-5 text-primary" />
-                  <span className="font-medium">PayPal (credit/debit cards)</span>
-                </div>
-                <div className="flex items-center gap-2 p-3 border rounded-lg bg-muted/50 text-muted-foreground">
-                  <Clock className="w-5 h-5" />
-                  <span>Mobile Money (coming soon)</span>
-                </div>
-                <div className="flex items-center gap-2 p-3 border rounded-lg bg-muted/50 text-muted-foreground">
-                  <Clock className="w-5 h-5" />
-                  <span>Bank Transfer (coming soon)</span>
-                </div>
-                <div className="flex items-center gap-2 p-3 border rounded-lg bg-muted/50 text-muted-foreground">
-                  <Clock className="w-5 h-5" />
-                  <span>Crypto-Friendly Options (coming soon)</span>
-                </div>
-            </div>
           </div>
         </section>
     );
