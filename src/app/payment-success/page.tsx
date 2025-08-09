@@ -22,8 +22,8 @@ function PaymentSuccessContent() {
   useEffect(() => {
     const plan = searchParams.get('plan');
     const paymentId = searchParams.get('paymentId');
-    const PayerID = search_params.get('PayerID');
-    const planAmount = search_params.get('amount');
+    const PayerID = searchParams.get('PayerID');
+    const planAmount = searchParams.get('amount');
 
     if (user && plan && paymentId && PayerID && planAmount) {
       const processPayment = async () => {
