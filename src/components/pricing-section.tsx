@@ -14,54 +14,103 @@ import { Loader2 } from 'lucide-react';
 
 const plans = [
   {
-    name: 'Free',
+    name: 'Free Plan',
     price: '$0',
+    description: "Perfect for curious entrepreneurs just getting started.",
     features: [
-      { text: '5 free sessions', included: true },
-      { text: 'Basic business tips', included: true },
-      { text: 'Passive income guides', included: false },
-      { text: 'Unlimited chat with Natalie', included: false },
+      { text: "Business Name Generator", included: true },
+      { text: "Ask 3 Free Questions to Natalie", included: true },
+      { text: "One-time 15-minute Strategy Session", included: true }
     ],
     buttonText: 'Get Started',
   },
   {
-    name: 'Basic',
+    name: 'Micro Starter',
     price: '$9',
     period: '/ month',
+    description: "Ideal for solopreneurs or side hustlers.",
     features: [
-      { text: '20 sessions per month', included: true },
-      { text: 'Advanced business tips', included: true },
-      { text: 'Passive income guides', included: true },
-      { text: 'Unlimited chat with Natalie', included: false },
+      { text: "1 strategy session/month", included: true },
     ],
-    buttonText: 'Get Started',
-    paypalPlanId: 'P-YOUR_BASIC_PLAN_ID' // Replace with your actual PayPal Plan ID
+    buttonText: 'Upgrade',
+    paypalPlanId: 'P-MICRO_STARTER_ID' // Replace with your actual PayPal Plan ID
   },
   {
-    name: 'Pro',
-    price: '$19',
+    name: 'Starter Plan',
+    price: '$29',
     period: '/ month',
+    description: "Great for early-stage founders needing consistent support.",
     features: [
-      { text: 'Unlimited sessions', included: true },
-      { text: 'Passive income strategies', included: true },
-      { text: 'Hobby-to-income guides', included: true },
-      { text: 'Step-by-step business growth plan', included: true },
+      { text: "Weekly 15-minute strategy sessions", included: true },
+      { text: "Startup guidance", included: true },
+      { text: "Actionable business tips", included: true }
+    ],
+    buttonText: 'Upgrade',
+    paypalPlanId: 'P-STARTER_PLAN_ID' // Replace with your actual PayPal Plan ID
+  },
+  {
+    name: 'Growth Tier',
+    price: '$49',
+    period: '/ month',
+    description: "Designed for growing businesses.",
+    features: [
+      { text: "Bi-weekly strategy sessions", included: true },
+      { text: "Access to templates", included: true }
+    ],
+    buttonText: 'Upgrade',
+    paypalPlanId: 'P-GROWTH_TIER_ID' // Replace with your actual PayPal Plan ID
+  },
+  {
+    name: 'Pro Plan',
+    price: '$99',
+    period: '/ month',
+    description: "Ideal for growing businesses ready to scale.",
+    features: [
+      { text: "Priority access to Natalie", included: true },
+      { text: "Advanced business tools", included: true },
+      { text: "Fast replies", included: true },
+      { text: "Deeper strategy support", included: true }
     ],
     buttonText: 'Upgrade to Pro',
-    paypalPlanId: 'P-1B1796582A292182CMWJ23ZY' // Replace with your actual PayPal Plan ID
+    paypalPlanId: 'P-PRO_PLAN_ID' // Replace with your actual PayPal Plan ID
   },
   {
-    name: 'Enterprise',
-    price: 'Contact Us',
+    name: 'Team Tier',
+    price: '$149',
+    period: '/ month',
+    description: "Perfect for small teams.",
     features: [
-      { text: 'Everything in Pro', included: true },
-      { text: 'Dedicated account manager', included: true },
-      { text: 'Custom feature development', included: true },
-      { text: '24/7 priority support', included: true },
+      { text: "Support for up to 3 users", included: true },
+      { text: "Shared workspace", included: true },
+      { text: "Collaborative planning", included: true }
+    ],
+    buttonText: 'Choose Team',
+    paypalPlanId: 'P-TEAM_TIER_ID' // Replace with your actual PayPal Plan ID
+  },
+  {
+    name: 'VIP Plan',
+    price: 'Contact Us',
+    description: "Best for high-growth startups and teams needing full-service strategy.",
+    features: [
+      { text: "Personal AI business advisor", included: true },
+      { text: "Tailored strategies", included: true },
+      { text: "Full support for scaling", included: true }
     ],
     buttonText: 'Contact Sales',
   },
+  {
+    name: 'Equity Tier',
+    price: 'Custom',
+    period: '/ equity or revenue share',
+    description: "For startups with limited cash but high potential.",
+    features: [
+      { text: "Flexible payment via equity or revenue share", included: true },
+      { text: "Full strategy support", included: true }
+    ],
+    buttonText: 'Apply Now',
+  },
 ];
+
 
 const PayPalButton = ({ plan }: { plan: any }) => {
     const { user } = useAuth();
@@ -107,37 +156,42 @@ const PayPalButton = ({ plan }: { plan: any }) => {
 
     useEffect(() => {
         if (sdkReady && buttonContainer.current && window.paypal) {
-            buttonContainer.current.innerHTML = ''; // Clear previous button
-            const paypalButtons = window.paypal.Buttons({
-                createSubscription: function(data: any, actions: any) {
-                    return actions.subscription.create({
-                        'plan_id': plan.paypalPlanId
-                    });
-                },
-                onApprove: function(data: any, actions: any) {
-                    createSubscription(data, plan.name);
-                },
-                onError: (err: any) => {
-                    console.error("PayPal button error:", err);
-                    toast({ variant: 'destructive', title: 'An error occurred with PayPal.' });
+            try {
+                buttonContainer.current.innerHTML = ''; // Clear previous button
+                const paypalButtons = window.paypal.Buttons({
+                    createSubscription: function(data: any, actions: any) {
+                        return actions.subscription.create({
+                            'plan_id': plan.paypalPlanId
+                        });
+                    },
+                    onApprove: function(data: any, actions: any) {
+                        createSubscription(data, plan.name);
+                    },
+                    onError: (err: any) => {
+                        console.error("PayPal button error:", err);
+                        toast({ variant: 'destructive', title: 'An error occurred with PayPal.' });
+                    }
+                });
+                
+                if (paypalButtons.isEligible()) {
+                    paypalButtons.render(buttonContainer.current);
                 }
-            });
-            
-            if (paypalButtons.isEligible()) {
-                paypalButtons.render(buttonContainer.current);
+            } catch (error) {
+                console.error("Failed to render PayPal buttons", error);
+                toast({ variant: 'destructive', title: 'Could not load payment options.' });
             }
         }
-    }, [sdkReady, plan.paypalPlanId, plan.name]);
+    }, [sdkReady, plan.paypalPlanId, plan.name, user, toast]);
 
     if (!user) {
         return <Button className="w-full" onClick={() => toast({ title: 'Please log in to upgrade.' })}>{plan.buttonText}</Button>;
     }
 
     if (!sdkReady) {
-        return <Button className="w-full" disabled><Loader2 className="animate-spin" /> Loading...</Button>;
+        return <Button className="w-full" disabled><Loader2 className="animate-spin mr-2" /> Loading...</Button>;
     }
     
-    return <div ref={buttonContainer} id={`paypal-button-container-${plan.name}`} />;
+    return <div ref={buttonContainer} id={`paypal-button-container-${plan.name.replace(/\s+/g, '-')}`} />;
 };
 
 export function PricingSection() {
@@ -158,15 +212,16 @@ export function PricingSection() {
               <Card
                 key={plan.name}
                 className={cn('flex flex-col', {
-                  'border-primary': plan.name === 'Pro',
+                  'border-primary': plan.name === 'Pro Plan',
                 })}
               >
                 <CardHeader>
                   <CardTitle>{plan.name}</CardTitle>
-                   <CardDescription>
-                    <span className="text-3xl font-bold text-foreground">{plan.price}</span>
-                    {plan.period && <span className="text-muted-foreground">{plan.period}</span>}
+                  <CardDescription>
+                      <span className="text-3xl font-bold text-foreground">{plan.price}</span>
+                      {plan.period && <span className="text-muted-foreground">{plan.period}</span>}
                   </CardDescription>
+                  <CardDescription>{plan.description}</CardDescription>
                 </CardHeader>
                 <CardContent className="flex-grow">
                   <ul className="space-y-4">
@@ -184,10 +239,10 @@ export function PricingSection() {
                   ) : (
                     <Button 
                       className="w-full" 
-                      variant={plan.name === 'Enterprise' ? 'default' : 'outline'}
+                      variant={plan.name === 'VIP Plan' || plan.name === 'Equity Tier' ? 'default' : 'outline'}
                       asChild
                     >
-                      <Link href={plan.name === 'Enterprise' ? 'mailto:sales@inflowcash.com' : '#consult'}>{plan.buttonText}</Link>
+                      <Link href={plan.name === 'VIP Plan' ? 'mailto:sales@inflowcash.com' : (plan.name === 'Equity Tier' ? 'mailto:equity@inflowcash.com' : '#consult')}>{plan.buttonText}</Link>
                     </Button>
                   )}
                 </CardFooter>
