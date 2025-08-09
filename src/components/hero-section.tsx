@@ -5,21 +5,33 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
-import { LogIn } from 'lucide-react';
+import { LogIn, Phone } from 'lucide-react';
+import { ClientOnly } from './client-only';
+
+declare global {
+  namespace JSX {
+    interface IntrinsicElements {
+      'elevenlabs-convai': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
+        'agent-id'?: string;
+      };
+    }
+  }
+}
+
 
 export function HeroSection() {
 
   return (
       <section className="grid lg:grid-cols-2 gap-12 items-center py-16 sm:py-24">
         <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left">
-          <h1 className="text-3xl md:text-5xl font-bold font-headline">
-            Turn Your Ideas into Income with a{' '}
-            <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
-              Personal Business Coach
+          <h1 className="text-4xl md:text-6xl font-bold">
+            Turn Your Vision into a{' '}
+            <span className="bg-gradient-to-r from-primary to-accent text-transparent bg-clip-text">
+              Thriving Business
             </span>
           </h1>
           <p className="text-lg text-muted-foreground">
-            InFlowCash gives you clear, actionable strategies to turn ideas into profitable ventures, grow your business, and create passive income streams. Get personalized guidance, tools, and resources tailored to your goals.
+            Meet Natalie, your AI-powered business strategist. Get personalized, data-driven advice 24/7 to launch, grow, and scale your venture. Let's build your success story, together.
           </p>
           <ul className="space-y-2 text-muted-foreground self-center lg:self-start">
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Transform your interests into profitable ventures</li>
@@ -30,8 +42,8 @@ export function HeroSection() {
           <div className="flex gap-4">
             <Button size="lg" asChild>
                 <Link href="/#pricing">
-                    <LogIn className="mr-2" />
-                    Get Started
+                    <Phone className="mr-2" />
+                    Consult Natalie
                 </Link>
             </Button>
             <Button size="lg" variant="outline" asChild>
@@ -39,18 +51,15 @@ export function HeroSection() {
             </Button>
            </div>
         </div>
-        <div className="flex flex-col items-center justify-center gap-4">
-            <Image
-            src="/natalie.jpg"
-            alt="Portrait of Natalie Sterling, a business strategist for InFlowCash"
-            width={800}
-            height={1000}
-            className="rounded-lg shadow-xl"
-            data-ai-hint="woman portrait"
-            priority
-            />
-            <div className="text-center">
-              <p className="text-lg font-semibold text-accent">Natalie Sterling - InFlowCash Business Strategist</p>
+        <div className="relative flex flex-col items-center justify-center gap-4">
+            <div className="aspect-w-1 aspect-h-1 w-full overflow-hidden rounded-lg shadow-2xl shadow-primary/20">
+              <ClientOnly>
+                <elevenlabs-convai agent-id="agent_9601k1vj4ffqf6dafbzgk46e5yqe"></elevenlabs-convai>
+              </ClientOnly>
+            </div>
+            <div className="text-center mt-4">
+              <p className="text-lg font-semibold text-accent">Natalie Sterling</p>
+              <p className="text-sm text-muted-foreground">Your Personal AI Business Strategist</p>
             </div>
         </div>
       </section>

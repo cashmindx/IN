@@ -77,6 +77,7 @@ const plans = [
         { text: "Deeper strategy support", included: true }
       ],
       buttonText: 'Select Plan',
+      isPopular: true,
     },
     {
       name: 'Team Tier',
@@ -218,22 +219,22 @@ export function PricingSection() {
     return (
       <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', components: 'buttons', intent: 'capture' }}>
         <section id="pricing" className="py-16 sm:py-24">
-          <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
-            Our
-            <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
+          <h2 className="text-4xl font-bold text-center mb-2">
+            Choose Your
+            <span className="bg-gradient-to-r from-primary to-accent text-transparent bg-clip-text">
               {' '}
-              Consultation Plans
+              Growth Plan
             </span>
           </h2>
-          <p className="text-center text-muted-foreground mb-12">
-            Choose a plan to get started with your personal business coach.
+          <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+            Flexible plans designed for every stage of your entrepreneurial journey. Select the right tier to unlock your business's full potential.
           </p>
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8 justify-center max-w-7xl mx-auto">
             {plans.map((plan) => (
               <Card
                 key={plan.name}
-                className={cn('flex flex-col', {
-                  'border-primary shadow-lg shadow-primary/20': plan.name === 'Pro Plan',
+                className={cn('flex flex-col border-muted hover:border-primary transition-colors duration-300', {
+                  'border-primary shadow-lg shadow-primary/20': plan.isPopular,
                 })}
               >
                 <CardHeader>
@@ -262,7 +263,7 @@ export function PricingSection() {
                     ) : (
                       <Button 
                         className="w-full" 
-                        variant={plan.name === 'Pro Plan' ? 'default' : 'outline'}
+                        variant={plan.isPopular ? 'default' : 'outline'}
                         asChild
                       >
                         <Link href={plan.action || '/#consult'}>{plan.buttonText}</Link>

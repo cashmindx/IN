@@ -2,6 +2,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Inter } from 'next/font/google';
+import Script from 'next/script';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-body' });
 
@@ -19,6 +20,7 @@ export default function RootLayout({
     <html lang="en" className="dark">
       <body className={`${inter.variable} font-body antialiased`}>
         {children}
+        <Script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript" />
       </body>
     </html>
   );

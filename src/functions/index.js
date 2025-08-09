@@ -81,7 +81,6 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         const capture = await client.execute(request);
         const captureDetails = capture.result;
         
-        // Ensure purchase unit and payments details exist
         const amount = captureDetails.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
         const payer = captureDetails.payer;
         const paymentSource = Object.keys(captureDetails.payment_source)[0];
@@ -110,7 +109,7 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
     } catch (err) {
         console.error('Error capturing payment:', err.message);
         
-        if (err.statusCode === 422) { // Unprocessable Entity
+        if (err.statusCode === 422) { 
             const errorDetail = err.result && err.result.details && err.result.details[0];
             if (errorDetail && errorDetail.issue === 'INSTRUMENT_DECLINED') {
                 throw new functions.https.HttpsError('failed-precondition', 'Your card was declined. Please try a different payment method.');
