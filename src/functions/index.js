@@ -9,8 +9,8 @@ require('dotenv').config();
 admin.initializeApp();
 
 // Creating an environment
-const clientId = process.env.PAYPAL_CLIENT_ID || "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
-const clientSecret = process.env.PAYPAL_CLIENT_SECRET || "EKe-QazJLMrNC8KN_voT2IzC9FfolhelY58DCpq3mM_yEpxPgfSKg9ZjJ0DDftdy20mVwLIJZa1Qw6yp";
+const clientId = process.env.PAYPAL_CLIENT_ID;
+const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
 
 // This will be true if the functions are deployed with paypal config set
 const isProduction = !!functions.config().paypal;
@@ -23,8 +23,8 @@ const client = new paypal.core.PayPalHttpClient(environment);
 exports.createOrder = functions.https.onCall(async (data, context) => {
     const { planName, price, paymentSource } = data;
 
-    if (!planName || !price || !paymentSource) {
-        throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "planName", "price", and "paymentSource" arguments.');
+    if (!planName || !price) {
+        throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "planName" and "price" arguments.');
     }
 
     const request = new paypal.orders.OrdersCreateRequest();
@@ -46,10 +46,15 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
             user_action: 'PAY_NOW',
             shipping_preference: 'NO_SHIPPING',
         },
-        payment_source: {
-            [paymentSource]: {}
-        }
     };
+    
+    // Conditionally add payment_source if it exists
+    if (paymentSource) {
+      requestBody.payment_source = {
+        [paymentSource]: {}
+      };
+    }
+
 
     request.requestBody(requestBody);
 
@@ -81,10 +86,24 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         const capture = await client.execute(request);
         const captureDetails = capture.result;
         
+        // Ensure purchase unit and payments details exist
         const amount = captureDetails.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
         const payer = captureDetails.payer;
-        const paymentSource = Object.keys(captureDetails.payment_source)[0];
-        const paymentSourceDetails = captureDetails.payment_source[paymentSource];
+        
+        let paymentMethod = 'N/A';
+        let cardLast4 = null;
+        let cardBrand = null;
+
+        if (captureDetails.payment_source) {
+            const paymentSourceKey = Object.keys(captureDetails.payment_source)[0];
+            const paymentSourceDetails = captureDetails.payment_source[paymentSourceKey];
+            paymentMethod = paymentSourceKey;
+
+            if (paymentMethod === 'card' && paymentSourceDetails) {
+                cardLast4 = paymentSourceDetails.last_digits;
+                cardBrand = paymentSourceDetails.brand;
+            }
+        }
 
 
         const purchaseData = {
@@ -95,9 +114,9 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
             amount: amount ? `${amount.value} ${amount.currency_code}` : 'N/A',
             payerEmail: payer?.email_address,
             payerName: payer ? `${payer.name?.given_name} ${payer.name?.surname}` : 'N/A',
-            paymentMethod: paymentSource,
-            cardLast4: paymentSource === 'card' ? paymentSourceDetails?.last_digits : null,
-            cardBrand: paymentSource === 'card' ? paymentSourceDetails?.brand : null,
+            paymentMethod: paymentMethod,
+            cardLast4: cardLast4,
+            cardBrand: cardBrand,
             fullDetails: captureDetails,
         };
         
@@ -109,7 +128,7 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
     } catch (err) {
         console.error('Error capturing payment:', err.message);
         
-        if (err.statusCode === 422) { 
+        if (err.statusCode === 422) { // Unprocessable Entity
             const errorDetail = err.result && err.result.details && err.result.details[0];
             if (errorDetail && errorDetail.issue === 'INSTRUMENT_DECLINED') {
                 throw new functions.https.HttpsError('failed-precondition', 'Your card was declined. Please try a different payment method.');

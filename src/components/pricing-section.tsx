@@ -1,4 +1,3 @@
-
 'use client';
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -129,15 +128,14 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
         setIsLoading(true);
         setErrorMessage(null);
         try {
-            // The payment source is determined by the button clicked.
-            const paymentSource = actions.paymentSource || 'paypal'; 
+            // Let the PayPal SDK determine the payment source
             const functions = getFunctions(app);
             const createOrderFunction = httpsCallable(functions, 'createOrder');
             
             const result: any = await createOrderFunction({ 
               planName, 
               price: priceAmount,
-              paymentSource
+              paymentSource: 'paypal' // Default to paypal, card will be offered by SDK
             });
 
             if (result.data.orderID) {
@@ -193,7 +191,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             
             <div style={{ display: isLoading ? 'none' : 'block' }}>
                 <PayPalButtons
-                    style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal', tagline: false }}
+                    style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', tagline: false }}
                     createOrder={createOrder}
                     onApprove={onApprove}
                     onCancel={onCancel}
@@ -208,7 +206,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
 
 export function PricingSection() {
     return (
-      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', components: 'buttons', intent: 'capture' }}>
+      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', components: 'buttons,card-fields', intent: 'capture' }}>
         <section id="pricing" className="py-16 sm:py-24">
           <h2 className="text-4xl font-bold text-center mb-2">
             Choose Your
