@@ -2,7 +2,7 @@
 'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, X } from 'lucide-react';
+import { Check, X, Clock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/use-auth';
@@ -248,6 +248,31 @@ export function PricingSection() {
                 </CardFooter>
               </Card>
             ))}
+          </div>
+
+          <div className="mt-20 text-center">
+            <h3 className="text-2xl md:text-3xl font-bold font-headline mb-6">
+              Accepted 
+              <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text"> Payment Methods</span>
+            </h3>
+            <div className="flex flex-wrap justify-center items-center gap-4 max-w-2xl mx-auto">
+                <div className="flex items-center gap-2 p-3 border rounded-lg bg-card">
+                  <Check className="w-5 h-5 text-primary" />
+                  <span className="font-medium">PayPal (credit/debit cards)</span>
+                </div>
+                <div className="flex items-center gap-2 p-3 border rounded-lg bg-muted/50 text-muted-foreground">
+                  <Clock className="w-5 h-5" />
+                  <span>Mobile Money (coming soon)</span>
+                </div>
+                <div className="flex items-center gap-2 p-3 border rounded-lg bg-muted/50 text-muted-foreground">
+                  <Clock className="w-5 h-5" />
+                  <span>Bank Transfer (coming soon)</span>
+                </div>
+                <div className="flex items-center gap-2 p-3 border rounded-lg bg-muted/50 text-muted-foreground">
+                  <Clock className="w-5 h-5" />
+                  <span>Crypto-Friendly Options (coming soon)</span>
+                </div>
+            </div>
           </div>
         </section>
     );
