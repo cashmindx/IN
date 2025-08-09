@@ -39,12 +39,12 @@ export function HeroSection() {
         </div>
         <div className="flex flex-col items-center gap-4">
             <Image
-            src="https://placehold.co/600x400.png"
+            src="https://placehold.co/400x500.png"
             alt="Consultant working"
-            width={600}
-            height={400}
+            width={400}
+            height={500}
             className="rounded-lg shadow-xl"
-            data-ai-hint="futuristic business meeting"
+            data-ai-hint="woman portrait"
             />
             <div className="text-center">
               <p className="text-lg font-semibold text-accent">Natalie Sterling - InFlowCash Business Strategist</p>
