@@ -47,21 +47,35 @@ exports.paypalPaymentSuccess = functions.https.onCall(async (data, context) => {
     throw new functions.https.HttpsError("unauthenticated", "Sign in required.");
   }
 
-  const { uid, plan, expires, subscriptionId } = data;
+  const { uid, plan, expires, paymentId, payerId, amount } = data;
 
   if (context.auth.uid !== uid) {
     throw new functions.https.HttpsError("permission-denied", "You can only update your own subscription.");
   }
 
-  if (!uid || !plan || !expires || !subscriptionId) {
-    throw new functions.https.HttpsError("invalid-argument", "Invalid request data.");
+  if (!uid || !plan || !expires || !paymentId || !payerId || !amount) {
+    throw new functions.https.HttpsError("invalid-argument", "Invalid request data. Missing required fields.");
   }
+
+  // Optional: Verify payment with PayPal
+  const request = new paypal.orders.OrdersGetRequest(paymentId);
+  try {
+    const order = await client.execute(request);
+    // You can add more checks here, e.g., verify amount, currency, status
+    if (order.result.status !== 'COMPLETED' && order.result.status !== 'APPROVED') {
+       throw new functions.https.HttpsError("failed-precondition", "Payment not completed with PayPal.");
+    }
+  } catch (err) {
+    console.error("PayPal verification failed:", err);
+    throw new functions.https.HttpsError("internal", "Could not verify PayPal payment.");
+  }
+
 
   await admin.firestore().collection("users").doc(uid).set({
     subscription: {
       plan,
       expires: admin.firestore.Timestamp.fromDate(new Date(expires)),
-      subscriptionId,
+      paymentId: paymentId,
       status: 'active'
     },
     usage: {
@@ -69,7 +83,18 @@ exports.paypalPaymentSuccess = functions.https.onCall(async (data, context) => {
     }
   }, { merge: true });
 
-  return { message: "User upgraded to Pro successfully." };
+  // Log the payment to a separate collection
+  await admin.firestore().collection("payments").add({
+    userId: context.auth.uid,
+    method: "paypal",
+    amount: amount,
+    plan: plan,
+    paymentId: paymentId,
+    timestamp: admin.firestore.FieldValue.serverTimestamp()
+  });
+
+
+  return { message: "User upgraded successfully." };
 });
 
 
