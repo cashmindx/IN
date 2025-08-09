@@ -1,8 +1,6 @@
 
 'use client';
 
-import { auth, googleProvider } from '@/lib/firebase';
-import { signInWithPopup } from 'firebase/auth';
 import { Button, buttonVariants } from './ui/button';
 import { LogIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
