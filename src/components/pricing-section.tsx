@@ -2,9 +2,16 @@
 'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, X, Clock } from 'lucide-react';
+import { Check, X, Clock, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js';
+import { useAuth } from '@/hooks/use-auth';
+import { useToast } from '@/hooks/use-toast';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import Image from 'next/image';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 
 const plans = [
     {
@@ -17,6 +24,7 @@ const plans = [
         { text: "One-time 15-minute Strategy Session", included: true }
       ],
       buttonText: 'Get Started',
+      action: '/signup'
     },
     {
       name: 'Micro Starter',
@@ -27,7 +35,7 @@ const plans = [
       features: [
         { text: "1 strategy session/month", included: true },
       ],
-      buttonText: 'Get Started',
+      buttonText: 'Select Plan',
     },
     {
       name: 'Starter Plan',
@@ -40,7 +48,7 @@ const plans = [
         { text: "Startup guidance", included: true },
         { text: "Actionable business tips", included: true }
       ],
-      buttonText: 'Get Started',
+      buttonText: 'Select Plan',
     },
     {
       name: 'Growth Tier',
@@ -52,7 +60,7 @@ const plans = [
         { text: "Bi-weekly strategy sessions", included: true },
         { text: "Access to templates", included: true }
       ],
-      buttonText: 'Get Started',
+      buttonText: 'Select Plan',
     },
     {
       name: 'Pro Plan',
@@ -66,7 +74,7 @@ const plans = [
         { text: "Fast replies", included: true },
         { text: "Deeper strategy support", included: true }
       ],
-      buttonText: 'Get Started',
+      buttonText: 'Select Plan',
     },
     {
       name: 'Team Tier',
@@ -79,7 +87,7 @@ const plans = [
         { text: "Shared workspace", included: true },
         { text: "Collaborative planning", included: true }
       ],
-      buttonText: 'Get Started',
+      buttonText: 'Select Plan',
     },
     {
       name: 'VIP Plan',
@@ -91,6 +99,7 @@ const plans = [
         { text: "Full support for scaling", included: true }
       ],
       buttonText: 'Contact Sales',
+      action: 'mailto:sales@inflowcash.com'
     },
     {
       name: 'Equity Tier',
@@ -102,11 +111,85 @@ const plans = [
         { text: "Full strategy support", included: true }
       ],
       buttonText: 'Apply Now',
+      action: 'mailto:equity@inflowcash.com'
     },
   ];
 
+const PAYPAL_CLIENT_ID = "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
+
+function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmount: string }) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const createOrder = async () => {
+    if (!user) {
+      toast({
+        variant: 'destructive',
+        title: 'Authentication Required',
+        description: 'Please sign up or log in to select a plan.',
+      });
+      router.push('/login');
+      return '';
+    }
+    setIsLoading(true);
+    try {
+      const functions = getFunctions();
+      const createPaypalCheckout = httpsCallable(functions, 'createPaypalCheckout');
+      const result: any = await createPaypalCheckout({ planName, price: priceAmount });
+      localStorage.setItem('selectedPlan', planName);
+      return result.data.orderID;
+    } catch (error: any) {
+      console.error('Error creating PayPal order:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Could not initiate checkout. Please try again.',
+      });
+      return '';
+    } finally {
+        setIsLoading(false);
+    }
+  };
+
+  const onApprove = async (data: any) => {
+    // The redirection to payment-success page will handle the capture
+    // This is handled by PayPal's return_url
+    return Promise.resolve();
+  };
+
+  const onError = (err: any) => {
+    console.error('PayPal Checkout Error:', err);
+    toast({
+      variant: 'destructive',
+      title: 'Payment Error',
+      description: 'An error occurred with PayPal. Please try again.',
+    });
+  };
+
+  return (
+    <div className="w-full relative">
+        {isLoading && (
+            <div className="absolute inset-0 flex items-center justify-center bg-background/80 z-10">
+                <Loader2 className="w-6 h-6 animate-spin" />
+            </div>
+        )}
+        <PayPalButtons
+            style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay' }}
+            createOrder={createOrder}
+            onApprove={onApprove}
+            onError={onError}
+            disabled={isLoading}
+        />
+    </div>
+  );
+}
+
+
 export function PricingSection() {
     return (
+      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID }}>
         <section id="pricing" className="container py-24 sm:py-32">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
             Our
@@ -123,7 +206,7 @@ export function PricingSection() {
               <Card
                 key={plan.name}
                 className={cn('flex flex-col', {
-                  'border-primary': plan.name === 'Pro Plan',
+                  'border-primary shadow-lg shadow-primary/20': plan.name === 'Pro Plan',
                 })}
               >
                 <CardHeader>
@@ -138,24 +221,40 @@ export function PricingSection() {
                   <ul className="space-y-4">
                     {plan.features.map((feature) => (
                       <li key={feature.text} className="flex items-center">
-                        {feature.included ? <Check className="w-5 h-5 text-primary mr-2" /> : <X className="w-5 h-5 text-muted-foreground mr-2" />}
+                        <Check className="w-5 h-5 text-primary mr-2" />
                         {feature.text}
                       </li>
                     ))}
                   </ul>
                 </CardContent>
-                <CardFooter>
-                    <Button 
-                      className="w-full" 
-                      variant={plan.name === 'Pro Plan' ? 'default' : 'outline'}
-                      asChild
-                    >
-                      <Link href={plan.name === 'VIP Plan' ? 'mailto:sales@inflowcash.com' : (plan.name === 'Equity Tier' ? 'mailto:equity@inflowcash.com' : '/signup')}>{plan.buttonText}</Link>
-                    </Button>
+                <CardFooter className="mt-auto">
+                    {plan.priceAmount ? (
+                      <CheckoutButton planName={plan.name} priceAmount={plan.priceAmount} />
+                    ) : (
+                      <Button 
+                        className="w-full" 
+                        variant={plan.name === 'Pro Plan' ? 'default' : 'outline'}
+                        asChild
+                      >
+                        <Link href={plan.action || '/signup'}>{plan.buttonText}</Link>
+                      </Button>
+                    )}
                 </CardFooter>
               </Card>
             ))}
           </div>
+            <div className="mt-12 text-center">
+                <p className="text-muted-foreground mb-2">Accepted Payment Methods</p>
+                <div className="flex justify-center items-center gap-4">
+                    <Image src="https://storage.googleapis.com/fsm-studio-template-assets/paypal-logo.png" alt="PayPal" width={100} height={26} data-ai-hint="paypal logo" />
+                    <div className="flex gap-2">
+                        <Image src="https://storage.googleapis.com/fsm-studio-template-assets/visa-logo.png" alt="Visa" width={40} height={26} data-ai-hint="visa logo" />
+                        <Image src="https://storage.googleapis.com/fsm-studio-template-assets/mastercard-logo.png" alt="Mastercard" width={40} height={26} data-ai-hint="mastercard logo" />
+                        <Image src="https://storage.googleapis.com/fsm-studio-template-assets/amex-logo.png" alt="American Express" width={40} height={26} data-ai-hint="amex logo" />
+                    </div>
+                </div>
+            </div>
         </section>
+      </PayPalScriptProvider>
     );
 }
