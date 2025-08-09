@@ -12,7 +12,7 @@ import { getFunctions, httpsCallable } from 'firebase/functions';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import type { OnApproveData } from "@paypal/paypal-js";
+import type { OnApproveData,CreateOrderActions } from "@paypal/paypal-js";
 import { app } from '@/lib/firebase';
 
 const plans = [
@@ -125,10 +125,12 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const createOrder = async (paymentSource: 'paypal' | 'card') => {
+    const createOrder = async (_data: Record<string, unknown>, actions: CreateOrderActions) => {
         setIsLoading(true);
         setErrorMessage(null);
         try {
+            // The payment source is determined by the button clicked.
+            const paymentSource = actions.paymentSource || 'paypal'; 
             const functions = getFunctions(app);
             const createOrderFunction = httpsCallable(functions, 'createOrder');
             
@@ -192,18 +194,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             <div style={{ display: isLoading ? 'none' : 'block' }}>
                 <PayPalButtons
                     style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'paypal', tagline: false }}
-                    createOrder={() => createOrder('paypal')}
-                    onApprove={onApprove}
-                    onCancel={onCancel}
-                    onError={onError}
-                    disabled={isLoading}
-                    disabledFundingSources={["card"]}
-                />
-                
-                <PayPalButtons
-                    fundingSource="card"
-                    style={{ layout: 'vertical', color: 'black', shape: 'rect', label: 'pay' }}
-                    createOrder={() => createOrder('card')}
+                    createOrder={createOrder}
                     onApprove={onApprove}
                     onCancel={onCancel}
                     onError={onError}
