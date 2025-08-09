@@ -71,3 +71,24 @@ exports.paypalPaymentSuccess = functions.https.onCall(async (data, context) => {
 
   return { message: "User upgraded to Pro successfully." };
 });
+
+
+exports.createPaypalCheckout = functions.https.onCall(async (data, context) => {
+  const request = new paypal.orders.OrdersCreateRequest();
+  request.requestBody({
+    intent: "CAPTURE",
+    purchase_units: [{
+      amount: {
+        currency_code: "USD",
+        value: data.amount
+      }
+    }],
+    application_context: {
+      return_url: data.success_url,
+      cancel_url: data.cancel_url
+    }
+  });
+
+  const order = await client.execute(request);
+  return { url: order.result.links.find(link => link.rel === "approve").href };
+});
