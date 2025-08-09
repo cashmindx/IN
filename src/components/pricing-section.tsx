@@ -2,16 +2,13 @@
 'use client';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, X, Clock, Loader2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js';
-import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import Image from 'next/image';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 
 const plans = [
     {
@@ -24,7 +21,7 @@ const plans = [
         { text: "One-time 15-minute Strategy Session", included: true }
       ],
       buttonText: 'Get Started',
-      action: '/signup'
+      action: '/#consult' // Changed from signup to consult
     },
     {
       name: 'Micro Starter',
@@ -57,8 +54,8 @@ const plans = [
       period: '/ month',
       description: "Designed for growing businesses.",
       features: [
+        { text: "Access to templates", included: true },
         { text: "Bi-weekly strategy sessions", included: true },
-        { text: "Access to templates", included: true }
       ],
       buttonText: 'Select Plan',
     },
@@ -118,25 +115,13 @@ const plans = [
 const PAYPAL_CLIENT_ID = "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
 
 function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmount: string }) {
-  const { user } = useAuth();
   const { toast } = useToast();
-  const router = useRouter();
 
   const createOrder = async () => {
-    if (!user) {
-      toast({
-        variant: 'destructive',
-        title: 'Authentication Required',
-        description: 'Please sign up or log in to select a plan.',
-      });
-      router.push('/login');
-      return '';
-    }
-    
     try {
       const functions = getFunctions();
       const createPaypalCheckout = httpsCallable(functions, 'createPaypalCheckout');
-      const result: any = await createPaypalCheckout({ planName, price: priceAmount });
+      const result: any = await createPaypalCheckout({ planName, price: parseFloat(priceAmount) });
       
       if (result.data.orderID) {
         localStorage.setItem('selectedPlan', planName);
@@ -149,7 +134,7 @@ function CheckoutButton({ planName, priceAmount }: { planName: string, priceAmou
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Could not initiate checkout. Please try again.',
+        description: error.message || 'Could not initiate checkout. Please try again.',
       });
       return '';
     }
@@ -232,7 +217,7 @@ export function PricingSection() {
                         variant={plan.name === 'Pro Plan' ? 'default' : 'outline'}
                         asChild
                       >
-                        <Link href={plan.action || '/signup'}>{plan.buttonText}</Link>
+                        <Link href={plan.action || '/#consult'}>{plan.buttonText}</Link>
                       </Button>
                     )}
                 </CardFooter>

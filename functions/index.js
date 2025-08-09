@@ -15,39 +15,13 @@ const client = new paypal.core.PayPalHttpClient(environment);
 
 
 exports.trackSession = functions.https.onCall(async (data, context) => {
-  if (!context.auth) {
-    throw new functions.https.HttpsError("unauthenticated", "Sign in required.");
-  }
-
-  const userRef = admin.firestore().collection("users").doc(context.auth.uid);
-  const userDoc = await userRef.get();
-
-  if (!userDoc.exists) {
-    throw new functions.https.HttpsError("not-found", "User not found.");
-  }
-
-  const usage = userDoc.data().usage || { sessionCount: 0 };
-  const subscription = userDoc.data().subscription || { plan: "Free" };
-
-  // Block if free plan limit reached
-  if (subscription.plan !== "Pro" && usage.sessionCount >= 5) {
-    throw new functions.https.HttpsError("permission-denied", "Free tier limit reached.");
-  }
-
-  // Increment session count
-  await userRef.update({
-    "usage.sessionCount": admin.firestore.FieldValue.increment(1),
-  });
-
-  return { message: "Session tracked successfully." };
+  // This function is now open, but does nothing without a user.
+  // Kept for potential future use or can be removed.
+  return { message: "Session tracking is disabled for anonymous users." };
 });
 
 
 exports.createPaypalCheckout = functions.https.onCall(async (data, context) => {
-    if (!context.auth) {
-        throw new functions.https.HttpsError('unauthenticated', 'You must be logged in to make a purchase.');
-    }
-
     const { planName, price } = data;
 
     if (!planName || !price) {
@@ -61,10 +35,10 @@ exports.createPaypalCheckout = functions.https.onCall(async (data, context) => {
         purchase_units: [{
             amount: {
                 currency_code: 'USD',
-                value: parseFloat(price).toFixed(2), // Ensure price is a string with 2 decimal places, but it's parsed from a float
+                value: parseFloat(price).toFixed(2),
             },
             description: `InFlowCash - ${planName}`,
-            custom_id: context.auth.uid,
+            // custom_id can be used for anonymous tracking if needed, e.g., session ID.
         }],
         application_context: {
             return_url: `${context.rawRequest.headers.origin}/payment-success`,
@@ -84,10 +58,6 @@ exports.createPaypalCheckout = functions.https.onCall(async (data, context) => {
 });
 
 exports.paypalPaymentSuccess = functions.https.onCall(async (data, context) => {
-    if (!context.auth) {
-        throw new functions.https.HttpsError('unauthenticated', 'You must be logged in.');
-    }
-
     const { orderID, planName } = data;
     if (!orderID || !planName) {
         throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "orderID" and "planName".');
@@ -98,18 +68,19 @@ exports.paypalPaymentSuccess = functions.https.onCall(async (data, context) => {
 
     try {
         const capture = await client.execute(request);
-        const userRef = admin.firestore().collection('users').doc(context.auth.uid);
         
-        await userRef.set({
-            subscription: {
-                plan: planName,
-                status: 'active',
-                orderId: orderID,
-                purchaseDate: admin.firestore.FieldValue.serverTimestamp(),
-            },
-        }, { merge: true });
+        // Since there's no logged-in user, we can log the purchase
+        // in a separate collection for administrative purposes.
+        const purchasesRef = admin.firestore().collection('purchases').doc(orderID);
+        await purchasesRef.set({
+            plan: planName,
+            status: 'active',
+            orderId: orderID,
+            purchaseDate: admin.firestore.FieldValue.serverTimestamp(),
+            captureDetails: capture.result,
+        });
 
-        return { success: true, message: "Payment successful and subscription updated." };
+        return { success: true, message: "Payment successful and recorded." };
 
     } catch (err) {
         console.error('Error capturing payment:', err.message);
