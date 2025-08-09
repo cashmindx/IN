@@ -39,7 +39,7 @@ export function HeroSection() {
         </div>
         <div className="flex flex-col items-center gap-4">
             <Image
-            src="https://placehold.co/400x500.png"
+            src="https://storage.googleapis.com/fsm-studio-template-assets/natalie-sterling.png"
             alt="Consultant working"
             width={400}
             height={500}
