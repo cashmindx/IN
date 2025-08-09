@@ -10,7 +10,7 @@ import { LogIn } from 'lucide-react';
 export function HeroSection() {
 
   return (
-      <section className="container grid lg:grid-cols-2 gap-12 items-center py-24 sm:py-32">
+      <section className="container grid lg:grid-cols-2 gap-12 items-center py-16 sm:py-24">
         <div className="flex flex-col gap-6 items-start">
           <h1 className="text-4xl md:text-5xl font-bold font-headline">
             Unlock Your Business Potential with{' '}

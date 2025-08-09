@@ -221,7 +221,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
 export function PricingSection() {
     return (
       <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', components: 'buttons', intent: 'capture' }}>
-        <section id="pricing" className="container py-24 sm:py-32">
+        <section id="pricing" className="container py-16 sm:py-24">
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-2 font-headline">
             Our
             <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
