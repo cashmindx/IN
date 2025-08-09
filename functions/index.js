@@ -61,7 +61,7 @@ exports.createPaypalCheckout = functions.https.onCall(async (data, context) => {
         purchase_units: [{
             amount: {
                 currency_code: 'USD',
-                value: price,
+                value: parseFloat(price).toFixed(2), // Ensure price is a string with 2 decimal places, but it's parsed from a float
             },
             description: `InFlowCash - ${planName}`,
             custom_id: context.auth.uid,
