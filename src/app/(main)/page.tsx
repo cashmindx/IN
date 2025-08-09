@@ -99,6 +99,18 @@ export default function Home() {
   return (
     <div className="bg-background text-foreground min-h-screen">
       <main className="container mx-auto px-4 py-12 sm:py-24">
+        {/* InflowCash Logo */}
+        <section className="text-center mb-16">
+          <Image
+            src="/inflowcash.jpg"
+            alt="InFlowCash Logo"
+            width={400}
+            height={400}
+            className="mx-auto rounded-lg shadow-lg"
+            priority
+          />
+        </section>
+
         {/* Meet Natalie Section */}
         <section className="mb-24">
           <Card className="max-w-4xl mx-auto bg-card/50 border-border/50">

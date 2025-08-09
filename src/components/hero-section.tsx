@@ -43,8 +43,8 @@ export function HeroSection() {
             <Image
             src="/natalie.jpg"
             alt="Portrait of Natalie Sterling, a business strategist for InFlowCash"
-            width={600}
-            height={750}
+            width={800}
+            height={1000}
             className="rounded-lg shadow-xl"
             data-ai-hint="woman portrait"
             priority
