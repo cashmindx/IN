@@ -9,8 +9,8 @@ require('dotenv').config();
 admin.initializeApp();
 
 // Creating an environment
-const clientId = process.env.PAYPAL_CLIENT_ID;
-const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+const clientId = "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
+const clientSecret = "EKe-QazJLMrNC8KN_voT2IzC9FfolhelY58DCpq3mM_yEpxPgfSKg9ZjJ0DDftdy20mVwLIJZa1Qw6yp";
 
 // This will be true if the functions are deployed with paypal config set
 const isProduction = !!functions.config().paypal;

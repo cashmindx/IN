@@ -128,7 +128,6 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
         setIsLoading(true);
         setErrorMessage(null);
         try {
-            // Let the PayPal SDK determine the payment source
             const functions = getFunctions(app);
             const createOrderFunction = httpsCallable(functions, 'createOrder');
             
