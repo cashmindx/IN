@@ -57,3 +57,40 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Fix heading and text wrapping issues */
+h1, h2, h3, p, span {
+  white-space: normal !important;   /* Allow line breaks */
+  word-wrap: break-word !important; /* Wrap long words */
+  overflow-wrap: break-word !important;
+}
+
+/* Ensure mobile responsiveness */
+.container, .text-container {
+  max-width: 100% !important;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  box-sizing: border-box;
+}
+
+/* Prevent floating button from hiding text */
+elevenlabs-convai {
+  z-index: 9999; /* Keep above text */
+}
+
+/* Add spacing so text isn't hidden under widget */
+.section-with-text {
+  padding-bottom: 5rem !important; /* Adjust so content is visible */
+}
+
+/* Adjust heading size for smaller screens */
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.8rem !important;
+    line-height: 2.2rem !important;
+  }
+  p {
+    font-size: 1rem !important;
+    line-height: 1.5rem !important;
+  }
+}

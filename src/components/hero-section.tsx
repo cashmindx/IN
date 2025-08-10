@@ -22,8 +22,8 @@ declare global {
 export function HeroSection() {
 
   return (
-      <section className="grid lg:grid-cols-2 gap-12 items-center py-16 sm:py-24">
-        <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left pb-32 lg:pb-0">
+      <section className="grid lg:grid-cols-2 gap-12 items-center py-16 sm:py-24 section-with-text">
+        <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left">
           <h1 className="text-4xl md:text-6xl font-bold">
             Turn Your Vision into a{' '}
             <span className="bg-gradient-to-r from-primary to-accent text-transparent bg-clip-text">
