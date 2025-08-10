@@ -64,7 +64,22 @@ const plans = [
 
 function PlanButton({ plan }: { plan: (typeof plans)[0] }) {
   if (plan.paypalButtonId) {
-    return <paypal-add-to-cart-button data-id={plan.paypalButtonId}></paypal-add-to-cart-button>;
+    // This form will be picked up by the cart.js script
+    return (
+        <form action="https://www.paypal.com/cgi-bin/webscr" method="post" target="_blank" className="w-full">
+            <input type="hidden" name="cmd" value="_cart" />
+            <input type="hidden" name="add" value="1" />
+            <input type="hidden" name="business" value="S3PX68RCSCJ26" />
+            <input type="hidden" name="item_name" value={`${plan.name} Plan`} />
+            <input type="hidden" name="amount" value={plan.price.replace('$', '')} />
+            <input type="hidden" name="currency_code" value="USD" />
+            <input type="hidden" name="return" value="https://inflowcash.app/payment-success" />
+            <input type="hidden" name="cancel_return" value="https://inflowcash.app" />
+            <Button type="submit" className="w-full">
+                {plan.buttonText}
+            </Button>
+        </form>
+    );
   }
 
   if (plan.action) {
