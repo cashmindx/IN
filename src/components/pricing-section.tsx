@@ -1,4 +1,3 @@
-
 'use client';
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -132,10 +131,13 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             const functions = getFunctions(app);
             const createOrderFunction = httpsCallable(functions, 'createOrder');
             
+            // The paymentSource can be passed to the backend if needed,
+            // but for a simpler setup, we can let the backend create a generic order
+            // and PayPal's UI will handle the method selection.
             const result: any = await createOrderFunction({ 
               planName, 
               price: priceAmount,
-              paymentSource: data.paymentSource,
+              paymentSource: data.paymentSource, // Pass the payment source
             });
 
             if (result.data.orderID) {
@@ -150,11 +152,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             setErrorMessage(message);
             toast({ variant: 'destructive', title: 'Error', description: message });
             setIsLoading(false);
-            // It's important to throw an error here to stop the PayPal flow.
             throw new Error(message); 
-        } finally {
-            // We don't set isLoading to false here because PayPal's UI takes over.
-            // It will be set to false in onCancel or onError.
         }
     };
     
@@ -175,7 +173,6 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
     const onError = (err: any) => {
         console.error('PayPal Checkout Error:', err);
         let message = "An error occurred during the transaction. Please try again.";
-        // Check for specific error messages from PayPal
         if (err && typeof err.toString === 'function' && err.toString().includes("INSTRUMENT_DECLINED")) {
           message = "Your payment method was declined. Please try a different card or funding source.";
         }
@@ -284,3 +281,5 @@ export function PricingSection() {
       </PayPalScriptProvider>
     );
 }
+
+    

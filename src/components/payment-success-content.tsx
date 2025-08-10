@@ -43,12 +43,12 @@ export function PaymentSuccessContent() {
         const result: any = await captureOrder({ orderID, planName: planName || 'Unknown Plan' });
 
         if (result.data.success) {
-            const capturedPlan = result.data.captureDetails?.plan || planName;
+            const capturedPlan = result.data.captureDetails?.plan || planName || 'your plan';
             toast({
               title: 'Payment Successful!',
-              description: `Your subscription to the ${capturedPlan} plan is now active.`,
+              description: `Your subscription to the ${capturedPlan} is now active.`,
             });
-            setMessage(`Your purchase of the ${capturedPlan} plan was successful!`);
+            setMessage(`Your purchase of the ${capturedPlan} was successful!`);
             setStatus('success');
             setDetails(result.data.captureDetails); 
             localStorage.removeItem('selectedPlan');
@@ -95,14 +95,11 @@ export function PaymentSuccessContent() {
                 {details.orderId && <p><strong>Order ID:</strong> {details.orderId}</p>}
                 {details.payerEmail && <p><strong>Email:</strong> {details.payerEmail}</p>}
                 
-                {details.paymentMethod === 'card' && details.cardBrand && (
+                {details.paymentMethod && details.paymentMethod.toLowerCase() === 'card' && details.cardBrand && (
                     <p><strong>Payment Method:</strong> {details.cardBrand} ending in {details.cardLast4}</p>
                 )}
-                {details.paymentMethod === 'paypal' && (
-                    <p><strong>Payment Method:</strong> PayPal</p>
-                )}
-                 {details.paymentMethod && details.paymentMethod !== 'card' && details.paymentMethod !== 'paypal' && (
-                    <p><strong>Payment Method:</strong> {details.paymentMethod.charAt(0).toUpperCase() + details.paymentMethod.slice(1)}</p>
+                {details.paymentMethod && details.paymentMethod.toLowerCase() !== 'card' && (
+                    <p><strong>Payment Method:</strong> {details.paymentMethod}</p>
                 )}
               </div>
             )}
@@ -116,3 +113,5 @@ export function PaymentSuccessContent() {
     </div>
   );
 }
+
+    

@@ -48,7 +48,8 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
         },
     };
 
-    // Conditionally add payment_source if it exists and is valid
+    // Conditionally add payment_source if it exists.
+    // This allows PayPal to optimize the checkout experience.
     if (paymentSource) {
         requestBody.payment_source = {
             [paymentSource]: {}
@@ -99,9 +100,9 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
             const paymentSourceKey = Object.keys(captureDetails.payment_source)[0];
             if (paymentSourceKey) {
                 const paymentSourceDetails = captureDetails.payment_source[paymentSourceKey];
-                paymentMethod = paymentSourceKey;
+                paymentMethod = paymentSourceKey.charAt(0).toUpperCase() + paymentSourceKey.slice(1);
 
-                if (paymentMethod === 'card' && paymentSourceDetails) {
+                if (paymentSourceKey === 'card' && paymentSourceDetails) {
                     cardLast4 = paymentSourceDetails.last_digits;
                     cardBrand = paymentSourceDetails.brand;
                 }
@@ -142,3 +143,5 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         throw new functions.https.HttpsError('internal', 'Failed to capture payment. Please contact support.');
     }
 });
+
+    
