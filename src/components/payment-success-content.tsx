@@ -30,7 +30,7 @@ function PaymentSuccessInner() {
           title: 'Error',
           description: 'Could not verify payment due to missing information.',
       });
-      // Redirect to home if the URL is invalid
+      // Redirect to home if the URL is invalid to avoid user confusion
       router.push('/');
       return;
     }
@@ -38,6 +38,7 @@ function PaymentSuccessInner() {
     const captureUserOrder = async () => {
         try {
             const functions = getFunctions();
+            // Ensure you have a 'captureOrder' callable function in your Firebase backend
             const captureOrder = httpsCallable(functions, 'captureOrder');
             const result: any = await captureOrder({ orderID, planName });
 
@@ -60,7 +61,8 @@ function PaymentSuccessInner() {
         } catch (error: any) {
             console.error('Capture error:', error);
             setStatus('error');
-            setMessage(error.message || 'An error occurred while finalizing your payment.');
+            // Provide a user-friendly error message from the backend if available
+            setMessage(error.details?.message || error.message || 'An error occurred while finalizing your payment.');
             toast({
                 variant: 'destructive',
                 title: 'Payment Failed',
@@ -72,7 +74,7 @@ function PaymentSuccessInner() {
     captureUserOrder();
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchParams]);
+  }, [searchParams, router]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">

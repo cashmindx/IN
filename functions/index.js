@@ -3,7 +3,7 @@ const functions = require("firebase-functions");
 const admin = require("firebase-admin");
 const paypal = require("@paypal/checkout-server-sdk");
 
-// Use dotenv to load environment variables from a .env file
+// Use dotenv to load environment variables from a .env file if it exists
 require('dotenv').config();
 
 admin.initializeApp();
@@ -17,10 +17,10 @@ const client = new paypal.core.PayPalHttpClient(environment);
 
 
 exports.createOrder = functions.https.onCall(async (data, context) => {
-    const { planName, price, paymentSource, success_url, cancel_url } = data;
+    const { planName, price, success_url, cancel_url } = data;
 
-    if (!planName || !price || !paymentSource) {
-        throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "planName", "price", and "paymentSource" arguments.');
+    if (!planName || !price || !success_url || !cancel_url) {
+        throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "planName", "price", "success_url" and "cancel_url" arguments.');
     }
 
     const request = new paypal.orders.OrdersCreateRequest();
@@ -41,9 +41,6 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
             brand_name: 'InFlowCash',
             user_action: 'PAY_NOW',
             shipping_preference: 'NO_SHIPPING',
-        },
-        payment_source: {
-            [paymentSource]: {}
         }
     };
 
@@ -54,6 +51,10 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
         
         // Find the approval URL for redirect flow
         const approvalUrl = order.result.links.find(link => link.rel === "approve")?.href;
+
+        if (!approvalUrl) {
+            throw new functions.https.HttpsError('internal', 'Could not find PayPal approval URL.');
+        }
 
         // Store pending payment
         await admin.firestore().collection('purchases').doc(order.result.id).set({
@@ -93,9 +94,6 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         
         const amount = captureDetails.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
         const payer = captureDetails.payer;
-        const paymentSource = Object.keys(captureDetails.payment_source)[0];
-        const paymentSourceDetails = captureDetails.payment_source[paymentSource];
-
 
         const purchaseData = {
             plan: planName,
@@ -105,9 +103,6 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
             amount: amount ? `${amount.value} ${amount.currency_code}` : 'N/A',
             payerEmail: payer?.email_address,
             payerName: payer ? `${payer.name?.given_name} ${payer.name?.surname}` : 'N/A',
-            paymentMethod: paymentSource,
-            cardLast4: paymentSource === 'card' ? paymentSourceDetails?.last_digits : null,
-            cardBrand: paymentSource === 'card' ? paymentSourceDetails?.brand : null,
             fullDetails: captureDetails,
         };
         

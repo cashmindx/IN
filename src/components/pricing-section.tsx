@@ -78,24 +78,23 @@ function PlanButton({ plan }: { plan: typeof plans[0] }) {
             const functions = getFunctions();
             const createOrder = httpsCallable(functions, 'createOrder');
             
-            // Construct success and cancel URLs
             const baseUrl = window.location.origin;
-            const success_url = `${baseUrl}/payment-success?plan=${plan.name}`;
+            const success_url = `${baseUrl}/payment-success?plan=${encodeURIComponent(plan.name)}`;
             const cancel_url = `${baseUrl}/#pricing`;
 
             const result: any = await createOrder({
                 planName: plan.name,
                 price: plan.priceAmount,
-                paymentSource: 'paypal', // Specify paypal for redirect flow
+                paymentSource: 'paypal', // This indicates a redirect flow
                 success_url,
                 cancel_url,
             });
             
-            if (result.data.approvalUrl) {
+            if (result.data && result.data.approvalUrl) {
                 // Redirect user to PayPal for approval
                 window.location.href = result.data.approvalUrl;
             } else {
-                throw new Error('Could not get PayPal approval URL.');
+                throw new Error(result.data.message ||'Could not get PayPal approval URL.');
             }
 
         } catch (error: any) {
