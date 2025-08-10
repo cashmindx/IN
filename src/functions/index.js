@@ -10,9 +10,10 @@ if (admin.apps.length === 0) {
   admin.initializeApp();
 }
 
+const db = admin.firestore();
+
 // --- PayPal Configuration ---
 // Using the provided Sandbox credentials.
-// In production, these should be stored securely in environment variables.
 const clientId = "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
 const clientSecret = "EKe-QazJLMrNC8KN_voT2IzC9FfolhelY58DCpq3mM_yEpxPgfSKg9ZjJ0DDftdy20mVwLIJZa1Qw6yp";
 
@@ -21,14 +22,10 @@ const client = new paypal.core.PayPalHttpClient(environment);
 
 // --- Express App Setup ---
 const app = express();
-// Use CORS middleware to allow requests from your web app's origin.
 app.use(cors({ origin: true })); 
 app.use(express.json());
 
-/**
- * Endpoint to create a PayPal order.
- * This is called by the frontend when the PayPal buttons are rendered.
- */
+
 app.post('/createOrder', async (req, res) => {
     const { planName, price } = req.body;
 
@@ -60,21 +57,18 @@ app.post('/createOrder', async (req, res) => {
         functions.logger.info(`Order created successfully: ${order.result.id}`);
         res.status(200).json({ orderID: order.result.id });
     } catch (err) {
-        functions.logger.error('Error creating PayPal order:', err.response ? err.response.data : err.message);
+        functions.logger.error('Error creating PayPal order:', err.response ? JSON.stringify(err.response.data) : err.message);
         const errorDetails = err.response ? err.response.data.details : [{ issue: err.message }];
         res.status(500).json({ error: 'Failed to create PayPal order.', details: errorDetails });
     }
 });
 
-/**
- * Endpoint to capture the payment for a PayPal order.
- * This is called by the frontend after the user approves the payment.
- */
+
 app.post('/captureOrder', async (req, res) => {
-    const { orderID, planName } = req.body;
-    if (!orderID || !planName) {
-        functions.logger.error("Missing orderID or planName in capture request");
-        return res.status(400).json({ error: 'Order ID and plan name are required.' });
+    const { orderID, tierId, userId } = req.body;
+    if (!orderID || !tierId || !userId) {
+        functions.logger.error("Missing orderID, tierId, or userId in capture request");
+        return res.status(400).json({ error: 'Order ID, Tier ID, and User ID are required.' });
     }
 
     const request = new paypal.orders.OrdersCaptureRequest(orderID);
@@ -88,44 +82,32 @@ app.post('/captureOrder', async (req, res) => {
 
         const amount = captureDetails.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
         const payer = captureDetails.payer;
+        const planName = captureDetails.purchase_units?.[0]?.description.replace('InFlowCash - ', '');
+
+        // Update user's access tier in Firestore
+        const userRef = db.collection('users').doc(userId);
+        await userRef.set({
+            tier: tierId,
+            lastUpdated: admin.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
         
-        // --- Extract Payment Method Details ---
-        let paymentMethod = 'N/A';
-        let cardLast4 = null;
-        let cardBrand = null;
+        functions.logger.info(`User ${userId} tier updated to ${tierId}`);
 
-        if (captureDetails.payment_source) {
-            const paymentSourceKey = Object.keys(captureDetails.payment_source)[0];
-            if (paymentSourceKey) {
-                const paymentSourceDetails = captureDetails.payment_source[paymentSourceKey];
-                paymentMethod = paymentSourceKey.charAt(0).toUpperCase() + paymentSourceKey.slice(1);
-
-                if (paymentSourceKey === 'card' && paymentSourceDetails) {
-                    cardLast4 = paymentSourceDetails.last_digits;
-                    cardBrand = paymentSourceDetails.brand;
-                }
-                if (paymentSourceKey === 'paypal' && paymentSourceDetails) {
-                    paymentMethod = 'PayPal';
-                }
-            }
-        }
-
-        // --- Save to Firestore ---
+        // --- Save purchase to Firestore ---
         const purchaseData = {
+            userId: userId,
             plan: planName,
+            tier: tierId,
             status: captureDetails.status,
             orderId: orderID,
             purchaseDate: admin.firestore.FieldValue.serverTimestamp(),
             amount: amount ? `${amount.value} ${amount.currency_code}` : 'N/A',
             payerEmail: payer?.email_address,
             payerName: payer ? `${payer.name?.given_name} ${payer.name?.surname}` : 'N/A',
-            paymentMethod: paymentMethod,
-            cardLast4: cardLast4,
-            cardBrand: cardBrand,
-            fullDetails: captureDetails, // Store the full response for auditing
+            fullDetails: captureDetails, 
         };
         
-        const purchasesRef = admin.firestore().collection('purchases').doc(orderID);
+        const purchasesRef = db.collection('purchases').doc(orderID);
         await purchasesRef.set(purchaseData);
 
         functions.logger.info(`Purchase ${orderID} saved to Firestore.`);
@@ -133,10 +115,10 @@ app.post('/captureOrder', async (req, res) => {
         res.status(200).json({ success: true, message: "Payment successful and recorded.", captureDetails: purchaseData });
 
     } catch (err) {
-        functions.logger.error(`Error capturing payment for ${orderID}:`, err.response ? err.response.data : err.message);
+        functions.logger.error(`Error capturing payment for ${orderID}:`, err.response ? JSON.stringify(err.response.data) : err.message);
         
         if (err.statusCode === 422) { // Unprocessable Entity
-            const errorDetail = err.result && err.result.details && err.result.details[0];
+            const errorDetail = err.response?.data?.details?.[0];
             if (errorDetail && errorDetail.issue === 'INSTRUMENT_DECLINED') {
                 return res.status(422).json({ error: 'Your payment method was declined. Please try again or use a different one.'});
             }
@@ -150,3 +132,5 @@ app.post('/captureOrder', async (req, res) => {
 
 // Export the Express app as a single Firebase Function
 exports.paypal = functions.https.onRequest(app);
+
+    

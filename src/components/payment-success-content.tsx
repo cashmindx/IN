@@ -19,10 +19,7 @@ function PaymentSuccessInner() {
 
   useEffect(() => {
     const orderID = searchParams.get('token'); // PayPal Order ID is in 'token'
-    
-    // The plan name is no longer reliably available in localStorage after redirect.
-    // It should be fetched from your backend using the orderID if needed.
-    // For this confirmation page, we can keep it simple.
+    const planName = searchParams.get('plan');
 
     if (!orderID) {
       setMessage('Invalid payment details. No order ID found.');
@@ -32,19 +29,17 @@ function PaymentSuccessInner() {
       return;
     }
     
-    // For this page, we can assume if an orderID is present, the capture was successful
-    // because the user is only redirected here after a successful capture in onApprove.
-    // A more robust solution could fetch the order details from your Firestore DB.
+    // We can assume if an orderID is present, the capture was successful.
     setStatus('success');
     setMessage('Your payment has been successfully processed!');
     setDetails({
         orderId: orderID,
-        // Plan name can be added here if fetched from a backend
+        plan: planName
     });
 
     toast({
       title: 'Payment Successful!',
-      description: `Your new plan is now active.`,
+      description: `Your ${planName} plan is now active.`,
       duration: 5000,
     });
 
@@ -66,9 +61,10 @@ function PaymentSuccessInner() {
           <CardDescription>{message}</CardDescription>
         </CardHeader>
         <CardContent className="text-center">
-            {status === 'success' && details.orderId && (
+            {status === 'success' && (
               <div className="text-left bg-muted/50 p-4 rounded-md mb-6 space-y-2 text-sm">
                 <h3 className="font-semibold text-base mb-2">Transaction Summary</h3>
+                 {details.plan && <p><strong>Plan:</strong> {details.plan}</p>}
                 <p><strong>Order ID:</strong> <span className="break-all">{details.orderId}</span></p>
                 <p className="text-xs text-muted-foreground pt-2">A full receipt has been sent to your email address on file with PayPal.</p>
               </div>
@@ -92,3 +88,5 @@ export function PaymentSuccessContent() {
         </Suspense>
     )
 }
+
+    

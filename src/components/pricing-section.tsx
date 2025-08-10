@@ -22,123 +22,77 @@ const functionsBaseUrl = (typeof window !== 'undefined' && (window.location.host
 
 const plans = [
     {
-      name: 'Free Plan',
+      name: 'Free',
+      tierId: 'freeTier',
       price: '$0',
-      description: "Perfect for curious entrepreneurs just getting started.",
+      description: "Perfect for getting started.",
       features: [
-        { text: "Business Name Generator", included: true },
-        { text: "Ask 3 Free Questions to Natalie", included: true },
-        { text: "One-time 15-minute Strategy Session", included: true }
+        { text: "15-minute Strategy Session (one-time)", included: true },
+        { text: "Access to basic tools", included: true },
       ],
       buttonText: 'Get Started',
       action: '/#consult'
     },
     {
-      name: 'Micro Starter',
-      price: '$9',
-      priceAmount: '9.00',
-      period: '/ month',
-      description: "Ideal for solopreneurs or side hustlers.",
-      features: [
-        { text: "1 strategy session/month", included: true },
-      ],
-      buttonText: 'Select Plan',
-    },
-    {
-      name: 'Starter Plan',
+      name: 'Starter',
+      tierId: 'starterTier',
       price: '$29',
       priceAmount: '29.00',
       period: '/ month',
-      description: "Great for early-stage founders needing consistent support.",
+      description: "For solopreneurs ready to grow.",
       features: [
         { text: "Weekly 15-minute strategy sessions", included: true },
-        { text: "Startup guidance", included: true },
-        { text: "Actionable business tips", included: true }
+        { text: "Full access to all tools", included: true },
       ],
       buttonText: 'Select Plan',
     },
     {
-      name: 'Growth Tier',
-      price: '$49',
-      priceAmount: '49.00',
-      period: '/ month',
-      description: "Designed for growing businesses.",
-      features: [
-        { text: "Access to templates", included: true },
-        { text: "Bi-weekly strategy sessions", included: true },
-      ],
-      buttonText: 'Select Plan',
-    },
-    {
-      name: 'Pro Plan',
+      name: 'Growth',
+      tierId: 'growthTier',
       price: '$99',
       priceAmount: '99.00',
       period: '/ month',
-      description: "Ideal for growing businesses ready to scale.",
+      description: "For businesses aiming to scale.",
       features: [
-        { text: "Priority access to Natalie", included: true },
-        { text: "Advanced business tools", included: true },
-        { text: "Fast replies", included: true },
-        { text: "Deeper strategy support", included: true }
+        { text: "Weekly 30-minute strategy sessions", included: true },
+        { text: "Priority Support", included: true },
+        { text: "Advanced analytics", included: true },
       ],
       buttonText: 'Select Plan',
       isPopular: true,
     },
     {
-      name: 'Team Tier',
-      price: '$149',
-      priceAmount: '149.00',
+      name: 'VIP',
+      tierId: 'vipTier',
+      price: '$299',
+      priceAmount: '299.00',
       period: '/ month',
-      description: "Perfect for small teams.",
+      description: "For established businesses needing dedicated support.",
       features: [
-        { text: "Support for up to 3 users", included: true },
-        { text: "Shared workspace", included: true },
-        { text: "Collaborative planning", included: true }
+        { text: "Weekly 60-minute strategy sessions", included: true },
+        { text: "Dedicated Account Manager", included: true },
+        { text: "24/7 Priority Support", included: true },
       ],
       buttonText: 'Select Plan',
-    },
-    {
-      name: 'VIP Plan',
-      price: 'Contact Us',
-      description: "Best for high-growth startups and teams needing full-service strategy.",
-      features: [
-        { text: "Personal business advisor", included: true },
-        { text: "Tailored strategies", included: true },
-        { text: "Full support for scaling", included: true }
-      ],
-      buttonText: 'Contact Sales',
-      action: 'mailto:sales@inflowcash.com'
-    },
-    {
-      name: 'Equity Tier',
-      price: 'Custom',
-      period: '/ equity or revenue share',
-      description: "For startups with limited cash but high potential.",
-      features: [
-        { text: "Flexible payment via equity or revenue share", included: true },
-        { text: "Full strategy support", included: true }
-      ],
-      buttonText: 'Apply Now',
-      action: 'mailto:equity@inflowcash.com'
     },
 ];
 
 const PAYPAL_CLIENT_ID = "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
 
-function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount: string }) {
+function CheckoutForm({ planName, tierId, priceAmount }: { planName: string, tierId: string, priceAmount: string }) {
     const { toast } = useToast();
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [{ isPending }] = usePayPalScriptReducer();
 
-    const createOrder = async () => {
+    const createOrder = async (data: CreateOrderData, actions: CreateOrderActions) => {
         setIsLoading(true);
         setErrorMessage(null);
         try {
             const res = await fetch(`${functionsBaseUrl}/paypal/createOrder`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ planName, price: priceAmount }),
+                body: JSON.stringify({ tierId, planName, price: priceAmount }),
             });
 
             const orderData = await res.json();
@@ -149,6 +103,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             
             if (orderData.orderID) {
                 localStorage.setItem('selectedPlan', planName); // Store plan name for capture step
+                localStorage.setItem('selectedTier', tierId); // Store tier ID for capture step
                 return orderData.orderID;
             } else {
                 throw new Error('Could not retrieve order ID.');
@@ -161,21 +116,24 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             setIsLoading(false); // Make sure loading is turned off on error
             throw error; // Propagate to PayPal SDK to stop the flow
         } finally {
-            setIsLoading(false); // Ensure loading state is reset
+            // setIsLoading(false) is handled in onApprove, onError, onCancel
         }
     };
     
-    const onApprove = async (data: OnApproveData) => {
+    const onApprove = async (data: OnApproveData, actions: OnApproveActions) => {
         setIsLoading(true);
         setErrorMessage(null);
         toast({ title: 'Payment Approved', description: 'Finalizing your transaction...' });
         
         try {
-            const planForCapture = localStorage.getItem('selectedPlan');
+            const tierForCapture = localStorage.getItem('selectedTier');
+            // Mock user ID. In a real app, this would come from your auth system.
+            const userId = 'mock-user-123'; 
+            
             const res = await fetch(`${functionsBaseUrl}/paypal/captureOrder`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ orderID: data.orderID, planName: planForCapture }),
+                body: JSON.stringify({ orderID: data.orderID, tierId: tierForCapture, userId: userId }),
             });
             
             const captureData = await res.json();
@@ -187,11 +145,12 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             if (captureData.success) {
                 toast({
                     title: 'Payment Successful!',
-                    description: `Your subscription to ${captureData.captureDetails?.plan} is active.`,
+                    description: `Your subscription to the ${captureData.captureDetails?.plan} is active.`,
                 });
                 localStorage.removeItem('selectedPlan');
+                localStorage.removeItem('selectedTier');
                 // Redirect to success page, passing orderID for confirmation
-                window.location.href = `/payment-success?token=${data.orderID}`;
+                window.location.href = `/payment-success?token=${data.orderID}&plan=${captureData.captureDetails?.plan}`;
             } else {
                  throw new Error(captureData.error || 'An unknown error occurred during payment capture.');
             }
@@ -209,14 +168,13 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
         }
     };
 
-    const onCancel = () => {
+    const onCancel = (data: Record<string, unknown>, actions: OnCancelledActions) => {
         setIsLoading(false);
         toast({ variant: 'default', title: 'Checkout Cancelled', description: 'Your checkout process was cancelled.' });
     };
 
     const onError = (err: any) => {
         console.error('PayPal Checkout Error:', err);
-        // More specific error messages
         const errString = err.toString();
         let message = "An unknown error occurred. Please try again.";
         if (errString.includes("INSTRUMENT_DECLINED")) {
@@ -235,7 +193,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             
             {(isLoading || isPending) && (
               <div className="absolute inset-0 flex justify-center items-center bg-background/80 z-10 rounded-md">
-                  <Loader2 className="h-6 w-6 animate-spin" /> <span className="ml-2">Loading Payments...</span>
+                  <Loader2 className="h-6 w-6 animate-spin" /> <span className="ml-2">Processing...</span>
               </div>
             )}
             
@@ -246,6 +204,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
                     onApprove={onApprove}
                     onCancel={onCancel}
                     onError={onError}
+                    forceReRender={[priceAmount, tierId]}
                 />
             </div>
         </div>
@@ -296,7 +255,7 @@ export function PricingSection() {
                   <CardFooter className="mt-auto pt-6">
                       {plan.priceAmount ? (
                         <div className="w-full">
-                          <CheckoutForm planName={plan.name} priceAmount={plan.priceAmount} />
+                          <CheckoutForm planName={plan.name} tierId={plan.tierId} priceAmount={plan.priceAmount} />
                         </div>
                       ) : (
                         <Button 
@@ -327,3 +286,5 @@ export function PricingSection() {
       </ClientOnly>
     );
 }
+
+    
