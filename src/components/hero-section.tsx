@@ -41,7 +41,7 @@ export function HeroSection() {
           </ul>
           <div className="flex gap-4">
             <Button size="lg" asChild>
-                <Link href="/#chat">
+                <Link href="/login">
                     <Phone className="mr-2" />
                     Consult Natalie
                 </Link>

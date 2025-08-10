@@ -29,7 +29,7 @@ export function SiteHeader() {
               <Link href="/#chat">Chat with Natalie</Link>
             </Button>
             <Button asChild>
-              <Link href="/#pricing">
+              <Link href="/login">
                 <LogIn className="mr-2" />
                 Get Started
               </Link>
@@ -50,7 +50,7 @@ export function SiteHeader() {
                     <Link href="/#chat" className="text-muted-foreground hover:text-foreground">Chat with Natalie</Link>
                     <div className="mt-4 border-t pt-4">
                        <Button asChild className="w-full">
-                          <Link href="/#pricing">
+                          <Link href="/login">
                             <LogIn className="mr-2" />
                             Get Started
                           </Link>

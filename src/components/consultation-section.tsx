@@ -21,7 +21,7 @@ export function ConsultationSection() {
 
       <div className="text-center">
         <Button size="lg" asChild>
-          <Link href="/#chat">
+          <Link href="/login">
             <Bot className="mr-2" />
             Chat with Natalie Now
             <Sparkles className="ml-2 h-4 w-4" />

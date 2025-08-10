@@ -19,7 +19,7 @@ const plans = [
         { text: "Access to basic tools", included: true },
       ],
       buttonText: 'Get Started',
-      action: '/#consult'
+      action: '/login'
     },
     {
       name: 'Starter',
