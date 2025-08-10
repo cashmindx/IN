@@ -23,8 +23,8 @@ export function HeroSection() {
 
   return (
       <section className="grid lg:grid-cols-2 gap-12 items-center py-16 sm:py-24 section-with-text">
-        <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left">
-          <h1 className="text-4xl md:text-6xl font-bold">
+        <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left text-container">
+          <h1 className="text-4xl md:text-6xl font-bold hero-heading">
             Turn Your Vision into a{' '}
             <span className="bg-gradient-to-r from-primary to-accent text-transparent bg-clip-text">
               Thriving Business
@@ -34,10 +34,10 @@ export function HeroSection() {
             Meet Natalie, your personal business strategist. Get personalized, data-driven advice 24/7 to launch, grow, and scale your venture. Let's build your success story, together.
           </p>
           <ul className="space-y-2 text-muted-foreground self-center lg:self-start">
-            <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary flex-shrink-0" /> <span>Transform your interests into profitable ventures</span></li>
-            <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary flex-shrink-0" /> <span>Drive customer acquisition and revenue growth</span></li>
-            <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary flex-shrink-0" /> <span>Develop sustainable passive income streams</span></li>
-            <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary flex-shrink-0" /> <span>Receive proven, tailor-made business strategies</span></li>
+            <li className="flex items-center gap-2 checklist-item"><Check className="w-5 h-5 text-primary flex-shrink-0" /> <span>Transform your interests into profitable ventures</span></li>
+            <li className="flex items-center gap-2 checklist-item"><Check className="w-5 h-5 text-primary flex-shrink-0" /> <span>Drive customer acquisition and revenue growth</span></li>
+            <li className="flex items-center gap-2 checklist-item"><Check className="w-5 h-5 text-primary flex-shrink-0" /> <span>Develop sustainable passive income streams</span></li>
+            <li className="flex items-center gap-2 checklist-item"><Check className="w-5 h-5 text-primary flex-shrink-0" /> <span>Receive proven, tailor-made business strategies</span></li>
           </ul>
           <div className="flex gap-4">
             <Button size="lg" asChild>
