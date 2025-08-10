@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { getFunctions, httpsCallable } from 'firebase/functions';
+import { app } from '@/lib/firebase';
 
 function PaymentSuccessInner() {
   const searchParams = useSearchParams();
@@ -37,7 +38,7 @@ function PaymentSuccessInner() {
 
     const captureUserOrder = async () => {
         try {
-            const functions = getFunctions();
+            const functions = getFunctions(app);
             // Ensure you have a 'captureOrder' callable function in your Firebase backend
             const captureOrder = httpsCallable(functions, 'captureOrder');
             const result: any = await captureOrder({ orderID, planName });
@@ -62,7 +63,8 @@ function PaymentSuccessInner() {
             console.error('Capture error:', error);
             setStatus('error');
             // Provide a user-friendly error message from the backend if available
-            setMessage(error.details?.message || error.message || 'An error occurred while finalizing your payment.');
+            const errorMessage = error.details?.message || error.message || 'An error occurred while finalizing your payment.';
+            setMessage(errorMessage);
             toast({
                 variant: 'destructive',
                 title: 'Payment Failed',

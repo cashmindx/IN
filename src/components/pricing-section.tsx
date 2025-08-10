@@ -1,12 +1,15 @@
 
 'use client';
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check } from 'lucide-react';
+import { Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import Image from 'next/image';
+import { useToast } from '@/hooks/use-toast';
+import { getFunctions, httpsCallable } from 'firebase/functions';
+import { app } from '@/lib/firebase';
 import { ClientOnly } from './client-only';
 
 const plans = [
@@ -33,7 +36,7 @@ const plans = [
         { text: "Weekly 15-minute strategy sessions", included: true },
         { text: "Full access to all tools", included: true },
       ],
-      buttonText: 'Add to Cart',
+      buttonText: 'Select Plan',
     },
     {
       name: 'Growth',
@@ -47,7 +50,7 @@ const plans = [
         { text: "Priority Support", included: true },
         { text: "Advanced analytics", included: true },
       ],
-      buttonText: 'Add to Cart',
+      buttonText: 'Select Plan',
       isPopular: true,
     },
     {
@@ -62,39 +65,74 @@ const plans = [
         { text: "Dedicated Account Manager", included: true },
         { text: "24/7 Priority Support", included: true },
       ],
-      buttonText: 'Add to Cart',
+      buttonText: 'Select Plan',
     },
 ];
 
-function PayPalButton({ plan }: { plan: typeof plans[0] }) {
+function PlanButton({ plan }: { plan: typeof plans[0] }) {
+  const { toast } = useToast();
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handlePurchase = async () => {
+    if (!plan.priceAmount) {
+      // It's a free plan, just navigate.
+      if (plan.action) window.location.href = plan.action;
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+        const functions = getFunctions(app);
+        const createOrder = httpsCallable(functions, 'createOrder');
+
+        // Construct success and cancel URLs
+        const success_url = `${window.location.origin}/payment-success?plan=${encodeURIComponent(plan.name)}`;
+        const cancel_url = `${window.location.origin}/#pricing`;
+
+        const result: any = await createOrder({
+            planName: plan.name,
+            price: plan.priceAmount,
+            success_url,
+            cancel_url,
+        });
+
+        if (result.data.approvalUrl) {
+            // Redirect user to PayPal for payment approval
+            window.location.href = result.data.approvalUrl;
+        } else {
+            throw new Error('Could not retrieve PayPal approval URL.');
+        }
+
+    } catch (error: any) {
+        console.error("Purchase error:", error);
+        toast({
+            variant: 'destructive',
+            title: 'An error occurred',
+            description: error.details?.message || error.message || 'There was an issue initiating the payment process. Please try again.',
+        });
+        setIsLoading(false);
+    }
+  };
+
   if (!plan.priceAmount) {
     return (
-      <Button 
-        className="w-full" 
-        variant={plan.isPopular ? 'default' : 'outline'}
-        asChild
-      >
-        <Link href={plan.action || '/#consult'}>{plan.buttonText}</Link>
+      <Button asChild className="w-full">
+        <Link href={plan.action || '#'}>{plan.buttonText}</Link>
       </Button>
-    );
+    )
   }
 
   return (
-    <form target="paypal" action="https://www.paypal.com/cgi-bin/webscr" method="post" className="w-full">
-      <input type="hidden" name="cmd" value="_cart" />
-      <input type="hidden" name="business" value="S3PX68RCSCJ26" />
-      <input type="hidden" name="lc" value="US" />
-      <input type="hidden" name="item_name" value={`${plan.name} Plan`} />
-      <input type="hidden" name="amount" value={plan.priceAmount} />
-      <input type="hidden" name="currency_code" value="USD" />
-      <input type="hidden" name="button_subtype" value="products" />
-      <input type="hidden" name="no_note" value="0" />
-      <input type="hidden" name="add" value="1" />
-      <input type="hidden" name="bn" value="PP-ShopCartBF:btn_cart_LG.gif:NonHostedGuest" />
-      <Button type="submit" className="w-full" variant={plan.isPopular ? 'default' : 'secondary'}>
-        {plan.buttonText}
-      </Button>
-    </form>
+    <Button onClick={handlePurchase} disabled={isLoading} className="w-full" variant={plan.isPopular ? 'default' : 'secondary'}>
+      {isLoading ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Processing...
+        </>
+      ) : (
+        plan.buttonText
+      )}
+    </Button>
   );
 }
 
@@ -141,7 +179,7 @@ export function PricingSection() {
                   </CardContent>
                   <CardFooter className="mt-auto pt-6">
                       <div className="w-full">
-                          <PayPalButton plan={plan} />
+                          <PlanButton plan={plan} />
                       </div>
                   </CardFooter>
                 </Card>
