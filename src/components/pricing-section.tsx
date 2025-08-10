@@ -135,7 +135,6 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             const result: any = await createOrderFunction({ 
               planName, 
               price: priceAmount,
-              paymentSource: 'paypal' // Default to paypal, card will be offered by SDK
             });
 
             if (result.data.orderID) {
