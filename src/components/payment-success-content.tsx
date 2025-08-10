@@ -15,39 +15,38 @@ function PaymentSuccessInner() {
   const { toast } = useToast();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [message, setMessage] = useState('Verifying your payment...');
-  const [details, setDetails] = useState<any>(null);
+  const [details, setDetails] = useState<{plan?: string | null, orderId?: string | null}>({});
 
   useEffect(() => {
     const orderID = searchParams.get('token'); // PayPal Order ID is in 'token'
-    const storedPlan = localStorage.getItem('selectedPlan');
+    
+    // The plan name is no longer reliably available in localStorage after redirect.
+    // It should be fetched from your backend using the orderID if needed.
+    // For this confirmation page, we can keep it simple.
 
     if (!orderID) {
-      setMessage('Invalid payment details. No order ID found in URL.');
+      setMessage('Invalid payment details. No order ID found.');
       setStatus('error');
-      // Redirect to pricing if the URL is invalid
-      router.push('/#pricing');
+      // Redirect to home if the URL is invalid
+      router.push('/');
       return;
     }
-
-    // We can show a pending state immediately
-    setStatus('loading');
     
-    // Simulate fetching final details and confirming success
-    // In a real app, you might fetch order details from your DB here
-    // but the critical capture step is already done. This page is for confirmation.
-    setTimeout(() => {
-        setMessage(`Your purchase was successful!`);
-        setStatus('success');
-        setDetails({
-            plan: storedPlan || 'Your Plan', // Use stored plan or a fallback
-            orderId: orderID,
-        });
-        toast({
-          title: 'Payment Successful!',
-          description: `Your subscription to ${storedPlan || 'your plan'} is now active.`,
-        });
-        localStorage.removeItem('selectedPlan'); // Clean up local storage
-    }, 1200); // Simulate a short delay for fetching details
+    // For this page, we can assume if an orderID is present, the capture was successful
+    // because the user is only redirected here after a successful capture in onApprove.
+    // A more robust solution could fetch the order details from your Firestore DB.
+    setStatus('success');
+    setMessage('Your payment has been successfully processed!');
+    setDetails({
+        orderId: orderID,
+        // Plan name can be added here if fetched from a backend
+    });
+
+    toast({
+      title: 'Payment Successful!',
+      description: `Your new plan is now active.`,
+      duration: 5000,
+    });
 
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
@@ -60,19 +59,18 @@ function PaymentSuccessInner() {
           {status === 'success' && <CheckCircle2 className="w-16 h-16 mx-auto text-green-500" />}
           {status === 'error' && <XCircle className="w-16 h-16 mx-auto text-destructive" />}
           <CardTitle className="text-2xl mt-4">
-            {status === 'loading' && 'Finalizing...'}
-            {status === 'success' && 'Payment Successful'}
-            {status === 'error' && 'Payment Failed'}
+            {status === 'loading' && 'Verifying...'}
+            {status === 'success' && 'Payment Confirmed'}
+            {status === 'error' && 'Payment Error'}
           </CardTitle>
           <CardDescription>{message}</CardDescription>
         </CardHeader>
         <CardContent className="text-center">
-            {status === 'success' && details && (
-              <div className="text-left bg-muted/30 p-4 rounded-md mb-6 space-y-2 text-sm">
+            {status === 'success' && details.orderId && (
+              <div className="text-left bg-muted/50 p-4 rounded-md mb-6 space-y-2 text-sm">
                 <h3 className="font-semibold text-base mb-2">Transaction Summary</h3>
-                {details.plan && <p><strong>Plan:</strong> {details.plan}</p>}
-                {details.orderId && <p><strong>Order ID:</strong> {details.orderId}</p>}
-                 <p className="text-xs text-muted-foreground pt-2">A full receipt has been sent to your email address.</p>
+                <p><strong>Order ID:</strong> <span className="break-all">{details.orderId}</span></p>
+                <p className="text-xs text-muted-foreground pt-2">A full receipt has been sent to your email address on file with PayPal.</p>
               </div>
             )}
             {status !== 'loading' && (
@@ -89,7 +87,7 @@ function PaymentSuccessInner() {
 
 export function PaymentSuccessContent() {
     return (
-        <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+        <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading payment details...</div>}>
             <PaymentSuccessInner />
         </Suspense>
     )
