@@ -75,7 +75,6 @@ function PlanButton({ plan }: { plan: typeof plans[0] }) {
 
   const handlePurchase = async () => {
     if (!plan.priceAmount) {
-      // It's a free plan, just navigate.
       if (plan.action) window.location.href = plan.action;
       return;
     }
@@ -85,7 +84,6 @@ function PlanButton({ plan }: { plan: typeof plans[0] }) {
         const functions = getFunctions(app);
         const createOrder = httpsCallable(functions, 'createOrder');
 
-        // Construct success and cancel URLs
         const success_url = `${window.location.origin}/payment-success?plan=${encodeURIComponent(plan.name)}`;
         const cancel_url = `${window.location.origin}/#pricing`;
 
@@ -97,7 +95,6 @@ function PlanButton({ plan }: { plan: typeof plans[0] }) {
         });
 
         if (result.data.approvalUrl) {
-            // Redirect user to PayPal for payment approval
             window.location.href = result.data.approvalUrl;
         } else {
             throw new Error('Could not retrieve PayPal approval URL.');
@@ -114,7 +111,7 @@ function PlanButton({ plan }: { plan: typeof plans[0] }) {
     }
   };
 
-  if (!plan.priceAmount) {
+  if (plan.name === 'Free') {
     return (
       <Button asChild className="w-full">
         <Link href={plan.action || '#'}>{plan.buttonText}</Link>
