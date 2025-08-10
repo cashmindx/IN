@@ -9,8 +9,8 @@ require('dotenv').config();
 admin.initializeApp();
 
 // Creating an environment
-const clientId = "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
-const clientSecret = "EKe-QazJLMrNC8KN_voT2IzC9FfolhelY58DCpq3mM_yEpxPgfSKg9ZjJ0DDftdy20mVwLIJZa1Qw6yp";
+const clientId = process.env.PAYPAL_CLIENT_ID || "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
+const clientSecret = process.env.PAYPAL_CLIENT_SECRET || "EKe-QazJLMrNC8KN_voT2IzC9FfolhelY58DCpq3mM_yEpxPgfSKg9ZjJ0DDftdy20mVwLIJZa1Qw6yp";
 
 // This will be true if the functions are deployed with paypal config set
 const isProduction = !!functions.config().paypal;
@@ -47,14 +47,13 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
             shipping_preference: 'NO_SHIPPING',
         },
     };
-    
-    // Conditionally add payment_source if it exists
-    if (paymentSource) {
-      requestBody.payment_source = {
-        [paymentSource]: {}
-      };
-    }
 
+    // Conditionally add payment_source if it exists and is valid
+    if (paymentSource) {
+        requestBody.payment_source = {
+            [paymentSource]: {}
+        };
+    }
 
     request.requestBody(requestBody);
 
@@ -98,12 +97,14 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
 
         if (captureDetails.payment_source) {
             const paymentSourceKey = Object.keys(captureDetails.payment_source)[0];
-            const paymentSourceDetails = captureDetails.payment_source[paymentSourceKey];
-            paymentMethod = paymentSourceKey;
+            if (paymentSourceKey) {
+                const paymentSourceDetails = captureDetails.payment_source[paymentSourceKey];
+                paymentMethod = paymentSourceKey;
 
-            if (paymentMethod === 'card' && paymentSourceDetails) {
-                cardLast4 = paymentSourceDetails.last_digits;
-                cardBrand = paymentSourceDetails.brand;
+                if (paymentMethod === 'card' && paymentSourceDetails) {
+                    cardLast4 = paymentSourceDetails.last_digits;
+                    cardBrand = paymentSourceDetails.brand;
+                }
             }
         }
 

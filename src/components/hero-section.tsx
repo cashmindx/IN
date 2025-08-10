@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -30,7 +31,7 @@ export function HeroSection() {
             </span>
           </h1>
           <p className="text-lg text-muted-foreground">
-            Meet Natalie, your AI-powered business strategist. Get personalized, data-driven advice 24/7 to launch, grow, and scale your venture. Let's build your success story, together.
+            Meet Natalie, your personal business strategist. Get personalized, data-driven advice 24/7 to launch, grow, and scale your venture. Let's build your success story, together.
           </p>
           <ul className="space-y-2 text-muted-foreground self-center lg:self-start">
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary" /> Transform your interests into profitable ventures</li>
@@ -64,7 +65,7 @@ export function HeroSection() {
             </div>
             <div className="text-center mt-4">
               <p className="text-lg font-semibold text-accent">Natalie Sterling</p>
-              <p className="text-sm text-muted-foreground">Your Personal AI Business Strategist</p>
+              <p className="text-sm text-muted-foreground">Your Personal Business Strategist</p>
             </div>
              <div className="w-full mt-4">
               <ClientOnly>

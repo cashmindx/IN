@@ -1,3 +1,4 @@
+
 'use client';
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -5,13 +6,13 @@ import { Button } from '@/components/ui/button';
 import { Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { PayPalScriptProvider, PayPalButtons, usePayPalScriptReducer } from '@paypal/react-paypal-js';
+import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
 import { useToast } from '@/hooks/use-toast';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import type { OnApproveData,CreateOrderData, CreateOrderActions } from "@paypal/paypal-js";
+import type { OnApproveData,CreateOrderData, CreateOrderActions,OnCancelledActions } from "@paypal/paypal-js";
 import { app } from '@/lib/firebase';
 
 const plans = [
@@ -96,7 +97,7 @@ const plans = [
       price: 'Contact Us',
       description: "Best for high-growth startups and teams needing full-service strategy.",
       features: [
-        { text: "Personal AI business advisor", included: true },
+        { text: "Personal business advisor", included: true },
         { text: "Tailored strategies", included: true },
         { text: "Full support for scaling", included: true }
       ],
@@ -149,21 +150,24 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             setErrorMessage(message);
             toast({ variant: 'destructive', title: 'Error', description: message });
             setIsLoading(false);
+            // It's important to throw an error here to stop the PayPal flow.
             throw new Error(message); 
         } finally {
-            setIsLoading(false);
+            // We don't set isLoading to false here because PayPal's UI takes over.
+            // It will be set to false in onCancel or onError.
         }
     };
     
     const onApprove = (data: OnApproveData, actions: any) => {
         setIsLoading(true);
         toast({ title: 'Payment Approved', description: 'Finalizing your transaction...' });
-        return actions.order.capture().then(() => {
-            window.location.href = `/payment-success?token=${data.orderID}`;
-        });
+        // The capture is handled on the server side in our success page.
+        // We just need to redirect.
+        window.location.href = `/payment-success?token=${data.orderID}`;
+        return Promise.resolve();
     };
 
-    const onCancel = () => {
+    const onCancel = (data: Record<string, unknown>, actions: OnCancelledActions) => {
         setIsLoading(false);
         toast({ title: 'Checkout Cancelled', description: 'Your checkout process was cancelled.' });
     };
@@ -171,6 +175,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
     const onError = (err: any) => {
         console.error('PayPal Checkout Error:', err);
         let message = "An error occurred during the transaction. Please try again.";
+        // Check for specific error messages from PayPal
         if (err && typeof err.toString === 'function' && err.toString().includes("INSTRUMENT_DECLINED")) {
           message = "Your payment method was declined. Please try a different card or funding source.";
         }
@@ -182,16 +187,16 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
 
     return (
       <ClientOnly>
-        <div className='space-y-4'>
+        <div className='relative space-y-4'>
             {errorMessage && <Alert variant="destructive" className="mb-4"><AlertTitle>Error</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert>}
             
             {isLoading && (
-              <div className="flex justify-center items-center p-4">
+              <div className="absolute inset-0 flex justify-center items-center bg-background/80 z-10">
                   <Loader2 className="h-6 w-6 animate-spin" /> <span className="ml-2">Processing...</span>
               </div>
             )}
             
-            <div style={{ display: isLoading ? 'none' : 'block' }}>
+            <div style={{ opacity: isLoading ? 0.5 : 1 }}>
                 <PayPalButtons
                     style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', tagline: false }}
                     createOrder={createOrder}
