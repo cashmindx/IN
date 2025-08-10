@@ -59,7 +59,7 @@
 }
 
 /* Fix heading and text wrapping issues */
-h1, h2, h3, p, span {
+h1, h2, h3, p, span, li {
   white-space: normal !important;   /* Allow line breaks */
   word-wrap: break-word !important; /* Wrap long words */
   overflow-wrap: break-word !important;
