@@ -22,8 +22,8 @@ declare global {
 export function HeroSection() {
 
   return (
-      <section className="grid lg:grid-cols-2 gap-12 items-center py-16 sm:py-24 section-with-text">
-        <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left text-container">
+      <section className="flex flex-col lg:flex-row gap-12 items-center py-16 sm:py-24">
+        <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left mb-24 lg:mb-0">
           <h1 className="text-4xl md:text-6xl font-bold hero-heading">
             Turn Your Vision into a{' '}
             <span className="bg-gradient-to-r from-primary to-accent text-transparent bg-clip-text">
@@ -51,8 +51,8 @@ export function HeroSection() {
             </Button>
            </div>
         </div>
-        <div className="relative flex flex-col items-center justify-center gap-4">
-            <div className="w-full overflow-hidden rounded-lg shadow-2xl shadow-primary/20">
+        <div className="relative flex flex-col items-center justify-center gap-4 w-full lg:w-auto">
+            <div className="w-full max-w-md overflow-hidden rounded-lg shadow-2xl shadow-primary/20">
               <Image
                   src="/natalie.jpg"
                   alt="Natalie - InFlowCash Business Strategist"
