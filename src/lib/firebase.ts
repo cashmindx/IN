@@ -5,14 +5,13 @@ import { getFirestore } from 'firebase/firestore';
 import { getFunctions } from 'firebase/functions';
 
 // Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-  storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
-  messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
-  appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
+  apiKey: "AIzaSyD6ZzWUMwn4B1wkH_-KUt5l7B804ruVwzU",
+  authDomain: "inflowcash.firebaseapp.com",
+  projectId: "inflowcash",
+  storageBucket: "inflowcash.appspot.com",
+  messagingSenderId: "62431480699",
+  appId: "1:62431480699:web:9ada24fd0455d5e9260bde"
 };
 
 
