@@ -64,8 +64,8 @@ const plans = [
     {
       name: 'VIP',
       tierId: 'vipTier',
-      price: '$299',
-      priceAmount: '299.00',
+      price: '$199',
+      priceAmount: '199.00',
       period: '/ month',
       description: "For established businesses needing dedicated support.",
       features: [
@@ -286,5 +286,3 @@ export function PricingSection() {
       </ClientOnly>
     );
 }
-
-    
