@@ -75,8 +75,8 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
 
 exports.captureOrder = functions.https.onCall(async (data, context) => {
     const { orderID, planName } = data;
-    if (!orderID || !planName) {
-        throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "orderID" and "planName".');
+    if (!orderID) {
+        throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "orderID".');
     }
 
     const request = new paypal.orders.OrdersCaptureRequest(orderID);
@@ -86,6 +86,8 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         const capture = await client.execute(request);
         const captureDetails = capture.result;
         
+        const finalPlanName = planName || 'Unknown Plan';
+
         // Ensure purchase unit and payments details exist
         const amount = captureDetails.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
         const payer = captureDetails.payer;
@@ -107,7 +109,7 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
 
 
         const purchaseData = {
-            plan: planName,
+            plan: finalPlanName,
             status: captureDetails.status,
             orderId: orderID,
             purchaseDate: admin.firestore.FieldValue.serverTimestamp(),

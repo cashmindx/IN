@@ -5,13 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
+import { PayPalScriptProvider, PayPalButtons, usePayPalScriptReducer } from '@paypal/react-paypal-js';
 import { useToast } from '@/hooks/use-toast';
 import { getFunctions, httpsCallable } from 'firebase/functions';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import type { OnApproveData,CreateOrderActions } from "@paypal/paypal-js";
+import type { OnApproveData,CreateOrderData, CreateOrderActions } from "@paypal/paypal-js";
 import { app } from '@/lib/firebase';
 
 const plans = [
@@ -124,7 +124,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
     const [isLoading, setIsLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const createOrder = async (_data: Record<string, unknown>, actions: CreateOrderActions) => {
+    const createOrder = async (data: CreateOrderData, actions: CreateOrderActions) => {
         setIsLoading(true);
         setErrorMessage(null);
         try {
@@ -134,6 +134,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             const result: any = await createOrderFunction({ 
               planName, 
               price: priceAmount,
+              paymentSource: data.paymentSource,
             });
 
             if (result.data.orderID) {
@@ -149,14 +150,17 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             toast({ variant: 'destructive', title: 'Error', description: message });
             setIsLoading(false);
             throw new Error(message); 
+        } finally {
+            setIsLoading(false);
         }
     };
     
-    const onApprove = (data: OnApproveData) => {
+    const onApprove = (data: OnApproveData, actions: any) => {
         setIsLoading(true);
         toast({ title: 'Payment Approved', description: 'Finalizing your transaction...' });
-        window.location.href = `/payment-success?token=${data.orderID}`;
-        return Promise.resolve();
+        return actions.order.capture().then(() => {
+            window.location.href = `/payment-success?token=${data.orderID}`;
+        });
     };
 
     const onCancel = () => {

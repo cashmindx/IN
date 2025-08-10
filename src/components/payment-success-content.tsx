@@ -57,12 +57,13 @@ export function PaymentSuccessContent() {
         }
       } catch (error: any) {
         console.error('Payment capture failed:', error);
+        const errorMessage = error.details?.message || error.message || 'There was an issue capturing your payment. Please contact support.';
         toast({
           variant: 'destructive',
           title: 'Payment Failed',
-          description: error.message || 'There was an issue capturing your payment. Please contact support.',
+          description: errorMessage,
         });
-        setMessage(error.message || 'There was an error capturing your payment. Please contact support or try again.');
+        setMessage(errorMessage);
         setStatus('error');
       }
     };
@@ -99,6 +100,9 @@ export function PaymentSuccessContent() {
                 )}
                 {details.paymentMethod === 'paypal' && (
                     <p><strong>Payment Method:</strong> PayPal</p>
+                )}
+                 {details.paymentMethod && details.paymentMethod !== 'card' && details.paymentMethod !== 'paypal' && (
+                    <p><strong>Payment Method:</strong> {details.paymentMethod.charAt(0).toUpperCase() + details.paymentMethod.slice(1)}</p>
                 )}
               </div>
             )}
