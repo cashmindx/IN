@@ -9,19 +9,15 @@ require('dotenv').config();
 admin.initializeApp();
 
 // Creating an environment
-const clientId = process.env.PAYPAL_CLIENT_ID;
-const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+const clientId = process.env.PAYPAL_CLIENT_ID || "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
+const clientSecret = process.env.PAYPAL_CLIENT_SECRET || "EKe-QazJLMrNC8KN_voT2IzC9FfolhelY58DCpq3mM_yEpxPgfSKg9ZjJ0DDftdy20mVwLIJZa1Qw6yp";
 
-// This will be true if the functions are deployed with paypal config set
-const isProduction = !!functions.config().paypal;
-const environment = isProduction 
-    ? new paypal.core.LiveEnvironment(functions.config().paypal.client_id, functions.config().paypal.client_secret)
-    : new paypal.core.SandboxEnvironment(clientId, clientSecret);
+const environment = new paypal.core.SandboxEnvironment(clientId, clientSecret);
 const client = new paypal.core.PayPalHttpClient(environment);
 
 
 exports.createOrder = functions.https.onCall(async (data, context) => {
-    const { planName, price, paymentSource } = data;
+    const { planName, price, paymentSource, success_url, cancel_url } = data;
 
     if (!planName || !price || !paymentSource) {
         throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "planName", "price", and "paymentSource" arguments.');
@@ -40,8 +36,8 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
             description: `InFlowCash - ${planName}`,
         }],
         application_context: {
-            return_url: `${context.rawRequest.headers.origin}/payment-success`,
-            cancel_url: `${context.rawRequest.headers.origin}/#pricing`,
+            return_url: success_url,
+            cancel_url: cancel_url,
             brand_name: 'InFlowCash',
             user_action: 'PAY_NOW',
             shipping_preference: 'NO_SHIPPING',
@@ -55,7 +51,21 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
 
     try {
         const order = await client.execute(request);
-        return { orderID: order.result.id };
+        
+        // Find the approval URL for redirect flow
+        const approvalUrl = order.result.links.find(link => link.rel === "approve")?.href;
+
+        // Store pending payment
+        await admin.firestore().collection('purchases').doc(order.result.id).set({
+            plan: planName,
+            status: 'PENDING',
+            orderId: order.result.id,
+            createTime: order.result.create_time,
+            userId: context.auth ? context.auth.uid : null, // Store user ID if authenticated
+        });
+
+        return { orderID: order.result.id, approvalUrl };
+
     } catch (err) {
         console.error('Error creating PayPal order:', err.message);
         if (err.statusCode && err.result) {
@@ -81,7 +91,6 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         const capture = await client.execute(request);
         const captureDetails = capture.result;
         
-        // Ensure purchase unit and payments details exist
         const amount = captureDetails.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
         const payer = captureDetails.payer;
         const paymentSource = Object.keys(captureDetails.payment_source)[0];
@@ -90,7 +99,7 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
 
         const purchaseData = {
             plan: planName,
-            status: captureDetails.status,
+            status: captureDetails.status, // Should be 'COMPLETED'
             orderId: orderID,
             purchaseDate: admin.firestore.FieldValue.serverTimestamp(),
             amount: amount ? `${amount.value} ${amount.currency_code}` : 'N/A',
@@ -103,7 +112,7 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         };
         
         const purchasesRef = admin.firestore().collection('purchases').doc(orderID);
-        await purchasesRef.set(purchaseData);
+        await purchasesRef.update(purchaseData);
 
         return { success: true, message: "Payment successful and recorded.", captureDetails: purchaseData };
 

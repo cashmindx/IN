@@ -6,19 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Check, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import { PayPalScriptProvider, PayPalButtons, usePayPalScriptReducer } from '@paypal/react-paypal-js';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import type { OnApproveData, CreateOrderData, CreateOrderActions, OnCancelledActions } from "@paypal/paypal-js";
-
-
-// IMPORTANT: Replace with your actual deployed function URL in production.
-// This logic correctly switches between local emulator and a deployed URL.
-const functionsBaseUrl = (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'))
-    ? 'http://127.0.0.1:5001/fir-ui-demo-56291/us-central1'
-    : 'https://us-central1-fir-ui-demo-56291.cloudfunctions.net';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 
 const plans = [
     {
@@ -77,144 +68,77 @@ const plans = [
     },
 ];
 
-const PAYPAL_CLIENT_ID = "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
-
-function CheckoutForm({ planName, tierId, priceAmount }: { planName: string, tierId: string, priceAmount: string }) {
-    const { toast } = useToast();
+function PlanButton({ plan }: { plan: typeof plans[0] }) {
     const [isLoading, setIsLoading] = useState(false);
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const [{ isPending }] = usePayPalScriptReducer();
-
-    const createOrder = async (data: CreateOrderData, actions: CreateOrderActions) => {
-        setIsLoading(true);
-        setErrorMessage(null);
-        try {
-            const res = await fetch(`${functionsBaseUrl}/paypal/createOrder`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ tierId, planName, price: priceAmount }),
-            });
-
-            const orderData = await res.json();
-            
-            if (!res.ok) {
-                throw new Error(orderData.error || 'Server error, please try again.');
-            }
-            
-            if (orderData.orderID) {
-                localStorage.setItem('selectedPlan', planName); // Store plan name for capture step
-                localStorage.setItem('selectedTier', tierId); // Store tier ID for capture step
-                return orderData.orderID;
-            } else {
-                throw new Error('Could not retrieve order ID.');
-            }
-        } catch (error: any) {
-            console.error('Create Order Error:', error);
-            const message = error.message || 'Could not initiate checkout. Please check your connection and try again.';
-            setErrorMessage(message);
-            toast({ variant: 'destructive', title: 'Checkout Error', description: message });
-            setIsLoading(false); // Make sure loading is turned off on error
-            throw error; // Propagate to PayPal SDK to stop the flow
-        } finally {
-            // setIsLoading(false) is handled in onApprove, onError, onCancel
-        }
-    };
+    const { toast } = useToast();
     
-    const onApprove = async (data: OnApproveData, actions: OnApproveActions) => {
+    const handlePurchase = async () => {
         setIsLoading(true);
-        setErrorMessage(null);
-        toast({ title: 'Payment Approved', description: 'Finalizing your transaction...' });
-        
         try {
-            const tierForCapture = localStorage.getItem('selectedTier');
-            // Mock user ID. In a real app, this would come from your auth system.
-            const userId = 'mock-user-123'; 
+            const functions = getFunctions();
+            const createOrder = httpsCallable(functions, 'createOrder');
             
-            const res = await fetch(`${functionsBaseUrl}/paypal/captureOrder`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ orderID: data.orderID, tierId: tierForCapture, userId: userId }),
+            // Construct success and cancel URLs
+            const baseUrl = window.location.origin;
+            const success_url = `${baseUrl}/payment-success?plan=${plan.name}`;
+            const cancel_url = `${baseUrl}/#pricing`;
+
+            const result: any = await createOrder({
+                planName: plan.name,
+                price: plan.priceAmount,
+                paymentSource: 'paypal', // Specify paypal for redirect flow
+                success_url,
+                cancel_url,
             });
             
-            const captureData = await res.json();
-            
-            if (!res.ok) {
-                throw new Error(captureData.error || 'Payment capture failed.');
-            }
-
-            if (captureData.success) {
-                toast({
-                    title: 'Payment Successful!',
-                    description: `Your subscription to the ${captureData.captureDetails?.plan} is active.`,
-                });
-                localStorage.removeItem('selectedPlan');
-                localStorage.removeItem('selectedTier');
-                // Redirect to success page, passing orderID for confirmation
-                window.location.href = `/payment-success?token=${data.orderID}&plan=${captureData.captureDetails?.plan}`;
+            if (result.data.approvalUrl) {
+                // Redirect user to PayPal for approval
+                window.location.href = result.data.approvalUrl;
             } else {
-                 throw new Error(captureData.error || 'An unknown error occurred during payment capture.');
+                throw new Error('Could not get PayPal approval URL.');
             }
 
         } catch (error: any) {
-            console.error('Capture Order Error:', error);
-            const message = error.message || 'There was an issue finalizing your payment. Please contact support.';
-            setErrorMessage(message);
+            console.error("Purchase error:", error);
             toast({
-              variant: 'destructive',
-              title: 'Payment Failed',
-              description: message,
+                variant: 'destructive',
+                title: 'Error',
+                description: error.message || 'Could not initiate purchase. Please try again.',
             });
             setIsLoading(false);
         }
     };
 
-    const onCancel = (data: Record<string, unknown>, actions: OnCancelledActions) => {
-        setIsLoading(false);
-        toast({ variant: 'default', title: 'Checkout Cancelled', description: 'Your checkout process was cancelled.' });
-    };
-
-    const onError = (err: any) => {
-        console.error('PayPal Checkout Error:', err);
-        const errString = err.toString();
-        let message = "An unknown error occurred. Please try again.";
-        if (errString.includes("INSTRUMENT_DECLINED")) {
-          message = "Your payment method was declined. Please try a different card or funding source.";
-        } else if (errString.includes("card failed validation")) {
-            message = "The card details you entered are invalid. Please check the information and try again."
-        }
-        setErrorMessage(message);
-        toast({ variant: 'destructive', title: 'Payment Error', description: message });
-        setIsLoading(false);
-    };
+    if (!plan.priceAmount) {
+         return (
+            <Button 
+              className="w-full" 
+              variant={plan.isPopular ? 'default' : 'outline'}
+              asChild
+            >
+              <Link href={plan.action || '/#consult'}>{plan.buttonText}</Link>
+            </Button>
+         )
+    }
 
     return (
-        <div className='relative space-y-4'>
-            {errorMessage && <Alert variant="destructive" className="mb-4"><AlertTitle>Error</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert>}
-            
-            {(isLoading || isPending) && (
-              <div className="absolute inset-0 flex justify-center items-center bg-background/80 z-10 rounded-md">
-                  <Loader2 className="h-6 w-6 animate-spin" /> <span className="ml-2">Processing...</span>
-              </div>
+        <Button onClick={handlePurchase} disabled={isLoading} className="w-full" variant={plan.isPopular ? 'default' : 'secondary'}>
+            {isLoading ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Redirecting...
+                </>
+            ) : (
+                plan.buttonText
             )}
-            
-            <div style={{ opacity: (isLoading || isPending) ? 0.5 : 1, pointerEvents: (isLoading || isPending) ? 'none' : 'auto' }}>
-                <PayPalButtons
-                    style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', tagline: false }}
-                    createOrder={createOrder}
-                    onApprove={onApprove}
-                    onCancel={onCancel}
-                    onError={onError}
-                    forceReRender={[priceAmount, tierId]}
-                />
-            </div>
-        </div>
-    );
+        </Button>
+    )
 }
+
 
 export function PricingSection() {
     return (
       <ClientOnly>
-        <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', intent: 'capture', components: 'buttons,card-fields' }}>
           <section id="pricing" className="py-16 sm:py-24">
             <h2 className="text-4xl font-bold text-center mb-2">
               Choose Your
@@ -253,19 +177,9 @@ export function PricingSection() {
                     </ul>
                   </CardContent>
                   <CardFooter className="mt-auto pt-6">
-                      {plan.priceAmount ? (
-                        <div className="w-full">
-                          <CheckoutForm planName={plan.name} tierId={plan.tierId} priceAmount={plan.priceAmount} />
-                        </div>
-                      ) : (
-                        <Button 
-                          className="w-full" 
-                          variant={plan.isPopular ? 'default' : 'outline'}
-                          asChild
-                        >
-                          <Link href={plan.action || '/#consult'}>{plan.buttonText}</Link>
-                        </Button>
-                      )}
+                      <div className="w-full">
+                          <PlanButton plan={plan} />
+                      </div>
                   </CardFooter>
                 </Card>
               ))}
@@ -282,7 +196,6 @@ export function PricingSection() {
                   </div>
               </div>
           </section>
-        </PayPalScriptProvider>
       </ClientOnly>
     );
 }
