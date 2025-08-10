@@ -1,3 +1,4 @@
+
 'use client';
 import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,12 +8,22 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { PayPalScriptProvider, PayPalButtons } from '@paypal/react-paypal-js';
 import { useToast } from '@/hooks/use-toast';
-import { getFunctions, httpsCallable } from 'firebase/functions';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
 import type { OnApproveData,CreateOrderData, CreateOrderActions,OnCancelledActions } from "@paypal/paypal-js";
+import { getFunctions, httpsCallable, connectFunctionsEmulator } from 'firebase/functions';
 import { app } from '@/lib/firebase';
+
+
+// This needs to be the URL of your deployed Firebase Function.
+// When running locally, you can use the emulator URL.
+let functionsUrl = 'https://paypal-uc7yarr5la-uc.a.run.app';
+
+if (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+    functionsUrl = `http://127.0.0.1:5001/fir-ui-demo-56291/us-central1/paypal`;
+}
+
 
 const plans = [
     {
@@ -128,49 +139,91 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
         setIsLoading(true);
         setErrorMessage(null);
         try {
-            const functions = getFunctions(app);
-            const createOrderFunction = httpsCallable(functions, 'createOrder');
-            
-            const result: any = await createOrderFunction({ 
-              planName, 
-              price: priceAmount,
-              paymentSource: data.paymentSource, 
+            const res = await fetch(`${functionsUrl}/createOrder`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ planName, price: priceAmount }),
             });
 
-            if (result.data.orderID) {
+            if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.error || 'Failed to create order.');
+            }
+
+            const order = await res.json();
+
+            if (order.orderID) {
                 localStorage.setItem('selectedPlan', planName);
-                return result.data.orderID;
+                return order.orderID;
             } else {
                 throw new Error('No order ID returned from server');
             }
         } catch (error: any) {
             console.error('Error creating PayPal order:', error);
-            const message = error.details?.message || error.message || 'Could not initiate checkout. Please try again.';
+            const message = error.message || 'Could not initiate checkout. Please try again.';
             setErrorMessage(message);
             toast({ variant: 'destructive', title: 'Error', description: message });
             setIsLoading(false);
-            throw new Error(message); 
+            throw error; // Propagate error to PayPal SDK
         }
     };
     
-    const onApprove = (data: OnApproveData, actions: any) => {
+    const onApprove = async (data: OnApproveData, actions: any) => {
         setIsLoading(true);
+        setErrorMessage(null);
         toast({ title: 'Payment Approved', description: 'Finalizing your transaction...' });
-        // The capture is handled on the server side in our success page.
-        // We just need to redirect.
-        window.location.href = `/payment-success?token=${data.orderID}`;
-        return Promise.resolve();
+        
+        try {
+            const res = await fetch(`${functionsUrl}/captureOrder`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderID: data.orderID, planName: localStorage.getItem('selectedPlan') || 'Unknown Plan' }),
+            });
+            
+             if (!res.ok) {
+                const errorData = await res.json();
+                throw new Error(errorData.error || 'Failed to capture payment.');
+            }
+
+            const captureData = await res.json();
+
+            if (captureData.success) {
+                toast({
+                    title: 'Payment Successful!',
+                    description: `Your subscription to the ${captureData.captureDetails?.plan || 'plan'} is now active.`,
+                });
+                localStorage.removeItem('selectedPlan');
+                
+                // Redirect to a success page
+                window.location.href = `/payment-success?token=${data.orderID}`;
+
+            } else {
+                 throw new Error(captureData.error || 'An unknown error occurred during payment capture.');
+            }
+
+        } catch (error: any) {
+            console.error('Payment capture failed:', error);
+            const message = error.message || 'There was an issue capturing your payment. Please contact support.';
+            setErrorMessage(message);
+            toast({
+              variant: 'destructive',
+              title: 'Payment Failed',
+              description: message,
+            });
+            setIsLoading(false);
+        }
     };
 
     const onCancel = (data: Record<string, unknown>, actions: OnCancelledActions) => {
         setIsLoading(false);
-        toast({ title: 'Checkout Cancelled', description: 'Your checkout process was cancelled.' });
+        toast({ variant: 'default', title: 'Checkout Cancelled', description: 'Your checkout process was cancelled.' });
     };
 
     const onError = (err: any) => {
         console.error('PayPal Checkout Error:', err);
         let message = "An error occurred during the transaction. Please try again.";
-        if (err && typeof err.toString === 'function' && err.toString().includes("INSTRUMENT_DECLINED")) {
+        const errStr = err.toString();
+        if (errStr.includes("INSTRUMENT_DECLINED")) {
           message = "Your payment method was declined. Please try a different card or funding source.";
         }
         setErrorMessage(message);
@@ -185,12 +238,12 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             {errorMessage && <Alert variant="destructive" className="mb-4"><AlertTitle>Error</AlertTitle><AlertDescription>{errorMessage}</AlertDescription></Alert>}
             
             {isLoading && (
-              <div className="absolute inset-0 flex justify-center items-center bg-background/80 z-10">
+              <div className="absolute inset-0 flex justify-center items-center bg-background/80 z-10 rounded-md">
                   <Loader2 className="h-6 w-6 animate-spin" /> <span className="ml-2">Processing...</span>
               </div>
             )}
             
-            <div style={{ opacity: isLoading ? 0.5 : 1 }}>
+            <div style={{ opacity: isLoading ? 0.5 : 1, pointerEvents: isLoading ? 'none' : 'auto' }}>
                 <PayPalButtons
                     style={{ layout: 'vertical', color: 'gold', shape: 'rect', label: 'pay', tagline: false }}
                     createOrder={createOrder}
@@ -207,7 +260,7 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
 
 export function PricingSection() {
     return (
-      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', components: 'buttons,card-fields', intent: 'capture' }}>
+      <PayPalScriptProvider options={{ clientId: PAYPAL_CLIENT_ID, currency: 'USD', intent: 'capture', components: 'buttons,card-fields' }}>
         <section id="pricing" className="py-16 sm:py-24">
           <h2 className="text-4xl font-bold text-center mb-2">
             Choose Your
@@ -278,5 +331,3 @@ export function PricingSection() {
       </PayPalScriptProvider>
     );
 }
-
-    

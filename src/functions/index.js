@@ -1,36 +1,34 @@
 
 const functions = require("firebase-functions");
 const admin = require("firebase-admin");
+const express = require("express");
+const cors = require("cors");
 const paypal = require("@paypal/checkout-server-sdk");
 
-// Use dotenv to load environment variables from a .env file
 require('dotenv').config();
-
 admin.initializeApp();
 
 // Creating an environment
 const clientId = process.env.PAYPAL_CLIENT_ID || "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4";
 const clientSecret = process.env.PAYPAL_CLIENT_SECRET || "EKe-QazJLMrNC8KN_voT2IzC9FfolhelY58DCpq3mM_yEpxPgfSKg9ZjJ0DDftdy20mVwLIJZa1Qw6yp";
 
-// This will be true if the functions are deployed with paypal config set
-const isProduction = !!functions.config().paypal;
-const environment = isProduction 
-    ? new paypal.core.LiveEnvironment(functions.config().paypal.client_id, functions.config().paypal.client_secret)
-    : new paypal.core.SandboxEnvironment(clientId, clientSecret);
+const environment = new paypal.core.SandboxEnvironment(clientId, clientSecret);
 const client = new paypal.core.PayPalHttpClient(environment);
 
+const app = express();
+app.use(cors({ origin: true }));
+app.use(express.json());
 
-exports.createOrder = functions.https.onCall(async (data, context) => {
-    const { planName, price, paymentSource } = data;
+app.post('/createOrder', async (req, res) => {
+    const { planName, price } = req.body;
 
     if (!planName || !price) {
-        throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "planName" and "price" arguments.');
+        return res.status(400).json({ error: 'The function must be called with "planName" and "price" arguments.' });
     }
 
     const request = new paypal.orders.OrdersCreateRequest();
     request.prefer("return=representation");
-
-    const requestBody = {
+    request.requestBody({
         intent: 'CAPTURE',
         purchase_units: [{
             amount: {
@@ -40,44 +38,29 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
             description: `InFlowCash - ${planName}`,
         }],
         application_context: {
-            return_url: `${context.rawRequest.headers.origin}/payment-success`,
-            cancel_url: `${context.rawRequest.headers.origin}/#pricing`,
             brand_name: 'InFlowCash',
             user_action: 'PAY_NOW',
             shipping_preference: 'NO_SHIPPING',
         },
-    };
-    
-    // Conditionally add payment_source if it exists.
-    // This allows PayPal to optimize the checkout experience.
-    if (paymentSource) {
-        requestBody.payment_source = {
-            [paymentSource]: {}
-        };
-    }
-
-
-    request.requestBody(requestBody);
+    });
 
     try {
         const order = await client.execute(request);
-        return { orderID: order.result.id };
+        res.status(200).json({ orderID: order.result.id });
     } catch (err) {
         console.error('Error creating PayPal order:', err.message);
-        if (err.statusCode && err.result) {
-             console.error('PayPal Error Details:', JSON.stringify(err.result, null, 2));
-             const errorDetail = err.result.details && err.result.details[0];
-             const errorMessage = errorDetail ? `${errorDetail.issue}: ${errorDetail.description}` : 'Failed to create PayPal order.';
-             throw new functions.https.HttpsError('internal', errorMessage);
-        }
-        throw new functions.https.HttpsError('internal', 'Failed to create PayPal order.');
+        const errorDetails = err.response ? err.response.data : { message: err.message };
+        console.error('PayPal Error Details:', JSON.stringify(errorDetails.details, null, 2));
+        const errorMessage = errorDetails.details?.[0]?.description || 'Failed to create PayPal order.';
+        return res.status(500).json({ error: errorMessage });
     }
 });
 
-exports.captureOrder = functions.https.onCall(async (data, context) => {
-    const { orderID, planName } = data;
+
+app.post('/captureOrder', async (req, res) => {
+    const { orderID, planName } = req.body;
     if (!orderID) {
-        throw new functions.https.HttpsError('invalid-argument', 'The function must be called with "orderID".');
+        return res.status(400).json({ error: 'The function must be called with "orderID".' });
     }
 
     const request = new paypal.orders.OrdersCaptureRequest(orderID);
@@ -89,7 +72,6 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         
         const finalPlanName = planName || 'Unknown Plan';
 
-        // Ensure purchase unit and payments details exist
         const amount = captureDetails.purchase_units?.[0]?.payments?.captures?.[0]?.amount;
         const payer = captureDetails.payer;
         
@@ -107,9 +89,11 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
                     cardLast4 = paymentSourceDetails.last_digits;
                     cardBrand = paymentSourceDetails.brand;
                 }
+                 if (paymentSourceKey === 'paypal' && paymentSourceDetails) {
+                    paymentMethod = 'PayPal';
+                }
             }
         }
-
 
         const purchaseData = {
             plan: finalPlanName,
@@ -128,21 +112,20 @@ exports.captureOrder = functions.https.onCall(async (data, context) => {
         const purchasesRef = admin.firestore().collection('purchases').doc(orderID);
         await purchasesRef.set(purchaseData);
 
-        return { success: true, message: "Payment successful and recorded.", captureDetails: purchaseData };
+        res.status(200).json({ success: true, message: "Payment successful and recorded.", captureDetails: purchaseData });
 
     } catch (err) {
-        console.error('Error capturing payment:', err.message);
-        
-        if (err.statusCode === 422) { // Unprocessable Entity
-            const errorDetail = err.result && err.result.details && err.result.details[0];
-            if (errorDetail && errorDetail.issue === 'INSTRUMENT_DECLINED') {
-                throw new functions.https.HttpsError('failed-precondition', 'Your card was declined. Please try a different payment method.');
-            }
-             const errorMessage = errorDetail ? `${errorDetail.issue}: ${errorDetail.description}` : 'Failed to capture payment.';
-             throw new functions.https.HttpsError('internal', errorMessage);
+        console.error('Error capturing payment:', err);
+        const errorDetails = err.response ? err.response.data : { message: err.message };
+
+        if (err.statusCode === 422 && errorDetails.details?.[0]?.issue === 'INSTRUMENT_DECLINED') {
+            return res.status(422).json({ error: 'Your card was declined. Please try a different payment method.'});
         }
-        throw new functions.https.HttpsError('internal', 'Failed to capture payment. Please contact support.');
+        
+        const errorMessage = errorDetails.details?.[0]?.description || 'Failed to capture payment.';
+        return res.status(err.statusCode || 500).json({ error: errorMessage });
     }
 });
 
-    
+
+exports.paypal = functions.https.onRequest(app);

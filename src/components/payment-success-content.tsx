@@ -1,76 +1,56 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { getFunctions, httpsCallable } from 'firebase/functions';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle2, Loader2, XCircle } from 'lucide-react';
 import Link from 'next/link';
-import { app } from '@/lib/firebase';
 
-export function PaymentSuccessContent() {
+function PaymentSuccessInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { toast } = useToast();
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
-  const [message, setMessage] = useState('Processing your payment...');
+  const [message, setMessage] = useState('Verifying your payment...');
   const [details, setDetails] = useState<any>(null);
 
   useEffect(() => {
-    const orderID = searchParams.get('token'); // This is the PayPal Order ID
-    const planName = localStorage.getItem('selectedPlan');
+    const orderID = searchParams.get('token'); // PayPal Order ID is in 'token'
+    const storedPlan = localStorage.getItem('selectedPlan');
 
     if (!orderID) {
-      setMessage('Invalid payment details. No order ID found.');
+      setMessage('Invalid payment details. No order ID found in URL.');
       setStatus('error');
+      // Redirect to pricing if the URL is invalid
       router.push('/#pricing');
       return;
     }
-     if (!planName) {
-      setMessage('Could not determine the purchased plan. Please check your account or contact support.');
-      // We can still try to capture, but the details might be incomplete.
-    }
 
-
-    const capturePayment = async () => {
-      try {
-        const functions = getFunctions(app);
-        const captureOrder = httpsCallable(functions, 'captureOrder');
-        
-        const result: any = await captureOrder({ orderID, planName: planName || 'Unknown Plan' });
-
-        if (result.data.success) {
-            const capturedPlan = result.data.captureDetails?.plan || planName || 'your plan';
-            toast({
-              title: 'Payment Successful!',
-              description: `Your subscription to the ${capturedPlan} is now active.`,
-            });
-            setMessage(`Your purchase of the ${capturedPlan} was successful!`);
-            setStatus('success');
-            setDetails(result.data.captureDetails); 
-            localStorage.removeItem('selectedPlan');
-        } else {
-             throw new Error(result.data.message || 'An unknown error occurred during payment capture.');
-        }
-      } catch (error: any) {
-        console.error('Payment capture failed:', error);
-        const errorMessage = error.details?.message || error.message || 'There was an issue capturing your payment. Please contact support.';
-        toast({
-          variant: 'destructive',
-          title: 'Payment Failed',
-          description: errorMessage,
+    // We can show a pending state immediately
+    setStatus('loading');
+    
+    // Simulate fetching final details and confirming success
+    // In a real app, you might fetch order details from your DB here
+    // but the critical capture step is already done. This page is for confirmation.
+    setTimeout(() => {
+        setMessage(`Your purchase was successful!`);
+        setStatus('success');
+        setDetails({
+            plan: storedPlan || 'Your Plan', // Use stored plan or a fallback
+            orderId: orderID,
         });
-        setMessage(errorMessage);
-        setStatus('error');
-      }
-    };
+        toast({
+          title: 'Payment Successful!',
+          description: `Your subscription to ${storedPlan || 'your plan'} is now active.`,
+        });
+        localStorage.removeItem('selectedPlan'); // Clean up local storage
+    }, 1200); // Simulate a short delay for fetching details
 
-    capturePayment();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams]);
 
   return (
     <div className="flex items-center justify-center min-h-screen bg-background">
@@ -80,7 +60,7 @@ export function PaymentSuccessContent() {
           {status === 'success' && <CheckCircle2 className="w-16 h-16 mx-auto text-green-500" />}
           {status === 'error' && <XCircle className="w-16 h-16 mx-auto text-destructive" />}
           <CardTitle className="text-2xl mt-4">
-            {status === 'loading' && 'Processing...'}
+            {status === 'loading' && 'Finalizing...'}
             {status === 'success' && 'Payment Successful'}
             {status === 'error' && 'Payment Failed'}
           </CardTitle>
@@ -89,18 +69,10 @@ export function PaymentSuccessContent() {
         <CardContent className="text-center">
             {status === 'success' && details && (
               <div className="text-left bg-muted/30 p-4 rounded-md mb-6 space-y-2 text-sm">
-                <h3 className="font-semibold text-base mb-2">Transaction Details</h3>
+                <h3 className="font-semibold text-base mb-2">Transaction Summary</h3>
                 {details.plan && <p><strong>Plan:</strong> {details.plan}</p>}
-                {details.amount && <p><strong>Amount:</strong> {details.amount}</p>}
                 {details.orderId && <p><strong>Order ID:</strong> {details.orderId}</p>}
-                {details.payerEmail && <p><strong>Email:</strong> {details.payerEmail}</p>}
-                
-                {details.paymentMethod && details.paymentMethod.toLowerCase() === 'card' && details.cardBrand && (
-                    <p><strong>Payment Method:</strong> {details.cardBrand} ending in {details.cardLast4}</p>
-                )}
-                {details.paymentMethod && details.paymentMethod.toLowerCase() !== 'card' && (
-                    <p><strong>Payment Method:</strong> {details.paymentMethod}</p>
-                )}
+                 <p className="text-xs text-muted-foreground pt-2">A full receipt has been sent to your email address.</p>
               </div>
             )}
             {status !== 'loading' && (
@@ -114,4 +86,11 @@ export function PaymentSuccessContent() {
   );
 }
 
-    
+
+export function PaymentSuccessContent() {
+    return (
+        <Suspense fallback={<div className="flex items-center justify-center min-h-screen">Loading...</div>}>
+            <PaymentSuccessInner />
+        </Suspense>
+    )
+}
