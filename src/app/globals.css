@@ -75,7 +75,7 @@ h1.hero-heading, .checklist-item {
 
 /* Prevent floating button from hiding text */
 elevenlabs-convai {
-  z-index: 9999; /* Keep above text */
+  z-index: 9999 !important; /* Keep above text */
 }
 
 /* Add spacing so text isn't hidden under widget */
