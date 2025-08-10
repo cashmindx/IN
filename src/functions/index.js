@@ -47,7 +47,7 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
             shipping_preference: 'NO_SHIPPING',
         },
     };
-
+    
     // Conditionally add payment_source if it exists.
     // This allows PayPal to optimize the checkout experience.
     if (paymentSource) {
@@ -55,6 +55,7 @@ exports.createOrder = functions.https.onCall(async (data, context) => {
             [paymentSource]: {}
         };
     }
+
 
     request.requestBody(requestBody);
 

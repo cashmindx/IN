@@ -131,13 +131,10 @@ function CheckoutForm({ planName, priceAmount }: { planName: string, priceAmount
             const functions = getFunctions(app);
             const createOrderFunction = httpsCallable(functions, 'createOrder');
             
-            // The paymentSource can be passed to the backend if needed,
-            // but for a simpler setup, we can let the backend create a generic order
-            // and PayPal's UI will handle the method selection.
             const result: any = await createOrderFunction({ 
               planName, 
               price: priceAmount,
-              paymentSource: data.paymentSource, // Pass the payment source
+              paymentSource: data.paymentSource, 
             });
 
             if (result.data.orderID) {
