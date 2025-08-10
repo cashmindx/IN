@@ -1,21 +1,17 @@
 
 'use client';
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Check, Loader2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import Image from 'next/image';
-import { useToast } from '@/hooks/use-toast';
-import { getFunctions, httpsCallable } from 'firebase/functions';
-import { app } from '@/lib/firebase';
 import { ClientOnly } from './client-only';
 
 const plans = [
     {
       name: 'Free',
-      tierId: 'freeTier',
       price: '$0',
       description: "Perfect for getting started.",
       features: [
@@ -27,9 +23,7 @@ const plans = [
     },
     {
       name: 'Starter',
-      tierId: 'starterTier',
       price: '$29',
-      priceAmount: '29.00',
       period: '/ month',
       description: "For solopreneurs ready to grow.",
       features: [
@@ -37,12 +31,11 @@ const plans = [
         { text: "Full access to all tools", included: true },
       ],
       buttonText: 'Select Plan',
+      paypalButtonId: '99QVQ5AKYJE98'
     },
     {
       name: 'Growth',
-      tierId: 'growthTier',
-      price: '$99',
-      priceAmount: '99.00',
+      price: '$49',
       period: '/ month',
       description: "For businesses aiming to scale.",
       features: [
@@ -52,12 +45,11 @@ const plans = [
       ],
       buttonText: 'Select Plan',
       isPopular: true,
+      paypalButtonId: 'QK6WQL4YMXEUC'
     },
     {
       name: 'VIP',
-      tierId: 'vipTier',
       price: '$199',
-      priceAmount: '199.00',
       period: '/ month',
       description: "For established businesses needing dedicated support.",
       features: [
@@ -66,73 +58,29 @@ const plans = [
         { text: "24/7 Priority Support", included: true },
       ],
       buttonText: 'Select Plan',
+      paypalButtonId: 'RFLPD8F2JXDSL'
     },
 ];
 
-function PlanButton({ plan }: { plan: typeof plans[0] }) {
-  const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
+function PlanButton({ plan }: { plan: (typeof plans)[0] }) {
+  if (plan.paypalButtonId) {
+    return <paypal-add-to-cart-button data-id={plan.paypalButtonId}></paypal-add-to-cart-button>;
+  }
 
-  const handlePurchase = async () => {
-    if (!plan.priceAmount) {
-      if (plan.action) window.location.href = plan.action;
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-        const functions = getFunctions(app);
-        const createOrder = httpsCallable(functions, 'createOrder');
-
-        const success_url = `${window.location.origin}/payment-success?plan=${encodeURIComponent(plan.name)}`;
-        const cancel_url = `${window.location.origin}/#pricing`;
-
-        const result: any = await createOrder({
-            planName: plan.name,
-            price: plan.priceAmount,
-            success_url,
-            cancel_url,
-        });
-
-        if (result.data.approvalUrl) {
-            window.location.href = result.data.approvalUrl;
-        } else {
-            throw new Error('Could not retrieve PayPal approval URL.');
-        }
-
-    } catch (error: any) {
-        console.error("Purchase error:", error);
-        toast({
-            variant: 'destructive',
-            title: 'An error occurred',
-            description: error.details?.message || error.message || 'There was an issue initiating the payment process. Please try again.',
-        });
-        setIsLoading(false);
-    }
-  };
-
-  if (plan.name === 'Free') {
+  if (plan.action) {
     return (
       <Button asChild className="w-full">
-        <Link href={plan.action || '#'}>{plan.buttonText}</Link>
+        <Link href={plan.action}>{plan.buttonText}</Link>
       </Button>
-    )
+    );
   }
 
   return (
-    <Button onClick={handlePurchase} disabled={isLoading} className="w-full" variant={plan.isPopular ? 'default' : 'secondary'}>
-      {isLoading ? (
-        <>
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          Processing...
-        </>
-      ) : (
-        plan.buttonText
-      )}
+    <Button className="w-full" disabled>
+      {plan.buttonText}
     </Button>
   );
 }
-
 
 export function PricingSection() {
     return (
