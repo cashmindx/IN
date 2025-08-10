@@ -21,7 +21,7 @@ export function ConsultationSection() {
 
       <div className="text-center">
         <Button size="lg" asChild>
-          <Link href="https://elevenlabs.io/app/talk-to?agent_id=agent_9601k1vj4ffqf6dafbzgk46e5yqe" target="_blank" rel="noopener noreferrer">
+          <Link href="/#chat">
             <Bot className="mr-2" />
             Chat with Natalie Now
             <Sparkles className="ml-2 h-4 w-4" />
