@@ -1,12 +1,13 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
   GoogleAuthProvider,
-  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   UserCredential,
 } from 'firebase/auth';
 import { auth, db } from '@/lib/firebase';
@@ -32,8 +33,33 @@ export function AuthForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
+
+  useEffect(() => {
+    const handleRedirectResult = async () => {
+        setGoogleLoading(true);
+        try {
+            const result = await getRedirectResult(auth);
+            if (result) {
+                await handleNewUser(result);
+                toast({ title: 'Success', description: 'Logged in successfully!' });
+                router.push('/');
+            }
+        } catch (error: any) {
+             toast({
+                variant: 'destructive',
+                title: 'Error',
+                description: error.message,
+            });
+        } finally {
+            setGoogleLoading(false);
+        }
+    };
+    handleRedirectResult();
+  }, [router, toast]);
+
 
   const handleNewUser = async (userCredential: UserCredential) => {
     const user = userCredential.user;
@@ -93,21 +119,17 @@ export function AuthForm() {
   };
 
   const handleGoogleSignIn = async () => {
-    setLoading(true);
+    setGoogleLoading(true);
     const provider = new GoogleAuthProvider();
     try {
-      const userCredential = await signInWithPopup(auth, provider);
-      await handleNewUser(userCredential);
-      toast({ title: 'Success', description: 'Logged in successfully!' });
-      router.push('/');
+      await signInWithRedirect(auth, provider);
     } catch (error: any) {
       toast({
         variant: 'destructive',
         title: 'Error',
         description: error.message,
       });
-    } finally {
-      setLoading(false);
+      setGoogleLoading(false);
     }
   };
 
@@ -151,11 +173,12 @@ export function AuthForm() {
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
-              <Button type="submit" className="w-full" disabled={loading}>
-                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button type="submit" className="w-full" disabled={loading || googleLoading}>
+                {(loading && !googleLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Login
               </Button>
-               <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading}>
+               <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading || googleLoading}>
+                {googleLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Sign in with Google
               </Button>
             </CardFooter>
@@ -195,11 +218,12 @@ export function AuthForm() {
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
-              <Button type="submit" className="w-full" disabled={loading}>
-                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button type="submit" className="w-full" disabled={loading || googleLoading}>
+                 {(loading && !googleLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Sign Up
               </Button>
-              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading}>
+              <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading || googleLoading}>
+                {googleLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Sign in with Google
               </Button>
             </CardFooter>
