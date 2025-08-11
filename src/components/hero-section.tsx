@@ -13,6 +13,7 @@ import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader } from './ui/card';
 import Script from 'next/script';
+import { CommandSuggestions } from './command-suggestions';
 
 declare global {
   namespace JSX {
@@ -128,6 +129,7 @@ export function HeroSection() {
               </CardContent>
             </Card>
           )}
+           <CommandSuggestions />
         </>
       );
     }
