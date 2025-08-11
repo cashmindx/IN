@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Check, Crown } from 'lucide-react';
 import Link from 'next/link';
-import { LogIn, Phone } from 'lucide-react';
+import { LogIn, Phone, Zap } from 'lucide-react';
 import { ClientOnly } from './client-only';
 import { useEffect, useState } from 'react';
 import { auth, db } from '@/lib/firebase';
@@ -38,6 +38,7 @@ export function HeroSection() {
         if (subDocSnap.exists()) {
           setSubscriptionPlan(subDocSnap.data().plan);
         } else {
+          // Default to Free plan for logged-in users without a subscription document
           setSubscriptionPlan('Free');
         }
       } else {
@@ -51,7 +52,8 @@ export function HeroSection() {
     return () => unsubscribe();
   }, []);
 
-  const hasPaidSubscription = subscriptionPlan && subscriptionPlan !== 'Free';
+  const canChat = subscriptionPlan === 'Free' || (subscriptionPlan && subscriptionPlan !== 'Free');
+  const isFreePlan = subscriptionPlan === 'Free';
 
   const renderChatWidget = () => {
     if (isLoading) {
@@ -82,14 +84,30 @@ export function HeroSection() {
       )
     }
 
-    if (hasPaidSubscription) {
+    if (canChat) {
       return (
-        <ClientOnly>
-          <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
-        </ClientOnly>
+        <>
+          <ClientOnly>
+            <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
+          </ClientOnly>
+          {isFreePlan && (
+            <Card className="mt-4 text-center border-primary/50">
+              <CardContent className="p-4">
+                <p className="text-sm text-muted-foreground mb-2">You're using your one-time free strategy session.</p>
+                 <Button size="sm" asChild>
+                    <Link href="/#pricing">
+                       <Zap className="mr-2 h-4 w-4" />
+                       Upgrade for Unlimited Access
+                    </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          )}
+        </>
       );
     }
     
+    // This case now primarily applies if there's an issue or a non-chat plan exists
     return (
        <Card className="w-full max-w-md text-center">
             <CardHeader className="pb-2">
