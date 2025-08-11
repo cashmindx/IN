@@ -6,7 +6,7 @@ import { getFunctions } from 'firebase/functions';
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyD6ZzWUMwn4B1wkH_-KUt5l7B804ruVwzU",
+  apiKey: "AIzaSyC3RdSWJwva0mDMeJTyGnzaIRFtd-f0nGw",
   authDomain: "inflowcash.firebaseapp.com",
   projectId: "inflowcash",
   storageBucket: "inflowcash.appspot.com",
