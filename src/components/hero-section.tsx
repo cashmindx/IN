@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -156,7 +155,7 @@ export function HeroSection() {
               Thriving Business
             </span>
           </h1>
-          <p className="text-lg text-muted-foreground">
+          <p className="text-lg text-muted-foreground break-words">
             Meet Natalie, your personal business strategist. Get personalized, data-driven advice 24/7 to launch, grow, and scale your venture. Let's build your success story, together.
           </p>
           <ul className="space-y-2 text-muted-foreground self-center lg:self-start">
@@ -184,7 +183,7 @@ export function HeroSection() {
                   alt="Natalie - InFlowCash Business Strategist"
                   width={600}
                   height={800}
-                  className="object-cover w-full h-auto"
+                  className="object-cover w-full"
                   data-ai-hint="woman business professional"
                   priority
                 />
