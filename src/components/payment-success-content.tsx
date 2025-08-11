@@ -40,7 +40,8 @@ export function PaymentSuccessContent() {
               userId: user.uid,
               status: 'active',
               startDate: new Date().toISOString(),
-            });
+              freeSessionUsed: true, // Mark free session as used/irrelevant for paid plans
+            }, { merge: true }); // Use merge to update existing doc or create if not exists
             toast({ title: "Success", description: "Your subscription has been activated!" });
           } catch (firestoreError: any) {
             console.error("Error saving subscription to Firestore:", firestoreError);

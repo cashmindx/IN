@@ -7,10 +7,10 @@ import { Check, Crown } from 'lucide-react';
 import Link from 'next/link';
 import { LogIn, Phone, Zap } from 'lucide-react';
 import { ClientOnly } from './client-only';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader } from './ui/card';
 
 declare global {
@@ -23,37 +23,51 @@ declare global {
   }
 }
 
+interface Subscription {
+  plan: string;
+  freeSessionUsed: boolean;
+}
+
 export function HeroSection() {
   const [user, setUser] = useState<User | null>(null);
-  const [subscriptionPlan, setSubscriptionPlan] = useState<string | null>(null);
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const interactionMarked = useRef(false);
+
+  const markFreeSessionAsUsed = useCallback(async () => {
+    if (user && subscription?.plan === 'Free' && !subscription.freeSessionUsed && !interactionMarked.current) {
+      interactionMarked.current = true; // Prevent multiple writes
+      const subDocRef = doc(db, 'subscriptions', user.uid);
+      await setDoc(subDocRef, { freeSessionUsed: true }, { merge: true });
+      // Optimistically update local state
+      setSubscription(prev => prev ? { ...prev, freeSessionUsed: true } : null);
+    }
+  }, [user, subscription]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (currentUser) {
-        // User is signed in, check for subscription
         const subDocRef = doc(db, 'subscriptions', currentUser.uid);
         const subDocSnap = await getDoc(subDocRef);
         if (subDocSnap.exists()) {
-          setSubscriptionPlan(subDocSnap.data().plan);
+          setSubscription(subDocSnap.data() as Subscription);
         } else {
-          // Default to Free plan for logged-in users without a subscription document
-          setSubscriptionPlan('Free');
+          // Fallback if doc creation on signup failed
+          setSubscription({ plan: 'Free', freeSessionUsed: true });
         }
       } else {
-        // User is signed out
-        setSubscriptionPlan(null);
+        setSubscription(null);
       }
       setIsLoading(false);
+      interactionMarked.current = false;
     });
-
-    // Cleanup subscription on unmount
     return () => unsubscribe();
   }, []);
 
-  const canChat = subscriptionPlan === 'Free' || (subscriptionPlan && subscriptionPlan !== 'Free');
-  const isFreePlan = subscriptionPlan === 'Free';
+  const isPaidPlan = subscription && subscription.plan !== 'Free';
+  const canUseFreeSession = subscription?.plan === 'Free' && !subscription.freeSessionUsed;
+  const canChat = isPaidPlan || canUseFreeSession;
 
   const renderChatWidget = () => {
     if (isLoading) {
@@ -87,13 +101,15 @@ export function HeroSection() {
     if (canChat) {
       return (
         <>
-          <ClientOnly>
-            <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
-          </ClientOnly>
-          {isFreePlan && (
+          <div onClick={markFreeSessionAsUsed}>
+            <ClientOnly>
+              <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
+            </ClientOnly>
+          </div>
+          {canUseFreeSession && (
             <Card className="mt-4 text-center border-primary/50">
               <CardContent className="p-4">
-                <p className="text-sm text-muted-foreground mb-2">You're using your one-time free strategy session.</p>
+                <p className="text-sm text-muted-foreground mb-2">You are using your one-time free strategy session.</p>
                  <Button size="sm" asChild>
                     <Link href="/#pricing">
                        <Zap className="mr-2 h-4 w-4" />
@@ -107,15 +123,15 @@ export function HeroSection() {
       );
     }
     
-    // This case now primarily applies if there's an issue or a non-chat plan exists
+    // This case now handles free users who have used their session
     return (
        <Card className="w-full max-w-md text-center">
             <CardHeader className="pb-2">
                 <Crown className="mx-auto h-8 w-8 text-primary" />
-                <h3 className="text-xl font-bold">Upgrade to Chat</h3>
+                <h3 className="text-xl font-bold">Upgrade to Keep Chatting</h3>
             </CardHeader>
             <CardContent>
-                <p className="text-muted-foreground mb-4">Unlock direct chat with Natalie by choosing a plan that fits your growth needs.</p>
+                <p className="text-muted-foreground mb-4">You've used your one-time free session. Upgrade your plan to continue your conversation with Natalie.</p>
                 <Button asChild>
                     <Link href="/#pricing">
                         View Pricing Plans

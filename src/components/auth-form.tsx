@@ -7,8 +7,9 @@ import {
   signInWithEmailAndPassword,
   GoogleAuthProvider,
   signInWithPopup,
+  UserCredential,
 } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -24,6 +25,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
+import { doc, setDoc, getDoc } from 'firebase/firestore';
+
 
 export function AuthForm() {
   const [email, setEmail] = useState('');
@@ -32,11 +35,32 @@ export function AuthForm() {
   const { toast } = useToast();
   const router = useRouter();
 
+  const handleNewUser = async (userCredential: UserCredential) => {
+    const user = userCredential.user;
+    if (user) {
+      // Check if a subscription document already exists
+      const subDocRef = doc(db, 'subscriptions', user.uid);
+      const subDocSnap = await getDoc(subDocRef);
+      
+      if (!subDocSnap.exists()) {
+        // Create a free plan for the new user
+        await setDoc(subDocRef, {
+          userId: user.uid,
+          plan: 'Free',
+          freeSessionUsed: false,
+          status: 'active',
+          startDate: new Date().toISOString(),
+        });
+      }
+    }
+  };
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      await handleNewUser(userCredential);
       toast({ title: 'Success', description: 'Account created successfully!' });
       router.push('/');
     } catch (error: any) {
@@ -72,7 +96,8 @@ export function AuthForm() {
     setLoading(true);
     const provider = new GoogleAuthProvider();
     try {
-      await signInWithPopup(auth, provider);
+      const userCredential = await signInWithPopup(auth, provider);
+      await handleNewUser(userCredential);
       toast({ title: 'Success', description: 'Logged in successfully!' });
       router.push('/');
     } catch (error: any) {
