@@ -9,11 +9,15 @@ import Link from 'next/link';
 import { CheckCircle, Loader2 } from 'lucide-react';
 import { SiteHeader } from './site-header';
 import { SiteFooter } from './site-footer';
+import { auth, db } from '@/lib/firebase';
+import { doc, setDoc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 export function PaymentSuccessContent() {
   const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { toast } = useToast();
   const [orderDetails, setOrderDetails] = useState<{ orderID: string | null; plan: string | null }>({
     orderID: null,
     plan: null,
@@ -25,11 +29,37 @@ export function PaymentSuccessContent() {
 
     if (orderID && plan) {
       setOrderDetails({ orderID, plan });
+      
+      const unsubscribe = auth.onAuthStateChanged(async (user) => {
+        if (user) {
+          try {
+            // Save subscription to Firestore
+            await setDoc(doc(db, 'subscriptions', user.uid), {
+              plan: plan,
+              orderId: orderID,
+              userId: user.uid,
+              status: 'active',
+              startDate: new Date().toISOString(),
+            });
+            toast({ title: "Success", description: "Your subscription has been activated!" });
+          } catch (firestoreError: any) {
+            console.error("Error saving subscription to Firestore:", firestoreError);
+            setError("Your payment was successful, but we couldn't activate your subscription. Please contact support.");
+            toast({ variant: "destructive", title: "Activation Error", description: "Could not activate your subscription. Please contact support." });
+          }
+        } else {
+           setError("You are not logged in. Please log in to activate your subscription.");
+           toast({ variant: "destructive", title: "Authentication Error", description: "Please log in to activate your subscription." });
+        }
+        setIsLoading(false);
+      });
+
+      return () => unsubscribe();
     } else {
       setError('Could not retrieve payment details. Please check your account for transaction status or contact support.');
+      setIsLoading(false);
     }
-    setIsLoading(false);
-  }, [searchParams]);
+  }, [searchParams, toast]);
 
   return (
     <div className="bg-background text-foreground min-h-screen flex flex-col">
@@ -47,9 +77,10 @@ export function PaymentSuccessContent() {
             {isLoading && (
               <div className="flex justify-center items-center p-8">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                <span className="ml-4">Activating your plan...</span>
               </div>
             )}
-            {error && <p className="text-destructive">{error}</p>}
+            {error && <p className="text-destructive p-4 bg-destructive/10 rounded-md">{error}</p>}
             {!isLoading && !error && (
               <div className="text-left bg-muted p-4 rounded-lg space-y-2">
                 <p>

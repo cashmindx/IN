@@ -3,10 +3,15 @@
 
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { Check } from 'lucide-react';
+import { Check, Crown } from 'lucide-react';
 import Link from 'next/link';
 import { LogIn, Phone } from 'lucide-react';
 import { ClientOnly } from './client-only';
+import { useEffect, useState } from 'react';
+import { auth, db } from '@/lib/firebase';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import { Card, CardContent, CardHeader } from './ui/card';
 
 declare global {
   namespace JSX {
@@ -18,8 +23,90 @@ declare global {
   }
 }
 
-
 export function HeroSection() {
+  const [user, setUser] = useState<User | null>(null);
+  const [subscriptionPlan, setSubscriptionPlan] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setUser(currentUser);
+      if (currentUser) {
+        // User is signed in, check for subscription
+        const subDocRef = doc(db, 'subscriptions', currentUser.uid);
+        const subDocSnap = await getDoc(subDocRef);
+        if (subDocSnap.exists()) {
+          setSubscriptionPlan(subDocSnap.data().plan);
+        } else {
+          setSubscriptionPlan('Free');
+        }
+      } else {
+        // User is signed out
+        setSubscriptionPlan(null);
+      }
+      setIsLoading(false);
+    });
+
+    // Cleanup subscription on unmount
+    return () => unsubscribe();
+  }, []);
+
+  const hasPaidSubscription = subscriptionPlan && subscriptionPlan !== 'Free';
+
+  const renderChatWidget = () => {
+    if (isLoading) {
+      return (
+        <div className="w-full max-w-md p-8 flex items-center justify-center bg-muted rounded-lg h-[200px]">
+          <p>Loading chat...</p>
+        </div>
+      );
+    }
+
+    if (!user) {
+      return (
+        <Card className="w-full max-w-md text-center">
+            <CardHeader className="pb-2">
+                <Crown className="mx-auto h-8 w-8 text-primary" />
+                <h3 className="text-xl font-bold">Exclusive Access</h3>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground mb-4">Please log in to chat with Natalie and unlock personalized strategies.</p>
+                <Button asChild>
+                    <Link href="/login">
+                        <LogIn className="mr-2" />
+                        Log In to Chat
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+      )
+    }
+
+    if (hasPaidSubscription) {
+      return (
+        <ClientOnly>
+          <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
+        </ClientOnly>
+      );
+    }
+    
+    return (
+       <Card className="w-full max-w-md text-center">
+            <CardHeader className="pb-2">
+                <Crown className="mx-auto h-8 w-8 text-primary" />
+                <h3 className="text-xl font-bold">Upgrade to Chat</h3>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground mb-4">Unlock direct chat with Natalie by choosing a plan that fits your growth needs.</p>
+                <Button asChild>
+                    <Link href="/#pricing">
+                        View Pricing Plans
+                    </Link>
+                </Button>
+            </CardContent>
+        </Card>
+    )
+  }
 
   return (
       <section className="flex flex-col lg:flex-row gap-12 items-center py-16 sm:py-24 section-with-text">
@@ -68,9 +155,7 @@ export function HeroSection() {
               <p className="text-sm text-muted-foreground">Your Personal Business Strategist</p>
             </div>
              <div id="chat" className="w-full mt-4">
-              <ClientOnly>
-                <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
-              </ClientOnly>
+              {renderChatWidget()}
             </div>
         </div>
       </section>
