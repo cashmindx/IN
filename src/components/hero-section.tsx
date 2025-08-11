@@ -12,6 +12,7 @@ import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader } from './ui/card';
+import Script from 'next/script';
 
 declare global {
   namespace JSX {
@@ -111,6 +112,7 @@ export function HeroSection() {
           <div onPointerDown={markFreeSessionAsUsed} onFocus={markFreeSessionAsUsed}>
             <ClientOnly>
               <elevenlabs-convai agent-id="agent_9601k1vj4ffqf6dafbzgk46e5yqe"></elevenlabs-convai>
+              <Script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript" />
             </ClientOnly>
           </div>
           {canUseFreeSession && (
