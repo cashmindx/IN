@@ -63,28 +63,6 @@ const plans = [
     },
 ];
 
-
-function PlanButton({ plan }: { plan: (typeof plans)[0] }) {
-    if (plan.action) {
-        return (
-            <Button asChild className="w-full">
-                <Link href={plan.action}>{plan.buttonText}</Link>
-            </Button>
-        );
-    }
-
-    if (plan.hostedButtonId) {
-        return <PayPalHostedButton hostedButtonId={plan.hostedButtonId} planName={plan.name} />;
-    }
-
-    return (
-        <Button className="w-full" disabled>
-            Not available
-        </Button>
-    );
-}
-
-
 export function PricingSection() {
     return (
         <ClientOnly>
@@ -127,7 +105,17 @@ export function PricingSection() {
                             </CardContent>
                             <CardFooter className="mt-auto pt-6">
                                 <div className="w-full">
-                                    <PlanButton plan={plan} />
+                                    {plan.hostedButtonId ? (
+                                        <PayPalHostedButton hostedButtonId={plan.hostedButtonId} planName={plan.name} />
+                                    ) : plan.action ? (
+                                        <Button asChild className="w-full">
+                                            <Link href={plan.action}>{plan.buttonText}</Link>
+                                        </Button>
+                                    ) : (
+                                        <Button className="w-full" disabled>
+                                            Not available
+                                        </Button>
+                                    )}
                                 </div>
                             </CardFooter>
                         </Card>
