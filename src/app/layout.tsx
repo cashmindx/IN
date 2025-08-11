@@ -23,7 +23,7 @@ export default function RootLayout({
         <Script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript" />
         <Script 
           src="https://www.paypal.com/sdk/js?client-id=AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4&components=hosted-buttons"
-          strategy="beforeInteractive"
+          strategy="lazyOnload"
         />
       </body>
     </html>
