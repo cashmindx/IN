@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
-import { PayPalHostedButton } from '@/components/paypal-hosted-button';
+import { PayPalButton } from '@/components/paypal-button';
 
 const plans = [
     {
@@ -106,7 +106,7 @@ export function PricingSection() {
                             <CardFooter className="mt-auto pt-6">
                                 <div className="w-full">
                                     {plan.hostedButtonId ? (
-                                        <PayPalHostedButton hostedButtonId={plan.hostedButtonId} planName={plan.name} />
+                                        <PayPalButton hostedButtonId={plan.hostedButtonId} />
                                     ) : plan.action ? (
                                         <Button asChild className="w-full">
                                             <Link href={plan.action}>{plan.buttonText}</Link>
