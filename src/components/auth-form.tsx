@@ -34,28 +34,30 @@ export function AuthForm() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [isCheckingRedirect, setIsCheckingRedirect] = useState(true);
   const { toast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
     const handleRedirectResult = async () => {
-        setGoogleLoading(true);
-        try {
-            const result = await getRedirectResult(auth);
-            if (result) {
-                await handleNewUser(result);
-                toast({ title: 'Success', description: 'Logged in successfully!' });
-                router.push('/');
-            }
-        } catch (error: any) {
-             toast({
-                variant: 'destructive',
-                title: 'Error',
-                description: error.message,
-            });
-        } finally {
-            setGoogleLoading(false);
+      try {
+        const result = await getRedirectResult(auth);
+        if (result) {
+          setGoogleLoading(true); // Show loader specifically for Google redirect processing
+          await handleNewUser(result);
+          toast({ title: 'Success', description: 'Logged in successfully!' });
+          router.push('/');
         }
+      } catch (error: any) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: error.message,
+        });
+        setGoogleLoading(false);
+      } finally {
+        setIsCheckingRedirect(false);
+      }
     };
     handleRedirectResult();
   }, [router, toast]);
@@ -107,7 +109,8 @@ export function AuthForm() {
       await signInWithEmailAndPassword(auth, email, password);
       toast({ title: 'Success', description: 'Logged in successfully!' });
       router.push('/');
-    } catch (error: any) {
+    } catch (error: any)
+    {
       toast({
         variant: 'destructive',
         title: 'Error',
@@ -133,6 +136,13 @@ export function AuthForm() {
     }
   };
 
+  if (isCheckingRedirect) {
+    return (
+        <div className="flex items-center justify-center p-8">
+            <Loader2 className="h-8 w-8 animate-spin" />
+        </div>
+    );
+  }
 
   return (
     <Tabs defaultValue="login" className="w-full">
@@ -159,6 +169,7 @@ export function AuthForm() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  disabled={loading || googleLoading}
                 />
               </div>
               <div className="space-y-2">
@@ -169,12 +180,13 @@ export function AuthForm() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading || googleLoading}
                 />
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
               <Button type="submit" className="w-full" disabled={loading || googleLoading}>
-                {(loading && !googleLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Login
               </Button>
                <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading || googleLoading}>
@@ -204,6 +216,7 @@ export function AuthForm() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  disabled={loading || googleLoading}
                 />
               </div>
               <div className="space-y-2">
@@ -214,12 +227,13 @@ export function AuthForm() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading || googleLoading}
                 />
               </div>
             </CardContent>
             <CardFooter className="flex flex-col gap-4">
               <Button type="submit" className="w-full" disabled={loading || googleLoading}>
-                 {(loading && !googleLoading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                 {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Sign Up
               </Button>
               <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading || googleLoading}>
