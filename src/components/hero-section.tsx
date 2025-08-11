@@ -108,7 +108,7 @@ export function HeroSection() {
         <>
           <div onPointerDown={markFreeSessionAsUsed} onFocus={markFreeSessionAsUsed}>
             <ClientOnly>
-              <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
+              <elevenlabs-convai agent-id="agent_9601k1vj4ffqf6dafbzgk46e5yqe"></elevenlabs-convai>
             </ClientOnly>
           </div>
           {canUseFreeSession && (
@@ -180,7 +180,7 @@ export function HeroSection() {
         <div className="relative flex flex-col items-center justify-center gap-4 w-full lg:w-auto">
             <div className="w-full max-w-md overflow-hidden rounded-lg shadow-2xl shadow-primary/20">
               <Image
-                  src="/natalie.jpg"
+                  src="https://storage.googleapis.com/fsm-studio-template-assets/natalie-800.jpg"
                   alt="Natalie - InFlowCash Business Strategist"
                   width={600}
                   height={800}
