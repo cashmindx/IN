@@ -38,9 +38,14 @@ export function HeroSection() {
     if (user && subscription?.plan === 'Free' && !subscription.freeSessionUsed && !interactionMarked.current) {
       interactionMarked.current = true; // Prevent multiple writes
       const subDocRef = doc(db, 'subscriptions', user.uid);
-      await setDoc(subDocRef, { freeSessionUsed: true }, { merge: true });
-      // Optimistically update local state
-      setSubscription(prev => prev ? { ...prev, freeSessionUsed: true } : null);
+      try {
+        await setDoc(subDocRef, { freeSessionUsed: true }, { merge: true });
+        // Optimistically update local state
+        setSubscription(prev => prev ? { ...prev, freeSessionUsed: true } : null);
+      } catch (error) {
+        console.error("Failed to mark free session as used:", error);
+        interactionMarked.current = false; // Allow retry on error
+      }
     }
   }, [user, subscription]);
 
@@ -54,7 +59,7 @@ export function HeroSection() {
           setSubscription(subDocSnap.data() as Subscription);
         } else {
           // Fallback if doc creation on signup failed
-          setSubscription({ plan: 'Free', freeSessionUsed: true });
+          setSubscription({ plan: 'Free', freeSessionUsed: false });
         }
       } else {
         setSubscription(null);
@@ -101,7 +106,7 @@ export function HeroSection() {
     if (canChat) {
       return (
         <>
-          <div onClick={markFreeSessionAsUsed}>
+          <div onPointerDown={markFreeSessionAsUsed} onFocus={markFreeSessionAsUsed}>
             <ClientOnly>
               <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
             </ClientOnly>
@@ -162,7 +167,7 @@ export function HeroSection() {
           </ul>
           <div className="flex gap-4">
             <Button size="lg" asChild>
-                <Link href="/login">
+                <Link href="#chat">
                     <Phone className="mr-2" />
                     Consult Natalie
                 </Link>

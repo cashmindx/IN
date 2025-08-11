@@ -28,42 +28,44 @@ export function PaymentSuccessContent() {
     const orderID = searchParams.get('orderID');
     const plan = searchParams.get('plan');
 
-    if (orderID && plan) {
-      setOrderDetails({ orderID, plan });
-      
-      const unsubscribe = auth.onAuthStateChanged(async (user) => {
-        if (user) {
-          try {
-            const startDate = new Date();
-            const endDate = add(startDate, { days: 30 });
-            // Save subscription to Firestore
-            await setDoc(doc(db, 'subscriptions', user.uid), {
-              plan: plan,
-              orderId: orderID,
-              userId: user.uid,
-              status: 'active',
-              startDate: startDate.toISOString(),
-              endDate: endDate.toISOString(),
-              freeSessionUsed: true, // Mark free session as used/irrelevant for paid plans
-            }, { merge: true }); // Use merge to update existing doc or create if not exists
-            toast({ title: "Success", description: "Your subscription has been activated!" });
-          } catch (firestoreError: any) {
-            console.error("Error saving subscription to Firestore:", firestoreError);
-            setError("Your payment was successful, but we couldn't activate your subscription. Please contact support.");
-            toast({ variant: "destructive", title: "Activation Error", description: "Could not activate your subscription. Please contact support." });
-          }
-        } else {
-           setError("You are not logged in. Please log in to activate your subscription.");
-           toast({ variant: "destructive", title: "Authentication Error", description: "Please log in to activate your subscription." });
-        }
-        setIsLoading(false);
-      });
-
-      return () => unsubscribe();
-    } else {
+    if (!orderID || !plan) {
       setError('Could not retrieve payment details. Please check your account for transaction status or contact support.');
       setIsLoading(false);
+      return;
     }
+    
+    setOrderDetails({ orderID, plan });
+      
+    const unsubscribe = auth.onAuthStateChanged(async (user) => {
+      if (user) {
+        try {
+          const startDate = new Date();
+          const endDate = add(startDate, { days: 30 });
+          // Save subscription to Firestore
+          await setDoc(doc(db, 'subscriptions', user.uid), {
+            plan: plan,
+            orderId: orderID,
+            userId: user.uid,
+            status: 'active',
+            startDate: startDate.toISOString(),
+            endDate: endDate.toISOString(),
+            freeSessionUsed: true, // Mark free session as used/irrelevant for paid plans
+          }, { merge: true }); // Use merge to update existing doc or create if not exists
+          toast({ title: "Success", description: "Your subscription has been activated!" });
+        } catch (firestoreError: any) {
+          console.error("Error saving subscription to Firestore:", firestoreError);
+          setError("Your payment was successful, but we couldn't activate your subscription. Please contact support.");
+          toast({ variant: "destructive", title: "Activation Error", description: "Could not activate your subscription. Please contact support." });
+        }
+      } else {
+         setError("You are not logged in. Please log in to activate your subscription.");
+         toast({ variant: "destructive", title: "Authentication Error", description: "Please log in to activate your subscription." });
+      }
+      setIsLoading(false);
+    });
+
+    return () => unsubscribe();
+    
   }, [searchParams, toast]);
 
   return (
@@ -96,7 +98,7 @@ export function PaymentSuccessContent() {
                 </p>
                 <p className="text-sm text-muted-foreground pt-2">
                   Your plan has been activated. You can now access your new features. A confirmation has been sent to your email.
-                p>
+                </p>
               </div>
             )}
             <Button asChild className="w-full mt-6">

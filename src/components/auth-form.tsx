@@ -200,7 +200,7 @@ export function AuthForm() {
                 Sign Up
               </Button>
               <Button variant="outline" className="w-full" onClick={handleGoogleSignIn} disabled={loading}>
-                Sign up with Google
+                Sign in with Google
               </Button>
             </CardFooter>
           </form>

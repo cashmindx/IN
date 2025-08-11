@@ -1,6 +1,6 @@
 
 'use client';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ClientOnly } from './client-only';
+import { PayPalHostedButton } from '@/components/paypal-hosted-button';
 
 const plans = [
     {
@@ -64,15 +65,6 @@ const plans = [
 
 
 function PlanButton({ plan }: { plan: (typeof plans)[0] }) {
-
-    useEffect(() => {
-        if (plan.hostedButtonId && window.paypal) {
-            window.paypal.HostedButtons({
-                hostedButtonId: plan.hostedButtonId,
-            }).render(`#paypal-container-${plan.hostedButtonId}`);
-        }
-    }, [plan.hostedButtonId]);
-
     if (plan.action) {
         return (
             <Button asChild className="w-full">
@@ -82,7 +74,7 @@ function PlanButton({ plan }: { plan: (typeof plans)[0] }) {
     }
 
     if (plan.hostedButtonId) {
-        return <div id={`paypal-container-${plan.hostedButtonId}`} className="w-full" />;
+        return <PayPalHostedButton hostedButtonId={plan.hostedButtonId} planName={plan.name} />;
     }
 
     return (
