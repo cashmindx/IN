@@ -12,6 +12,7 @@ import { SiteFooter } from './site-footer';
 import { auth, db } from '@/lib/firebase';
 import { doc, setDoc } from 'firebase/firestore';
 import { useToast } from '@/hooks/use-toast';
+import { add } from 'date-fns';
 
 export function PaymentSuccessContent() {
   const searchParams = useSearchParams();
@@ -33,13 +34,16 @@ export function PaymentSuccessContent() {
       const unsubscribe = auth.onAuthStateChanged(async (user) => {
         if (user) {
           try {
+            const startDate = new Date();
+            const endDate = add(startDate, { days: 30 });
             // Save subscription to Firestore
             await setDoc(doc(db, 'subscriptions', user.uid), {
               plan: plan,
               orderId: orderID,
               userId: user.uid,
               status: 'active',
-              startDate: new Date().toISOString(),
+              startDate: startDate.toISOString(),
+              endDate: endDate.toISOString(),
               freeSessionUsed: true, // Mark free session as used/irrelevant for paid plans
             }, { merge: true }); // Use merge to update existing doc or create if not exists
             toast({ title: "Success", description: "Your subscription has been activated!" });
@@ -92,7 +96,7 @@ export function PaymentSuccessContent() {
                 </p>
                 <p className="text-sm text-muted-foreground pt-2">
                   Your plan has been activated. You can now access your new features. A confirmation has been sent to your email.
-                </p>
+                p>
               </div>
             )}
             <Button asChild className="w-full mt-6">
