@@ -186,7 +186,6 @@ export function HeroSection() {
                   height={800}
                   className="w-full h-auto"
                   data-ai-hint="woman business professional"
-                  priority
                 />
             </div>
             <div className="text-center mt-4">
