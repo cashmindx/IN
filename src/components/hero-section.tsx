@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -177,13 +178,13 @@ export function HeroSection() {
            </div>
         </div>
         <div className="relative flex flex-col items-center justify-center gap-4 w-full lg:w-auto">
-            <div className="w-full max-w-md overflow-hidden rounded-lg shadow-2xl shadow-primary/20">
+            <div className="w-full max-w-md overflow-hidden rounded-lg shadow-2xl shadow-primary/20 aspect-[3/4]">
               <Image
                   src="https://storage.googleapis.com/fsm-studio-template-assets/natalie-800.jpg"
                   alt="Natalie - InFlowCash Business Strategist"
                   width={600}
                   height={800}
-                  className="object-cover w-full"
+                  className="object-cover object-top w-full h-full"
                   data-ai-hint="woman business professional"
                   priority
                 />
