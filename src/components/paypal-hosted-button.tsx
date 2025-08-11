@@ -48,5 +48,5 @@ export function PayPalHostedButton({ hostedButtonId, planName }: PayPalHostedBut
     };
   }, [hostedButtonId, planName, router, buttonContainerId]);
 
-  return <div id={buttonContainerId} className="w-full" />;
+  return <div id={buttonContainerId} className="w-full min-h-[44px]" />;
 }

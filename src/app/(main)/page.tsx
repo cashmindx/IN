@@ -16,8 +16,8 @@ export default function Home() {
       <main className="flex-grow container mx-auto px-4">
         <HeroSection />
         <ConsultationSection />
-        <TestimonialsSection />
         <PricingSection />
+        <TestimonialsSection />
       </main>
       <SiteFooter />
       <Toaster />
