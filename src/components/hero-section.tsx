@@ -58,7 +58,9 @@ export function HeroSection() {
         if (subDocSnap.exists()) {
           setSubscription(subDocSnap.data() as Subscription);
         } else {
-          // Fallback if doc creation on signup failed
+          // If the doc doesn't exist for a logged-in user, it's a new free user.
+          // Set the default state locally to show the widget immediately.
+          // The auth form `handleNewUser` will create the doc in Firestore.
           setSubscription({ plan: 'Free', freeSessionUsed: false });
         }
       } else {
@@ -184,7 +186,7 @@ export function HeroSection() {
                   alt="Natalie - InFlowCash Business Strategist"
                   width={600}
                   height={800}
-                  className="w-full h-auto"
+                  className="w-full h-auto object-cover object-top"
                   data-ai-hint="woman business professional"
                 />
             </div>
