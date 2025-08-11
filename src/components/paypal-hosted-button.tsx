@@ -1,7 +1,9 @@
 
 'use client';
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { Loader2 } from 'lucide-react';
+import { Button } from './ui/button';
 
 declare global {
   interface Window {
@@ -21,13 +23,31 @@ interface PayPalHostedButtonProps {
 export function PayPalHostedButton({ hostedButtonId, planName }: PayPalHostedButtonProps) {
   const router = useRouter();
   const buttonContainerId = `paypal-button-container-${hostedButtonId}`;
+  const [isSdkReady, setIsSdkReady] = useState(false);
 
   useEffect(() => {
     let isMounted = true;
     
-    // Check if PayPal script is loaded
     if (window.paypal && window.paypal.HostedButtons) {
-      window.paypal.HostedButtons({
+      setIsSdkReady(true);
+    } else {
+      const interval = setInterval(() => {
+        if (window.paypal && window.paypal.HostedButtons) {
+          setIsSdkReady(true);
+          clearInterval(interval);
+        }
+      }, 200);
+      return () => clearInterval(interval);
+    }
+
+    if (isSdkReady && isMounted) {
+      // Clear container in case of re-render
+      const container = document.getElementById(buttonContainerId);
+      if(container) {
+          container.innerHTML = "";
+      }
+
+      window.paypal!.HostedButtons({
         hostedButtonId: hostedButtonId,
         onApprove: (data: { orderID: string }) => {
           if (isMounted) {
@@ -41,12 +61,17 @@ export function PayPalHostedButton({ hostedButtonId, planName }: PayPalHostedBut
 
     return () => {
       isMounted = false;
-      const container = document.getElementById(buttonContainerId);
-      if (container) {
-          container.innerHTML = "";
-      }
     };
-  }, [hostedButtonId, planName, router, buttonContainerId]);
+  }, [hostedButtonId, planName, router, buttonContainerId, isSdkReady]);
+
+  if (!isSdkReady) {
+    return (
+        <Button className="w-full" disabled>
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            Loading...
+        </Button>
+    )
+  }
 
   return <div id={buttonContainerId} className="w-full min-h-[44px]" />;
 }
