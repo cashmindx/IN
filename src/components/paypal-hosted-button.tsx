@@ -3,10 +3,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Loader2 } from 'lucide-react';
-import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
-import { Button } from './ui/button';
 
 interface PayPalHostedButtonProps {
   hostedButtonId: string;
@@ -25,19 +22,10 @@ declare global {
 export function PayPalHostedButton({ hostedButtonId }: PayPalHostedButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const { toast } = useToast();
-  const router = useRouter();
 
   useEffect(() => {
-    const unsubscribe = auth.onAuthStateChanged(user => {
-      setIsLoggedIn(!!user);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (!isLoggedIn || !hostedButtonId) {
+    if (!hostedButtonId) {
         setIsLoading(false);
         return;
     }
@@ -75,28 +63,10 @@ export function PayPalHostedButton({ hostedButtonId }: PayPalHostedButtonProps) 
     }, 500);
 
     return () => clearInterval(interval);
-  }, [hostedButtonId, isLoggedIn, toast]);
+  }, [hostedButtonId, toast]);
 
-  const handleLoginRedirect = () => {
-    toast({
-        title: 'Please Log In',
-        description: 'You need to be logged in to make a purchase.',
-    });
-    router.push('/login');
-  };
 
   const containerId = `paypal-container-${hostedButtonId}`;
-
-  if (!isLoggedIn) {
-    return (
-        <Button
-            onClick={handleLoginRedirect}
-            className="w-full"
-        >
-            Select Plan
-        </Button>
-    );
-  }
 
   return (
     <div className="relative min-h-[44px]">

@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import Link from 'next/link';
 import { ClientOnly } from './client-only';
 import { PayPalHostedButton } from './paypal-hosted-button';
 
@@ -18,8 +17,7 @@ const plans = [
         { text: "15-minute Strategy Session (one-time)", included: true },
         { text: "Access to basic tools", included: true },
       ],
-      buttonText: 'Get Started',
-      action: '/login'
+      buttonText: 'Start for Free',
     },
     {
       name: 'Starter',
@@ -106,13 +104,9 @@ export function PricingSection() {
                                 <div className="w-full">
                                     {plan.hostedButtonId ? (
                                        <PayPalHostedButton hostedButtonId={plan.hostedButtonId} />
-                                    ) : plan.action ? (
-                                        <Button asChild className="w-full">
-                                            <Link href={plan.action}>{plan.buttonText}</Link>
-                                        </Button>
                                     ) : (
-                                        <Button className="w-full" disabled>
-                                            Not available
+                                        <Button className="w-full" variant="outline">
+                                            {plan.buttonText}
                                         </Button>
                                     )}
                                 </div>

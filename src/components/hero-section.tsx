@@ -3,106 +3,24 @@
 
 import { Button } from '@/components/ui/button';
 import Image from 'next/image';
-import { Check, Crown } from 'lucide-react';
+import { Check } from 'lucide-react';
 import Link from 'next/link';
-import { LogIn, Phone, Zap } from 'lucide-react';
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { auth, db } from '@/lib/firebase';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { doc, getDoc, setDoc } from 'firebase/firestore';
-import { Card, CardContent, CardHeader } from './ui/card';
+import { Phone, Zap } from 'lucide-react';
 import { CommandSuggestions } from './command-suggestions';
 import { ChatWidget } from './chat-widget';
-
-interface Subscription {
-  plan: string;
-  freeSessionUsed: boolean;
-}
+import { Card, CardContent } from './ui/card';
 
 export function HeroSection() {
-  const [user, setUser] = useState<User | null>(null);
-  const [subscription, setSubscription] = useState<Subscription | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const interactionMarked = useRef(false);
-
-  const markFreeSessionAsUsed = useCallback(async () => {
-    if (user && subscription?.plan === 'Free' && !subscription.freeSessionUsed && !interactionMarked.current) {
-      interactionMarked.current = true; // Prevent multiple writes
-      const subDocRef = doc(db, 'subscriptions', user.uid);
-      try {
-        await setDoc(subDocRef, { freeSessionUsed: true }, { merge: true });
-        // Optimistically update local state
-        setSubscription(prev => prev ? { ...prev, freeSessionUsed: true } : null);
-      } catch (error) {
-        console.error("Failed to mark free session as used:", error);
-        interactionMarked.current = false; // Allow retry on error
-      }
-    }
-  }, [user, subscription]);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        const subDocRef = doc(db, 'subscriptions', currentUser.uid);
-        const subDocSnap = await getDoc(subDocRef);
-        if (subDocSnap.exists()) {
-          setSubscription(subDocSnap.data() as Subscription);
-        } else {
-          setSubscription({ plan: 'Free', freeSessionUsed: false });
-        }
-      } else {
-        setSubscription(null);
-      }
-      setIsLoading(false);
-      interactionMarked.current = false;
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const isPaidPlan = subscription && subscription.plan !== 'Free';
-  const canUseFreeSession = subscription?.plan === 'Free' && !subscription.freeSessionUsed;
-  const canChat = isPaidPlan || canUseFreeSession;
 
   const renderChatWidget = () => {
-    if (isLoading) {
-      return (
-        <div className="w-full max-w-md p-8 flex items-center justify-center bg-muted rounded-lg h-[200px]">
-          <p>Loading chat...</p>
-        </div>
-      );
-    }
-
-    if (!user) {
-      return (
-        <Card className="w-full max-w-md text-center">
-            <CardHeader className="pb-2">
-                <Crown className="mx-auto h-8 w-8 text-primary" />
-                <h3 className="text-xl font-bold">Exclusive Access</h3>
-            </CardHeader>
-            <CardContent>
-                <p className="text-muted-foreground mb-4">Please log in to chat with Natalie and unlock personalized strategies.</p>
-                <Button asChild>
-                    <Link href="/login">
-                        <LogIn className="mr-2" />
-                        Log In to Chat
-                    </Link>
-                </Button>
-            </CardContent>
-        </Card>
-      )
-    }
-
-    if (canChat) {
       return (
         <>
-          <div onPointerDown={markFreeSessionAsUsed} onFocus={markFreeSessionAsUsed}>
+          <div>
             <ChatWidget />
           </div>
-          {canUseFreeSession && (
             <Card className="mt-4 text-center border-primary/50">
               <CardContent className="p-4">
-                <p className="text-sm text-muted-foreground mb-2">You are using your one-time free strategy session.</p>
+                <p className="text-sm text-muted-foreground mb-2">You get a one-time free strategy session.</p>
                  <Button size="sm" asChild>
                     <Link href="/#pricing">
                        <Zap className="mr-2 h-4 w-4" />
@@ -111,29 +29,9 @@ export function HeroSection() {
                 </Button>
               </CardContent>
             </Card>
-          )}
            <CommandSuggestions />
         </>
       );
-    }
-    
-    // This case now handles free users who have used their session
-    return (
-       <Card className="w-full max-w-md text-center">
-            <CardHeader className="pb-2">
-                <Crown className="mx-auto h-8 w-8 text-primary" />
-                <h3 className="text-xl font-bold">Upgrade to Keep Chatting</h3>
-            </CardHeader>
-            <CardContent>
-                <p className="text-muted-foreground mb-4">You've used your one-time free session. Upgrade your plan to continue your conversation with Natalie.</p>
-                <Button asChild>
-                    <Link href="/#pricing">
-                        View Pricing Plans
-                    </Link>
-                </Button>
-            </CardContent>
-        </Card>
-    )
   }
 
   return (

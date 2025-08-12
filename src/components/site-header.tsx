@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
-import { Menu, LogIn, MessageCircle } from 'lucide-react';
+import { Menu } from 'lucide-react';
 
 export function SiteHeader() {
   return (
@@ -28,12 +28,6 @@ export function SiteHeader() {
             <Button variant="ghost" asChild>
               <Link href="/#chat">Chat with Natalie</Link>
             </Button>
-            <Button asChild>
-              <Link href="/login">
-                <LogIn className="mr-2" />
-                Get Started
-              </Link>
-            </Button>
           </nav>
 
           <Sheet>
@@ -48,14 +42,6 @@ export function SiteHeader() {
                     <Link href="/#pricing" className="text-muted-foreground hover:text-foreground">Pricing</Link>
                     <Link href="/#consult" className="text-muted-foreground hover:text-foreground">Get Strategy</Link>
                     <Link href="/#chat" className="text-muted-foreground hover:text-foreground">Chat with Natalie</Link>
-                    <div className="mt-4 border-t pt-4">
-                       <Button asChild className="w-full">
-                          <Link href="/login">
-                            <LogIn className="mr-2" />
-                            Get Started
-                          </Link>
-                        </Button>
-                    </div>
                 </nav>
             </SheetContent>
           </Sheet>
