@@ -6,9 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
-import Image from 'next/image';
 import { ClientOnly } from './client-only';
-import { PayPalButton } from '@/components/paypal-button';
 
 const plans = [
     {
@@ -32,7 +30,7 @@ const plans = [
         { text: "Full access to all tools", included: true },
       ],
       buttonText: 'Select Plan',
-      hostedButtonId: "EBFCWEZT9LS9L"
+      payPalLink: "https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=EBFCWEZT9LS9L"
     },
     {
       name: 'Growth',
@@ -46,7 +44,7 @@ const plans = [
       ],
       buttonText: 'Select Plan',
       isPopular: true,
-      hostedButtonId: "78KPB8LCKPCY8"
+      payPalLink: "https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=78KPB8LCKPCY8"
     },
     {
       name: 'VIP',
@@ -59,7 +57,7 @@ const plans = [
         { text: "24/7 Priority Support", included: true },
       ],
       buttonText: 'Select Plan',
-      hostedButtonId: "5WC4B29XV8YYL"
+      payPalLink: "https://www.paypal.com/cgi-bin/webscr?cmd=_s-xclick&hosted_button_id=5WC4B29XV8YYL"
     },
 ];
 
@@ -105,8 +103,10 @@ export function PricingSection() {
                             </CardContent>
                             <CardFooter className="mt-auto pt-6">
                                 <div className="w-full">
-                                    {plan.hostedButtonId ? (
-                                        <PayPalButton hostedButtonId={plan.hostedButtonId} />
+                                    {plan.payPalLink ? (
+                                        <Button asChild className="w-full">
+                                            <a href={plan.payPalLink} target="_blank" rel="noopener noreferrer">{plan.buttonText}</a>
+                                        </Button>
                                     ) : plan.action ? (
                                         <Button asChild className="w-full">
                                             <Link href={plan.action}>{plan.buttonText}</Link>
