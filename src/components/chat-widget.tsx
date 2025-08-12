@@ -2,61 +2,57 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { ClientOnly } from './client-only';
+import { Loader2 } from 'lucide-react';
 
 const AGENT_ID = 'agent_3101k2b18dr1f7yrd5gq0bzm1ppq';
 
 export function ChatWidget() {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [isLoaded, setIsLoaded] = useState(false);
   const [isRendered, setIsRendered] = useState(false);
 
   useEffect(() => {
-    // Function to check for the library and render the widget
-    const tryRenderWidget = () => {
-      if (
-        !isRendered &&
-        containerRef.current &&
-        window.elevenlabs &&
-        window.elevenlabs.convai &&
-        typeof window.elevenlabs.convai.render === 'function'
-      ) {
+    const renderWidget = () => {
+      if (containerRef.current && !isRendered && window.elevenlabs?.convai?.render) {
         window.elevenlabs.convai.render(containerRef.current, {
           agentId: AGENT_ID,
         });
-        setIsRendered(true); // Mark as rendered to prevent re-rendering
-        return true; // Indicate success
+        setIsRendered(true);
       }
-      return false; // Indicate failure
     };
-
-    // If already rendered, do nothing
-    if (isRendered) {
-      return;
+    
+    // Check if the script is already loaded
+    if (window.elevenlabs?.convai?.render) {
+      setIsLoaded(true);
+      renderWidget();
+    } else {
+      // If not, set up an interval to check for it.
+      const intervalId = setInterval(() => {
+        if (window.elevenlabs?.convai?.render) {
+          setIsLoaded(true);
+          renderWidget();
+          clearInterval(intervalId);
+        }
+      }, 100);
+      return () => clearInterval(intervalId);
     }
 
-    // Try to render immediately
-    if (tryRenderWidget()) {
-      return;
-    }
+  }, [isRendered]);
 
-    // If it fails, set up an interval to check for the library
-    const intervalId = setInterval(() => {
-      if (tryRenderWidget()) {
-        clearInterval(intervalId); // Clear interval on success
-      }
-    }, 100); // Check every 100ms
-
-    // Cleanup function to clear the interval if the component unmounts
-    return () => clearInterval(intervalId);
-  }, [isRendered]); // Rerun effect if isRendered changes
+  if (!isLoaded) {
+    return (
+      <div className="flex items-center justify-center p-8 bg-muted rounded-lg min-h-[400px]">
+        <Loader2 className="h-8 w-8 animate-spin" />
+        <span className="ml-2">Loading Chat...</span>
+      </div>
+    );
+  }
 
   return (
-    <ClientOnly>
-      <div
-        ref={containerRef}
-        id="elevenlabs-chat-widget"
-        className="w-full max-w-md min-h-[400px]" // Added min-height to ensure container has space
-      />
-    </ClientOnly>
+    <div
+      ref={containerRef}
+      id="elevenlabs-chat-widget"
+      className="w-full max-w-md min-h-[400px] rounded-lg bg-card" 
+    />
   );
 }
