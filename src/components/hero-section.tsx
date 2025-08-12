@@ -6,24 +6,13 @@ import Image from 'next/image';
 import { Check, Crown } from 'lucide-react';
 import Link from 'next/link';
 import { LogIn, Phone, Zap } from 'lucide-react';
-import { ClientOnly } from './client-only';
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { auth, db } from '@/lib/firebase';
 import { onAuthStateChanged, User } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { Card, CardContent, CardHeader } from './ui/card';
-import Script from 'next/script';
 import { CommandSuggestions } from './command-suggestions';
-
-declare global {
-  namespace JSX {
-    interface IntrinsicElements {
-      'elevenlabs-convai': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & {
-        'agent-id'?: string;
-      };
-    }
-  }
-}
+import { ChatWidget } from './chat-widget';
 
 interface Subscription {
   plan: string;
@@ -60,9 +49,6 @@ export function HeroSection() {
         if (subDocSnap.exists()) {
           setSubscription(subDocSnap.data() as Subscription);
         } else {
-          // If the doc doesn't exist for a logged-in user, it's a new free user.
-          // Set the default state locally to show the widget immediately.
-          // The auth form `handleNewUser` will create the doc in Firestore.
           setSubscription({ plan: 'Free', freeSessionUsed: false });
         }
       } else {
@@ -111,10 +97,7 @@ export function HeroSection() {
       return (
         <>
           <div onPointerDown={markFreeSessionAsUsed} onFocus={markFreeSessionAsUsed}>
-            <ClientOnly>
-              <elevenlabs-convai agent-id="agent_9601k1vj4ffqf6dafbzgk46e5yqe"></elevenlabs-convai>
-              <Script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript" />
-            </ClientOnly>
+            <ChatWidget />
           </div>
           {canUseFreeSession && (
             <Card className="mt-4 text-center border-primary/50">

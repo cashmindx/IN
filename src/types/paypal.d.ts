@@ -5,6 +5,14 @@ declare global {
   interface Window {
     paypal?: any;
     cartPaypal?: any;
+    elevenlabs?: {
+      convai: {
+        render: (
+          element: HTMLElement,
+          options: { agentId: string }
+        ) => void;
+      };
+    };
   }
   namespace JSX {
     interface IntrinsicElements {
