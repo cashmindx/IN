@@ -25,11 +25,14 @@ export function PaymentSuccessContent() {
   });
 
   useEffect(() => {
-    const orderID = searchParams.get('orderID');
+    // For hosted buttons, PayPal doesn't return orderID in the URL.
+    // We'll rely on the custom data we can pass through.
     const plan = searchParams.get('plan');
+    const orderID = searchParams.get('orderID') ?? 'N/A (Hosted Button)';
 
-    if (!orderID || !plan) {
-      setError('Could not retrieve payment details. Please check your account for transaction status or contact support.');
+
+    if (!plan) {
+      setError('Could not retrieve your plan details. Please check your account for transaction status or contact support.');
       setIsLoading(false);
       return;
     }

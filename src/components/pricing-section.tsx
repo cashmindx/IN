@@ -7,11 +7,7 @@ import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { ClientOnly } from './client-only';
-import { PayPalButtons, usePayPalScriptReducer, PayPalScriptProvider } from '@paypal/react-paypal-js';
-import { useToast } from '@/hooks/use-toast';
-import { useRouter } from 'next/navigation';
-import { auth } from '@/lib/firebase';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import { PayPalHostedButton } from './paypal-hosted-button';
 
 const plans = [
     {
@@ -35,7 +31,7 @@ const plans = [
         { text: "Full access to all tools", included: true },
       ],
       buttonText: 'Select Plan',
-      planId: "P-8PA92965GU3023246MX754OI"
+      hostedButtonId: "EBFCWEZT9LS9L"
     },
     {
       name: 'Growth',
@@ -49,7 +45,7 @@ const plans = [
       ],
       buttonText: 'Select Plan',
       isPopular: true,
-      planId: "P-1R477964B6232402UMX754YY"
+      hostedButtonId: "78KPB8LCKPCY8"
     },
     {
       name: 'VIP',
@@ -62,91 +58,13 @@ const plans = [
         { text: "24/7 Priority Support", included: true },
       ],
       buttonText: 'Select Plan',
-      planId: "P-3G014295EV366324DMX755EY"
+      hostedButtonId: "5WC4B29XV8YYL"
     },
 ];
-
-interface PayPalButtonWrapperProps {
-  planId: string;
-  planName: string;
-}
-
-const PayPalButtonWrapper: React.FC<PayPalButtonWrapperProps> = ({ planId, planName }) => {
-  const [{ isPending, isRejected }] = usePayPalScriptReducer();
-  const { toast } = useToast();
-  const router = useRouter();
-  const [user, setUser] = React.useState<User | null>(null);
-  
-  React.useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-        setUser(currentUser);
-    });
-    return () => unsubscribe();
-  }, []);
-
-  const handleCreateSubscription = (data: any, actions: any) => {
-    if (!user) {
-        toast({
-            variant: "destructive",
-            title: "Authentication Required",
-            description: "You must be logged in to purchase a plan.",
-        });
-        router.push('/login');
-        return Promise.reject(new Error("User not logged in"));
-    }
-    return actions.subscription.create({
-      plan_id: planId,
-    });
-  };
-
-  const handleOnApprove = (data: any, actions: any) => {
-    toast({
-        title: "Processing Payment...",
-        description: "Please wait while we confirm your subscription.",
-    });
-    // This will redirect to the success page with the orderID and plan name.
-    router.push(`/payment-success?orderID=${data.orderID}&plan=${planName}`);
-    return Promise.resolve();
-  };
-
-  const handleError = (err: any) => {
-     toast({
-        variant: "destructive",
-        title: "Payment Error",
-        description: "Something went wrong with the payment. Please try again.",
-      });
-      console.error("PayPal Error:", err);
-  };
-  
-  return (
-    <>
-      {isPending && <div className="text-center">Loading PayPal...</div>}
-      {isRejected && <div className="text-center text-destructive">Failed to load PayPal script. Please refresh.</div>}
-      {!isPending && !isRejected && (
-        <PayPalButtons
-            style={{ layout: "vertical", label: "subscribe" }}
-            createSubscription={handleCreateSubscription}
-            onApprove={handleOnApprove}
-            onError={handleError}
-            disabled={!user}
-        />
-      )}
-      {!user && <p className="text-xs text-center text-muted-foreground mt-2">Please log in to subscribe.</p>}
-    </>
-  );
-};
-
-
-const initialOptions = {
-    "client-id": "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4",
-    currency: "USD",
-    intent: "subscription",
-};
 
 export function PricingSection() {
     return (
         <ClientOnly>
-          <PayPalScriptProvider options={initialOptions}>
             <section id="pricing" className="py-16 sm:py-24">
                 <h2 className="text-4xl font-bold text-center mb-2">
                     Choose Your
@@ -186,8 +104,8 @@ export function PricingSection() {
                             </CardContent>
                             <CardFooter className="mt-auto pt-6">
                                 <div className="w-full">
-                                    {plan.planId ? (
-                                       <PayPalButtonWrapper planId={plan.planId} planName={plan.name} />
+                                    {plan.hostedButtonId ? (
+                                       <PayPalHostedButton hostedButtonId={plan.hostedButtonId} />
                                     ) : plan.action ? (
                                         <Button asChild className="w-full">
                                             <Link href={plan.action}>{plan.buttonText}</Link>
@@ -203,7 +121,6 @@ export function PricingSection() {
                     ))}
                 </div>
             </section>
-          </PayPalScriptProvider>
         </ClientOnly>
     );
 }
