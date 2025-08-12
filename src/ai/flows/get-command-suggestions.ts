@@ -47,7 +47,7 @@ const commandSuggestionsPrompt = ai.definePrompt({
 
   Conversation History: {{{currentConversation}}}
   
-  Provide your output as a JSON object with a "suggestions" array.`,
+  Return your output as an array of strings in the 'suggestions' field.`,
 });
 
 const commandSuggestionsFlow = ai.defineFlow(
