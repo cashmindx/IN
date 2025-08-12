@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useEffect, useRef } from 'react';
@@ -19,7 +20,8 @@ export function PayPalButton({ hostedButtonId }: PayPalButtonProps) {
     }
     
     const renderButton = () => {
-      if (paypalContainerRef.current && !isRendered.current && window.paypal && window.paypal.HostedButtons) {
+      const container = paypalContainerRef.current;
+      if (container && !isRendered.current && window.paypal && window.paypal.HostedButtons) {
         isRendered.current = true;
         const planNameMap: { [key: string]: string } = {
           "EBFCWEZT9LS9L": "Starter",
@@ -33,24 +35,22 @@ export function PayPalButton({ hostedButtonId }: PayPalButtonProps) {
           onApprove: (data: { orderID: string }) => {
             router.push(`/payment-success?orderID=${data.orderID}&plan=${encodeURIComponent(planName)}`);
           },
-        }).render(paypalContainerRef.current);
+        }).render(container).catch((err: any) => {
+            console.error("PayPal render error:", err);
+            isRendered.current = false; // Allow re-render on error
+        });
       }
     };
     
+    const script = document.querySelector('script[src*="paypal.com/sdk/js"]');
+    
     if (window.paypal && window.paypal.HostedButtons) {
       renderButton();
-    } else {
-      const script = document.querySelector('script[src*="paypal.com/sdk/js"]');
+    } else if (script) {
       const loadListener = () => renderButton();
-      
-      if (script) {
-        script.addEventListener('load', loadListener);
-      }
-      
+      script.addEventListener('load', loadListener);
       return () => {
-        if (script) {
-          script.removeEventListener('load', loadListener);
-        }
+        script.removeEventListener('load', loadListener);
       };
     }
     
