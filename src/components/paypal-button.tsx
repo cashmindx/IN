@@ -10,7 +10,8 @@ interface PayPalButtonProps {
 
 export function PayPalButton({ hostedButtonId }: PayPalButtonProps) {
   const router = useRouter();
-  const paypalRef = useRef<HTMLDivElement | null>(null);
+  const paypalContainerRef = useRef<HTMLDivElement | null>(null);
+  const isRendered = useRef(false);
 
   useEffect(() => {
     if (!hostedButtonId) {
@@ -18,32 +19,53 @@ export function PayPalButton({ hostedButtonId }: PayPalButtonProps) {
       return;
     }
     
-    // Check if paypal object is available
+    // Function to render the PayPal button
+    const renderButton = () => {
+      // Ensure it only renders once
+      if (paypalContainerRef.current && !isRendered.current) {
+        if (window.paypal && window.paypal.HostedButtons) {
+          isRendered.current = true;
+          const planNameMap: { [key: string]: string } = {
+            "EBFCWEZT9LS9L": "Starter",
+            "78KPB8LCKPCY8": "Growth",
+            "5WC4B29XV8YYL": "VIP",
+          };
+          const planName = planNameMap[hostedButtonId] || "Unknown Plan";
+
+          window.paypal.HostedButtons({
+            hostedButtonId: hostedButtonId,
+            onApprove: (data: { orderID: string }) => {
+              router.push(`/payment-success?orderID=${data.orderID}&plan=${encodeURIComponent(planName)}`);
+            },
+          }).render(paypalContainerRef.current);
+        }
+      }
+    };
+    
+    // Check if the PayPal script is already loaded
     if (window.paypal && window.paypal.HostedButtons) {
-        window.paypal.HostedButtons({
-          hostedButtonId: hostedButtonId,
-           onApprove: (data: { orderID: string }) => {
-            const planName = hostedButtonId === "EBFCWEZT9LS9L" ? "Starter" : hostedButtonId === "78KPB8LCKPCY8" ? "Growth" : "VIP";
-            router.push(`/payment-success?orderID=${data.orderID}&plan=${encodeURIComponent(planName)}`);
-          },
-        }).render(`#paypal-container-${hostedButtonId}`);
+      renderButton();
     } else {
-        // Poll for paypal object if it's not immediately available
-        const interval = setInterval(() => {
-             if (window.paypal && window.paypal.HostedButtons) {
-                clearInterval(interval);
-                 window.paypal.HostedButtons({
-                    hostedButtonId: hostedButtonId,
-                    onApprove: (data: { orderID: string }) => {
-                        const planName = hostedButtonId === "EBFCWEZT9LS9L" ? "Starter" : hostedButtonId === "78KPB8LCKPCY8" ? "Growth" : "VIP";
-                        router.push(`/payment-success?orderID=${data.orderID}&plan=${encodeURIComponent(planName)}`);
-                    },
-                }).render(`#paypal-container-${hostedButtonId}`);
-             }
-        }, 200);
+      // If not, wait for the script to load
+      const script = document.querySelector('script[src*="paypal.com/sdk/js"]');
+      if (script) {
+        script.addEventListener('load', renderButton);
+      }
     }
 
+    return () => {
+      const script = document.querySelector('script[src*="paypal.com/sdk/js"]');
+      if (script) {
+        script.removeEventListener('load', renderButton);
+      }
+      // Clean up the container if the component unmounts
+      if (paypalContainerRef.current) {
+        paypalContainerRef.current.innerHTML = "";
+      }
+      isRendered.current = false;
+    };
+    
   }, [hostedButtonId, router]);
 
-  return <div id={`paypal-container-${hostedButtonId}`} ref={paypalRef} className="w-full min-h-[44px]"></div>;
+  return <div ref={paypalContainerRef} className="w-full min-h-[44px]"></div>;
 }
