@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { ClientOnly } from './client-only';
 
-const AGENT_ID = 'agent_9601k1vj4ffqf6dafbzgk46e5yqe';
+const AGENT_ID = 'agent_3101k2b18dr1f7yrd5gq0bzm1ppq';
 
 export function ChatWidget() {
   const containerRef = useRef<HTMLDivElement | null>(null);
