@@ -7,7 +7,7 @@ import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
 import { ClientOnly } from './client-only';
-import { PayPalButtons, usePayPalScriptReducer } from '@paypal/react-paypal-js';
+import { PayPalButtons, usePayPalScriptReducer, PayPalScriptProvider } from '@paypal/react-paypal-js';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/lib/firebase';
@@ -137,9 +137,16 @@ const PayPalButtonWrapper: React.FC<PayPalButtonWrapperProps> = ({ planId, planN
 };
 
 
+const initialOptions = {
+    "client-id": "AdPrczcDw7Pi_U-InZM8FqupTyyCEXQEdCGii3Jnkxg1wy_ijVqoCzmMsK-vAgNC5Bt3vRNPYPsPSYg4",
+    currency: "USD",
+    intent: "subscription",
+};
+
 export function PricingSection() {
     return (
         <ClientOnly>
+          <PayPalScriptProvider options={initialOptions}>
             <section id="pricing" className="py-16 sm:py-24">
                 <h2 className="text-4xl font-bold text-center mb-2">
                     Choose Your
@@ -196,6 +203,7 @@ export function PricingSection() {
                     ))}
                 </div>
             </section>
+          </PayPalScriptProvider>
         </ClientOnly>
     );
 }
