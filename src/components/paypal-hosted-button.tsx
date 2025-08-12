@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 import { auth } from '@/lib/firebase';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { Button } from './ui/button';
 
 interface PayPalHostedButtonProps {
   hostedButtonId: string;
@@ -36,19 +37,19 @@ export function PayPalHostedButton({ hostedButtonId }: PayPalHostedButtonProps) 
   }, []);
 
   useEffect(() => {
-    if (!isLoggedIn) {
+    if (!isLoggedIn || !hostedButtonId) {
         setIsLoading(false);
         return;
     }
     
-    if (!hostedButtonId) return;
-
     let attempts = 0;
     const interval = setInterval(() => {
       if (window.paypal?.HostedButtons) {
         clearInterval(interval);
         if (containerRef.current) {
           try {
+            // Ensure the container is empty before rendering
+            containerRef.current.innerHTML = '';
             window.paypal.HostedButtons({ hostedButtonId }).render(`#${containerRef.current.id}`);
             setIsLoading(false);
           } catch (error) {
@@ -58,6 +59,7 @@ export function PayPalHostedButton({ hostedButtonId }: PayPalHostedButtonProps) 
                 title: 'Error',
                 description: 'Could not render PayPal button. Please refresh the page.'
             });
+            setIsLoading(false);
           }
         }
       } else if (attempts > 20) { // 10 seconds timeout
@@ -87,12 +89,12 @@ export function PayPalHostedButton({ hostedButtonId }: PayPalHostedButtonProps) 
 
   if (!isLoggedIn) {
     return (
-        <button
+        <Button
             onClick={handleLoginRedirect}
-            className="w-full bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium"
+            className="w-full"
         >
             Select Plan
-        </button>
+        </Button>
     );
   }
 
