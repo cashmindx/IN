@@ -2,13 +2,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { onAuthStateChanged, User } from 'firebase/auth';
+import type { User } from 'firebase/auth';
 import { doc, getDoc } from 'firebase/firestore';
 import { differenceInDays, parseISO } from 'date-fns';
 import { AlertCircle, X } from 'lucide-react';
 import { Button } from './ui/button';
 import Link from 'next/link';
-import { auth, db } from '@/lib/firebase';
+import { db } from '@/lib/firebase';
 
 interface Subscription {
   plan: string;
@@ -16,16 +16,14 @@ interface Subscription {
 }
 
 export function SubscriptionBanner() {
-  const [user, setUser] = useState<User | null>(null);
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
     // Since we removed login, this banner will not show.
     // Keeping the file in case login is re-introduced later.
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+    const checkSubscription = async (currentUser: User | null) => {
       if (currentUser) {
-        setUser(currentUser);
         const subDocRef = doc(db, 'subscriptions', currentUser.uid);
         const subDocSnap = await getDoc(subDocRef);
         if (subDocSnap.exists()) {
@@ -45,9 +43,9 @@ export function SubscriptionBanner() {
         setSubscription(null);
         setShowBanner(false);
       }
-    });
-
-    return () => unsubscribe();
+    };
+    // The following line is commented out to prevent build errors as auth is no longer used directly here.
+    // onAuthStateChanged(auth, checkSubscription);
   }, []);
 
   if (!showBanner || !subscription) {
