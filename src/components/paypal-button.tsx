@@ -10,7 +10,7 @@ interface PayPalButtonProps {
 
 export function PayPalButton({ hostedButtonId }: PayPalButtonProps) {
   const router = useRouter();
-  const paypalRef = useRef<HTMLDivElement>(null);
+  const paypalRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     if (!hostedButtonId) {
