@@ -1,4 +1,3 @@
-
 'use client';
 import React from 'react';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -120,17 +119,6 @@ export function PricingSection() {
                             </CardFooter>
                         </Card>
                     ))}
-                </div>
-                <div className="mt-12 text-center">
-                    <p className="text-muted-foreground mb-2">Accepted Payment Methods</p>
-                    <div className="flex justify-center items-center gap-4">
-                        <Image src="https://storage.googleapis.com/fsm-dev-testing/paypal-logo.png" alt="PayPal" width={100} height={26} data-ai-hint="paypal logo" />
-                        <div className="flex gap-2">
-                            <Image src="https://storage.googleapis.com/fsm-dev-testing/visa-logo.png" alt="Visa" width={40} height={26} data-ai-hint="visa logo" />
-                            <Image src="https://storage.googleapis.com/fsm-dev-testing/mastercard-logo.png" alt="Mastercard" width={40} height={26} data-ai-hint="mastercard logo" />
-                            <Image src="https://storage.googleapis.com/fsm-dev-testing/amex-logo.png" alt="American Express" width={40} height={26} data-ai-hint="amex logo" />
-                        </div>
-                    </div>
                 </div>
             </section>
         </ClientOnly>
