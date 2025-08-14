@@ -5,34 +5,10 @@ import { Button } from '@/components/ui/button';
 import Image from 'next/image';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
-import { Phone, Zap } from 'lucide-react';
-import { ChatWidget } from './chat-widget';
-import { Card, CardContent } from './ui/card';
+import { Phone } from 'lucide-react';
 import { FeedbackSection } from './feedback-section';
 
 export function HeroSection() {
-
-  const renderChatWidget = () => {
-      return (
-        <>
-          <div>
-            <ChatWidget />
-          </div>
-            <Card className="mt-4 text-center border-primary/50">
-              <CardContent className="p-4">
-                <p className="text-sm text-muted-foreground mb-2">You get a one-time free strategy session.</p>
-                 <Button size="sm" asChild>
-                    <Link href="/#pricing">
-                       <Zap className="mr-2 h-4 w-4" />
-                       Upgrade for Unlimited Access
-                    </Link>
-                </Button>
-              </CardContent>
-            </Card>
-        </>
-      );
-  }
-
   return (
       <section className="flex flex-col lg:flex-row gap-12 items-center pt-16 sm:pt-24">
         <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left w-full lg:w-auto">
@@ -79,9 +55,6 @@ export function HeroSection() {
               <p className="text-sm text-muted-foreground">Your Personal Business Strategist</p>
             </div>
             <FeedbackSection />
-             <div id="chat" className="w-full pt-16">
-              {renderChatWidget()}
-            </div>
         </div>
       </section>
   );
