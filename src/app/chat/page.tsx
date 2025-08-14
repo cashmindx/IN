@@ -3,10 +3,10 @@
 
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { NatalieChat } from '@/components/natalie-chat';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Bot } from 'lucide-react';
 import { CommandSuggestions } from '@/components/command-suggestions';
+import { ChatWidget } from '@/components/chat-widget';
 
 export default function ChatPage() {
   return (
@@ -26,7 +26,7 @@ export default function ChatPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <NatalieChat />
+                <ChatWidget />
               </CardContent>
             </Card>
           </div>

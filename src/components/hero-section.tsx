@@ -6,6 +6,9 @@ import Image from 'next/image';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { Phone } from 'lucide-react';
+import { ConsultationSection } from './consultation-section';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
+import { ChatWidget } from './chat-widget';
 
 export function HeroSection() {
   return (

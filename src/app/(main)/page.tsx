@@ -5,6 +5,9 @@ import { TestimonialsSection } from '@/components/testimonials-section';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
+import { ConsultationSection } from '@/components/consultation-section';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ChatWidget } from '@/components/chat-widget';
 
 export default function Home() {
   return (
