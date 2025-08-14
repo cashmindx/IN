@@ -7,6 +7,7 @@ import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { Phone } from 'lucide-react';
 import { FeedbackSection } from './feedback-section';
+import { ConsultationSection } from './consultation-section';
 
 export function HeroSection() {
   return (
@@ -55,6 +56,7 @@ export function HeroSection() {
               <p className="text-sm text-muted-foreground">Your Personal Business Strategist</p>
             </div>
             <FeedbackSection />
+            <ConsultationSection />
         </div>
       </section>
   );

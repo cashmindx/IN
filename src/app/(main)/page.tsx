@@ -2,7 +2,6 @@
 import { HeroSection } from '@/components/hero-section';
 import { PricingSection } from '@/components/pricing-section';
 import { TestimonialsSection } from '@/components/testimonials-section';
-import { ConsultationSection } from '@/components/consultation-section';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
@@ -18,7 +17,6 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-grow container mx-auto px-4">
         <HeroSection />
-        <ConsultationSection />
         <div id="chat" className="flex flex-col items-center justify-center pt-16">
           <ChatWidget />
            <Card className="mt-4 text-center border-primary/50 max-w-md w-full">
