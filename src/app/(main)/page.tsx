@@ -17,6 +17,7 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-grow container mx-auto px-4">
         <HeroSection />
+        <PricingSection />
         <div id="chat" className="flex flex-col items-center justify-center pt-16">
           <ChatWidget />
            <Card className="mt-4 text-center border-primary/50 max-w-md w-full">
@@ -31,7 +32,6 @@ export default function Home() {
               </CardContent>
             </Card>
         </div>
-        <PricingSection />
         <TestimonialsSection />
       </main>
       <SiteFooter />
