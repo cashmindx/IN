@@ -77,7 +77,7 @@ export function HeroSection() {
               <p className="text-lg font-semibold text-accent">Natalie Sterling</p>
               <p className="text-sm text-muted-foreground">Your Personal Business Strategist</p>
             </div>
-             <div id="chat" className="w-full mt-4">
+             <div id="chat" className="w-full pt-16">
               {renderChatWidget()}
             </div>
         </div>
