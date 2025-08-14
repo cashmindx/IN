@@ -3,3 +3,4 @@ config();
 
 import '@/ai/flows/ai-assisted-prompting.ts';
 import '@/ai/flows/ai-consultation.ts';
+import '@/ai/flows/feedback-flow.ts';
