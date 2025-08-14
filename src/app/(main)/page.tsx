@@ -6,7 +6,6 @@ import { ConsultationSection } from '@/components/consultation-section';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
-import { FeedbackSection } from '@/components/feedback-section';
 
 export default function Home() {
   return (
@@ -14,7 +13,6 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-grow container mx-auto px-4">
         <HeroSection />
-        <FeedbackSection />
         <ConsultationSection />
         <PricingSection />
         <TestimonialsSection />

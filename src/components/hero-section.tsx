@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { Phone, Zap } from 'lucide-react';
 import { ChatWidget } from './chat-widget';
 import { Card, CardContent } from './ui/card';
+import { FeedbackSection } from './feedback-section';
 
 export function HeroSection() {
 
@@ -77,6 +78,7 @@ export function HeroSection() {
               <p className="text-lg font-semibold text-accent">Natalie Sterling</p>
               <p className="text-sm text-muted-foreground">Your Personal Business Strategist</p>
             </div>
+            <FeedbackSection />
              <div id="chat" className="w-full pt-16">
               {renderChatWidget()}
             </div>
