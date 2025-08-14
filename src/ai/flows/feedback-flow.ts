@@ -105,6 +105,8 @@ const generateFeedbackPrompt = ai.definePrompt({
 
   Analyze the user's situation and provide feedback. If relevant, cite examples from the provided list of companies (e.g., "Similar to how Apple approaches its supply chain..." or "Microsoft's annual CSR report highlights the importance of...").
 
+  Your response must be in a valid JSON format.
+
   Knowledge Base of CSR/Sustainability Reports:
   ---
   ${knowledgeBase}
@@ -112,8 +114,6 @@ const generateFeedbackPrompt = ai.definePrompt({
 
   User's Business Situation:
   {{{businessSituation}}}
-
-  Your Feedback:
   `,
 });
 
