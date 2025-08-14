@@ -6,7 +6,6 @@ import Image from 'next/image';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { Phone, Zap } from 'lucide-react';
-import { CommandSuggestions } from './command-suggestions';
 import { ChatWidget } from './chat-widget';
 import { Card, CardContent } from './ui/card';
 
@@ -29,7 +28,6 @@ export function HeroSection() {
                 </Button>
               </CardContent>
             </Card>
-           <CommandSuggestions />
         </>
       );
   }
