@@ -1,40 +1,10 @@
 
 'use client';
 
-import { useEffect } from 'react';
 import { BrainCircuit } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
 
 export function FeedbackSection() {
-  useEffect(() => {
-    const existingScript = document.querySelector('script[src="https://app.thinkstack.ai/bot/thinkstackai-loader.min.js"]');
-    if (existingScript) {
-        return;
-    }
-
-    const script = document.createElement('script');
-    script.src = 'https://app.thinkstack.ai/bot/thinkstackai-loader.min.js';
-    script.setAttribute('chatbot_id', '689dc9d728d9dabf74bc2a52');
-    script.setAttribute('data-type', 'default');
-    script.async = true;
-    
-    document.body.appendChild(script);
-
-    return () => {
-      // Find the bot iframe and remove it.
-      const botIframe = document.querySelector('iframe[src*="thinkstack.ai/bot/index.html"]');
-      if (botIframe?.parentElement) {
-        botIframe.parentElement.remove();
-      }
-      // It's generally not safe to remove the script tag itself,
-      // as it might have already executed and set up global state.
-      // But for this loader, it might be okay. If issues arise, remove this.
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
-    };
-  }, []);
-
   return (
     <section id="feedback" className="py-16 sm:py-24 w-full">
       <Card className="max-w-3xl mx-auto">
@@ -48,11 +18,13 @@ export function FeedbackSection() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div 
-            id="689dc9d728d9dabf74bc2a52" 
-            className="w-full h-[500px] bg-background rounded-md"
-          >
-          </div>
+            <iframe
+                src="https://app.thinkstack.ai/bot/index.html?chatbot_id=689dc9d728d9dabf74bc2a52&type=inline"
+                frameBorder="0"
+                width="100%"
+                height="100%"
+                style={{ minHeight: '500px' }}>
+            </iframe>
         </CardContent>
       </Card>
     </section>
