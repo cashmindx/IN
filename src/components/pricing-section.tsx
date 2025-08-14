@@ -105,7 +105,7 @@ export function PricingSection() {
                                     {plan.hostedButtonId ? (
                                        <PayPalHostedButton hostedButtonId={plan.hostedButtonId} />
                                     ) : (
-                                        <Button className="w-full" variant="outline">
+                                        <Button className="w-full" variant="outline" disabled>
                                             {plan.buttonText}
                                         </Button>
                                     )}
