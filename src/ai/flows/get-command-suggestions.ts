@@ -34,7 +34,6 @@ export async function getCommandSuggestions(
 const commandSuggestionsPrompt = ai.definePrompt({
   name: 'commandSuggestionsPrompt',
   input: {schema: CommandSuggestionsInputSchema},
-  output: {schema: CommandSuggestionsOutputSchema},
   prompt: `You are an AI assistant for a business consultant named Natalie. 
   
   Based on the current conversation, suggest 3-4 short, command-like prompts for the user to continue the conversation. The commands should be actionable and relevant to business strategy.
@@ -47,7 +46,7 @@ const commandSuggestionsPrompt = ai.definePrompt({
 
   Conversation History: {{{currentConversation}}}
   
-  Return your output as an array of strings in the 'suggestions' field.`,
+  Return your output as a simple comma-separated list of strings. For example: "Analyze my business plan,Suggest marketing strategies,Help me find my target audience"`,
 });
 
 const commandSuggestionsFlow = ai.defineFlow(
@@ -57,10 +56,15 @@ const commandSuggestionsFlow = ai.defineFlow(
     outputSchema: CommandSuggestionsOutputSchema,
   },
   async input => {
-    const {output} = await commandSuggestionsPrompt(input);
-    if (!output) {
+    const response = await commandSuggestionsPrompt(input);
+    const textResponse = response.text;
+    
+    if (!textResponse) {
       return {suggestions: []};
     }
-    return output;
+    
+    const suggestions = textResponse.split(',').map(s => s.trim()).filter(s => s.length > 0);
+    
+    return { suggestions };
   }
 );
