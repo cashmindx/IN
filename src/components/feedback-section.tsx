@@ -4,11 +4,11 @@
 import { useState } from 'react';
 import { BrainCircuit } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Textarea } from './ui/textarea';
 import { Button } from './ui/button';
 import { generateFeedback } from '@/ai/flows/feedback-flow';
 import { Loader2 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from './ui/alert';
+import Link from 'next/link';
 
 export function FeedbackSection() {
   const [businessSituation, setBusinessSituation] = useState('');
@@ -46,43 +46,11 @@ export function FeedbackSection() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit}>
-            <Textarea
-              placeholder="Example: We want to use technology to monitor how much our employees work by tracking their keyboard and mouse. This would help us find workers who aren't doing enough and make things run better..."
-              className="min-h-[150px] text-base"
-              value={businessSituation}
-              onChange={(e) => setBusinessSituation(e.target.value)}
-              required
-            />
-            <Button type="submit" className="mt-4" disabled={isLoading}>
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Generating Feedback
-                </>
-              ) : (
-                'Get Feedback from Natalie'
-              )}
+            <Button asChild>
+                <Link href="https://app.thinkstack.ai/bot/previews/iframeview.html?bot=aHR0cHM6Ly9hcHAudGhpbmtzdGFjay5haS9ib3QvaW5kZXguaHRtbD9jaGF0Ym90X2lkPTY4OWRjOWQ3MjhkOWRhYmY3NGJjMmE1MiZ0eXBlPWlubGluZQ==" target="_blank" rel="noopener noreferrer">
+                    Get Feedback from Natalie
+                </Link>
             </Button>
-          </form>
-
-          {error && (
-            <Alert variant="destructive" className="mt-6">
-              <AlertTitle>Error</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          )}
-
-          {feedback && (
-            <Card className="mt-6 bg-muted/50">
-                <CardHeader>
-                    <CardTitle className='text-xl'>Natalie's Feedback</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="whitespace-pre-wrap">{feedback}</p>
-                </CardContent>
-            </Card>
-          )}
         </CardContent>
       </Card>
     </section>
