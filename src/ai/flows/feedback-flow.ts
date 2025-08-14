@@ -98,14 +98,18 @@ Sony,Technology,Sustainability Report,2023,https://www.sony.net/SonyInfo/csr_rep
 const generateFeedbackPrompt = ai.definePrompt({
   name: 'generateFeedbackPrompt',
   input: {schema: GenerateFeedbackInputSchema},
-  output: {schema: GenerateFeedbackOutputSchema},
   prompt: `You are Natalie, a world-class business consultant specializing in corporate social responsibility (CSR), ESG, and sustainability strategies.
 
   You have access to a knowledge base of sustainability reports from leading global companies. When a user describes their business situation, your task is to provide expert feedback and actionable advice, drawing insights and examples from this knowledge base.
 
   Analyze the user's situation and provide feedback. If relevant, cite examples from the provided list of companies (e.g., "Similar to how Apple approaches its supply chain..." or "Microsoft's annual CSR report highlights the importance of...").
 
-  Your response must be in a valid JSON format.
+  Your response must be in a valid JSON format, with a single key "feedback" that contains your full response as a string.
+  
+  For example:
+  {
+    "feedback": "Based on your situation, you could consider implementing a supplier code of conduct, similar to what is detailed in Apple's CSR report. This would involve..."
+  }
 
   Knowledge Base of CSR/Sustainability Reports:
   ---
@@ -124,10 +128,34 @@ const generateFeedbackFlow = ai.defineFlow(
     outputSchema: GenerateFeedbackOutputSchema,
   },
   async input => {
-    const {output} = await generateFeedbackPrompt(input);
-    if (!output) {
-        throw new Error("The AI failed to generate feedback.");
+    const response = await generateFeedbackPrompt(input);
+    const textResponse = response.text;
+    
+    if (!textResponse) {
+        throw new Error("The AI failed to generate any response.");
     }
-    return output;
+    
+    try {
+      // The model might return the JSON wrapped in markdown, so we need to extract it.
+      const jsonMatch = textResponse.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+          throw new Error("The AI response did not contain valid JSON.");
+      }
+      const jsonString = jsonMatch[0];
+      const parsed = JSON.parse(jsonString);
+      
+      // Now, we validate the parsed object against our schema.
+      const validationResult = GenerateFeedbackOutputSchema.safeParse(parsed);
+      if (!validationResult.success) {
+          throw new Error(`The AI response did not match the expected format: ${validationResult.error.message}`);
+      }
+      
+      return validationResult.data;
+
+    } catch(e: any) {
+        console.error("Error parsing AI response:", e);
+        // We can create a fallback feedback message
+        return { feedback: textResponse };
+    }
   }
 );
