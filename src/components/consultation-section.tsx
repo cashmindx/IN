@@ -7,7 +7,7 @@ import Link from 'next/link';
 
 export function ConsultationSection() {
   return (
-    <section id="consult" className="py-16 sm:py-24">
+    <section id="consult" className="pb-16 sm:pb-24">
       <h2 className="text-3xl md:text-4xl font-bold text-center mb-2">
         Get Your Personalized
         <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">

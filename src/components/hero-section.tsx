@@ -33,7 +33,7 @@ export function HeroSection() {
   }
 
   return (
-      <section className="flex flex-col lg:flex-row gap-12 items-center py-16 sm:py-24">
+      <section className="flex flex-col lg:flex-row gap-12 items-center pt-16 sm:pt-24">
         <div className="flex flex-col gap-6 items-center lg:items-start text-center lg:text-left w-full lg:w-auto">
           <h1 className="text-4xl md:text-6xl font-bold break-words">
             Turn Your Vision into a{' '}
