@@ -1,56 +1,58 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { BrainCircuit } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { Button } from './ui/button';
-import { generateFeedback } from '@/ai/flows/feedback-flow';
-import { Loader2 } from 'lucide-react';
-import { Alert, AlertDescription, AlertTitle } from './ui/alert';
-import Link from 'next/link';
 
 export function FeedbackSection() {
-  const [businessSituation, setBusinessSituation] = useState('');
-  const [feedback, setFeedback] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setError(null);
-    setFeedback('');
-
-    try {
-      const result = await generateFeedback({ businessSituation });
-      setFeedback(result.feedback);
-    } catch (err) {
-      setError('An error occurred while generating feedback. Please try again.');
-      console.error(err);
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    const existingScript = document.querySelector('script[src="https://app.thinkstack.ai/bot/thinkstackai-loader.min.js"]');
+    if (existingScript) {
+        return;
     }
-  };
+
+    const script = document.createElement('script');
+    script.src = 'https://app.thinkstack.ai/bot/thinkstackai-loader.min.js';
+    script.setAttribute('chatbot_id', '689dc9d728d9dabf74bc2a52');
+    script.setAttribute('data-type', 'default');
+    script.async = true;
+    
+    document.body.appendChild(script);
+
+    return () => {
+      // Find the bot iframe and remove it.
+      const botIframe = document.querySelector('iframe[src*="thinkstack.ai/bot/index.html"]');
+      if (botIframe?.parentElement) {
+        botIframe.parentElement.remove();
+      }
+      // It's generally not safe to remove the script tag itself,
+      // as it might have already executed and set up global state.
+      // But for this loader, it might be okay. If issues arise, remove this.
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+    };
+  }, []);
 
   return (
-    <section id="feedback" className="py-16 sm:py-24">
+    <section id="feedback" className="py-16 sm:py-24 w-full">
       <Card className="max-w-3xl mx-auto">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-2xl">
             <BrainCircuit className="h-8 w-8 text-primary" />
-            Tell Us About Your Business Situation
+            Chat with Natalie
           </CardTitle>
           <CardDescription>
-            Give us as much detail as you can. Tell us what's happening, who's involved, and what you want to achieve.
+            Interact directly with your AI business coach to get instant, personalized advice.
           </CardDescription>
         </CardHeader>
         <CardContent>
-            <Button asChild>
-                <Link href="https://app.thinkstack.ai/bot/previews/iframeview.html?bot=aHR0cHM6Ly9hcHAudGhpbmtzdGFjay5haS9ib3QvaW5kZXguaHRtbD9jaGF0Ym90X2lkPTY4OWRjOWQ3MjhkOWRhYmY3NGJjMmE1MiZ0eXBlPWlubGluZQ==" target="_blank" rel="noopener noreferrer">
-                    Get Feedback from Natalie
-                </Link>
-            </Button>
+          <div 
+            id="689dc9d728d9dabf74bc2a52" 
+            className="w-full h-[500px] bg-background rounded-md"
+          >
+          </div>
         </CardContent>
       </Card>
     </section>
