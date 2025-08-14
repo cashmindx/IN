@@ -15,6 +15,10 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-grow container mx-auto px-4">
         <HeroSection />
+        <ConsultationSection />
+        <div className="hidden">
+            <ChatWidget />
+        </div>
         <PricingSection />
         <TestimonialsSection />
       </main>
