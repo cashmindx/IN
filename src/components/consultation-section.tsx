@@ -19,15 +19,6 @@ export function ConsultationSection() {
         Ready to take the next step? Chat directly with Natalie, your AI business coach, to get instant, personalized advice for your business.
       </p>
 
-      <div className="text-center">
-        <Button size="lg" asChild>
-          <Link href="/#chat">
-            <Bot className="mr-2" />
-            Chat with Natalie Now
-            <Sparkles className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
-      </div>
     </section>
   );
 }
