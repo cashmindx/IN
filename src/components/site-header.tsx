@@ -23,10 +23,7 @@ export function SiteHeader() {
               <Link href="/#pricing">Pricing</Link>
             </Button>
             <Button variant="ghost" asChild>
-              <Link href="/#consult">Get Strategy</Link>
-            </Button>
-            <Button variant="ghost" asChild>
-              <Link href="/#chat">Chat with Natalie</Link>
+              <Link href="/chat">Chat with Natalie</Link>
             </Button>
           </nav>
 
@@ -40,8 +37,7 @@ export function SiteHeader() {
             <SheetContent side="right">
                 <nav className="grid gap-6 text-lg font-medium mt-6">
                     <Link href="/#pricing" className="text-muted-foreground hover:text-foreground">Pricing</Link>
-                    <Link href="/#consult" className="text-muted-foreground hover:text-foreground">Get Strategy</Link>
-                    <Link href="/#chat" className="text-muted-foreground hover:text-foreground">Chat with Natalie</Link>
+                    <Link href="/chat" className="text-muted-foreground hover:text-foreground">Chat with Natalie</Link>
                 </nav>
             </SheetContent>
           </Sheet>

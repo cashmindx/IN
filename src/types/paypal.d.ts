@@ -10,6 +10,7 @@ declare global {
           element: HTMLElement,
           options: { agentId: string }
         ) => void;
+        destroy: (element: HTMLElement) => void;
       };
     };
   }

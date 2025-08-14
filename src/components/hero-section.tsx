@@ -6,8 +6,6 @@ import Image from 'next/image';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { Phone } from 'lucide-react';
-import { FeedbackSection } from './feedback-section';
-import { ConsultationSection } from './consultation-section';
 
 export function HeroSection() {
   return (
@@ -30,7 +28,7 @@ export function HeroSection() {
           </ul>
           <div className="flex gap-4">
             <Button size="lg" asChild>
-                <Link href="#chat">
+                <Link href="/chat">
                     <Phone className="mr-2" />
                     Consult Natalie
                 </Link>
@@ -55,8 +53,6 @@ export function HeroSection() {
               <p className="text-lg font-semibold text-accent">Natalie Sterling</p>
               <p className="text-sm text-muted-foreground">Your Personal Business Strategist</p>
             </div>
-            <FeedbackSection />
-            <ConsultationSection />
         </div>
       </section>
   );
