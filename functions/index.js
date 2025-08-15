@@ -20,8 +20,14 @@ try {
 }
 
 // You can define your Cloud Functions here.
-// For example:
-// exports.myFunction = functions.https.onCall((data, context) => {
-//   // ...
-//   return { result: `Hello from Firebase!` };
-// });
+exports.myFunction = functions.https.onCall((data, context) => {
+  console.log("myFunction called with data:", data);
+
+  // You can access authentication information if the user is logged in
+  // const uid = context.auth.uid;
+
+  // You can perform backend tasks here, like reading/writing to Firestore
+  // using the admin SDK.
+
+  return { result: `Hello from Firebase! You sent: "${data.text}"` };
+});
