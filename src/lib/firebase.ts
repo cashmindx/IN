@@ -6,12 +6,12 @@ import { getFunctions } from 'firebase/functions';
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyC3RdSWJwva0mDMeJTyGnzaIRFtd-f0nGw",
+  apiKey: "AIzaSyD6ZzWUMwn4B1wkH_-KUt5l7B804ruVwzU",
   authDomain: "inflowcash.firebaseapp.com",
   projectId: "inflowcash",
-  storageBucket: "inflowcash.appspot.com",
+  storageBucket: "inflowcash.firebasestorage.app",
   messagingSenderId: "62431480699",
-  appId: "1:62431480699:web:9ada24fd0455d5e9260bde"
+  appId: "1:62431480699:web:e21ca93f4ae52733260bde"
 };
 
 
