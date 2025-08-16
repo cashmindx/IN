@@ -29,7 +29,7 @@ const plans = [
         { text: "Full access to all tools", included: true },
       ],
       buttonText: 'Select Plan',
-      hostedButtonId: "EBFCWEZT9LS9L"
+      hostedButtonId: "2A35T4J38995Y"
     },
     {
       name: 'Growth',
