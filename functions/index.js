@@ -1,6 +1,6 @@
 
-const admin = require("firebase-admin");
-const functions = require("firebase-functions");
+import admin from 'firebase-admin';
+import { onCall } from 'firebase-functions/v2/https';
 
 // When deployed to Firebase, the Admin SDK is automatically initialized.
 // For local development, you would use a service account key.
@@ -8,11 +8,12 @@ const functions = require("firebase-functions");
 admin.initializeApp();
 
 // You can define your Cloud Functions here.
-exports.myFunction = functions.https.onCall((data, context) => {
-  console.log("myFunction called with data:", data);
+export const myFunction = onCall((request) => {
+  const data = request.data;
+  console.log('myFunction called with data:', data);
 
   // You can access authentication information if the user is logged in
-  // const uid = context.auth.uid;
+  // const uid = request.auth.uid;
 
   // You can perform backend tasks here, like reading/writing to Firestore
   // using the admin SDK.
