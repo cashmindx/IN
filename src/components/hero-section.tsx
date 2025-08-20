@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Button } from '@/components/ui/button';
@@ -5,9 +6,7 @@ import Image from 'next/image';
 import { Check } from 'lucide-react';
 import Link from 'next/link';
 import { Phone } from 'lucide-react';
-import { ConsultationSection } from './consultation-section';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from './ui/card';
-import { ChatWidget } from './chat-widget';
+import { ChatDialog } from './chat-dialog';
 
 export function HeroSection() {
   return (
@@ -29,12 +28,12 @@ export function HeroSection() {
             <li className="flex items-center gap-2"><Check className="w-5 h-5 text-primary flex-shrink-0" /> <span>Receive proven, tailor-made business strategies</span></li>
           </ul>
           <div className="flex gap-4">
-            <Button size="lg" asChild>
-                <Link href="/chat">
+            <ChatDialog>
+                <Button size="lg">
                     <Phone className="mr-2" />
                     Consult Natalie
-                </Link>
-            </Button>
+                </Button>
+            </ChatDialog>
             <Button size="lg" variant="outline" asChild>
                 <Link href="/#pricing">See Plans</Link>
             </Button>

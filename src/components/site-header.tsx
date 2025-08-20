@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -5,6 +6,7 @@ import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTrigger } from './ui/sheet';
 import { Menu } from 'lucide-react';
+import { ChatDialog } from './chat-dialog';
 
 export function SiteHeader() {
   return (
@@ -21,9 +23,9 @@ export function SiteHeader() {
             <Button variant="ghost" asChild>
               <Link href="/#pricing">Pricing</Link>
             </Button>
-            <Button variant="ghost" asChild>
-              <Link href="/chat">Chat with Natalie</Link>
-            </Button>
+            <ChatDialog>
+              <Button variant="ghost">Chat with Natalie</Button>
+            </ChatDialog>
           </nav>
 
           <Sheet>
@@ -36,7 +38,9 @@ export function SiteHeader() {
             <SheetContent side="right">
                 <nav className="grid gap-6 text-lg font-medium mt-6">
                     <Link href="/#pricing" className="text-muted-foreground hover:text-foreground">Pricing</Link>
-                    <Link href="/chat" className="text-muted-foreground hover:text-foreground">Chat with Natalie</Link>
+                    <ChatDialog>
+                      <span className="text-muted-foreground hover:text-foreground cursor-pointer">Chat with Natalie</span>
+                    </ChatDialog>
                 </nav>
             </SheetContent>
           </Sheet>
