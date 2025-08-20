@@ -43,12 +43,11 @@ export function HeroSection() {
         <div className="relative flex flex-col items-center justify-center gap-4 w-full lg:w-auto">
             <div className="w-full max-w-md overflow-hidden rounded-lg shadow-2xl shadow-primary/20">
               <Image
-                  src="https://placehold.co/600x800.png"
+                  src="/natalie.jpg"
                   alt="Natalie - InFlowCash Business Strategist"
                   width={600}
                   height={800}
                   className="w-full h-auto object-cover object-top"
-                  data-ai-hint="woman business professional"
                 />
             </div>
             <div className="text-center mt-4">
