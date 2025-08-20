@@ -5,8 +5,6 @@ import { TestimonialsSection } from '@/components/testimonials-section';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
-import { ConsultationSection } from '@/components/consultation-section';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChatWidget } from '@/components/chat-widget';
 
 export default function Home() {
@@ -15,10 +13,19 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-grow container mx-auto px-4">
         <HeroSection />
-        <ConsultationSection />
-        <div>
+        <section id="consult" className="py-16 sm:py-24">
+            <h2 className="text-3xl md:text-4xl font-bold text-center mb-2">
+                Get Your Personalized
+                <span className="bg-gradient-to-r from-[#FFE473] to-[#FFD700] text-transparent bg-clip-text">
+                {' '}
+                Strategy
+                </span>
+            </h2>
+            <p className="text-center text-muted-foreground mb-12 max-w-2xl mx-auto">
+                Ready to take the next step? Chat directly with Natalie, your AI business coach, to get instant, personalized advice for your business.
+            </p>
             <ChatWidget />
-        </div>
+        </section>
         <PricingSection />
         <TestimonialsSection />
       </main>
