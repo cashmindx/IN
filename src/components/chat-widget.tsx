@@ -12,7 +12,7 @@ export function ChatWidget() {
           <p className="text-sm text-muted-foreground">Your AI business strategist is ready to help.</p>
         </div>
         <div className="h-[450px]">
-          <elevenlabs-convai agent-id="agent_9601k1vj4ffqf6dafbzgk46e5yqe"></elevenlabs-convai>
+          <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
         </div>
       </div>
     </ClientOnly>

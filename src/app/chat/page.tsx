@@ -20,7 +20,7 @@ export default function ChatPage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="h-[60vh]">
-                     <elevenlabs-convai agent-id="agent_9601k1vj4ffqf6dafbzgk46e5yqe"></elevenlabs-convai>
+                     <elevenlabs-convai agent-id="agent_3101k2b18dr1f7yrd5gq0bzm1ppq"></elevenlabs-convai>
                 </CardContent>
             </Card>
         </main>
