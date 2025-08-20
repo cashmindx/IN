@@ -5,6 +5,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CommandSuggestions } from '@/components/command-suggestions';
 import { ClientOnly } from '@/components/client-only';
+import { Loader2 } from 'lucide-react';
 
 export default function ChatPage() {
 
