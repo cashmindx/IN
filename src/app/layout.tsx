@@ -28,13 +28,6 @@ export default function RootLayout({
           src="https://unpkg.com/@elevenlabs/convai-widget-embed"
           strategy="lazyOnload"
         />
-        <Script 
-          async 
-          type='module' 
-          src='https://interfaces.zapier.com/assets/web-components/zapier-interfaces/zapier-interfaces.esm.js'
-          strategy="lazyOnload"
-        />
-        <zapier-interfaces-chatbot-embed is-popup='true' chatbot-id='cmdxiiyon001sayiin3v4ljtj'></zapier-interfaces-chatbot-embed>
       </body>
     </html>
   );
