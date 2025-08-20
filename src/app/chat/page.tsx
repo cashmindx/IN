@@ -38,27 +38,29 @@ export default function ChatPage() {
   return (
     <div className="bg-background text-foreground min-h-screen flex flex-col">
       <SiteHeader />
-      <main className="flex-grow container mx-auto px-4 py-8 flex items-center justify-center">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle>Backend Communication</CardTitle>
-            <CardDescription>
-              Click the button to call a sample Firebase Cloud Function.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-4">
-            <Button onClick={handleCallBackend} disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Call Backend
-            </Button>
-            {response && (
-              <div className="mt-4 p-4 bg-muted rounded-lg">
-                <p className="text-sm font-semibold">Response from backend:</p>
-                <p className="text-sm text-accent">{response}</p>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+      <main className="flex-grow container mx-auto px-4 py-8">
+        <div className="flex justify-center">
+            <Card className="w-full max-w-md">
+            <CardHeader>
+                <CardTitle>Backend Communication</CardTitle>
+                <CardDescription>
+                Click the button to call a sample Firebase Cloud Function.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+                <Button onClick={handleCallBackend} disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Call Backend
+                </Button>
+                {response && (
+                <div className="mt-4 p-4 bg-muted rounded-lg">
+                    <p className="text-sm font-semibold">Response from backend:</p>
+                    <p className="text-sm text-accent">{response}</p>
+                </div>
+                )}
+            </CardContent>
+            </Card>
+        </div>
       </main>
       <SiteFooter />
     </div>
