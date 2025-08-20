@@ -1,68 +1,51 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { functions } from '@/lib/firebase';
-import { httpsCallable } from 'firebase/functions';
-import { Loader2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { CommandSuggestions } from '@/components/command-suggestions';
+import { ClientOnly } from '@/components/client-only';
 
 export default function ChatPage() {
-  const [response, setResponse] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
-  const { toast } = useToast();
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const isRendered = useRef(false);
 
-  const handleCallBackend = async () => {
-    setIsLoading(true);
-    setResponse('');
-    try {
-      const myFunction = httpsCallable(functions, 'myFunction');
-      const result = await myFunction({ text: 'Hello from the client!' });
-      const data = result.data as { result: string };
-      setResponse(data.result);
-    } catch (error) {
-      console.error("Error calling backend function:", error);
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: 'Could not connect to the backend. See console for details.',
-      });
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    if (window.elevenlabs?.convai && chatContainerRef.current && !isRendered.current) {
+        window.elevenlabs.convai.render(chatContainerRef.current, {
+            agentId: "agent_9601k1vj4ffqf6dafbzgk46e5yqe",
+        });
+        isRendered.current = true;
     }
-  };
+  }, []);
 
   return (
-    <div className="bg-background text-foreground min-h-screen flex flex-col">
-      <SiteHeader />
-      <main className="flex-grow container mx-auto px-4 py-8">
-        <div className="flex justify-center">
-            <Card className="w-full max-w-md">
-            <CardHeader>
-                <CardTitle>Backend Communication</CardTitle>
-                <CardDescription>
-                Click the button to call a sample Firebase Cloud Function.
-                </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col gap-4">
-                <Button onClick={handleCallBackend} disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Call Backend
-                </Button>
-                {response && (
-                <div className="mt-4 p-4 bg-muted rounded-lg">
-                    <p className="text-sm font-semibold">Response from backend:</p>
-                    <p className="text-sm text-accent">{response}</p>
+    <ClientOnly>
+      <div className="bg-background text-foreground min-h-screen flex flex-col">
+        <SiteHeader />
+        <main className="flex-grow container mx-auto px-4 py-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                <div className="lg:col-span-2">
+                    <Card className="h-[70vh] flex flex-col">
+                        <CardHeader>
+                            <CardTitle>Chat with Natalie</CardTitle>
+                            <CardDescription>
+                                Your AI business strategist is ready to help.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="flex-grow">
+                            <div ref={chatContainerRef} className="w-full h-full rounded-lg" />
+                        </CardContent>
+                    </Card>
                 </div>
-                )}
-            </CardContent>
-            </Card>
-        </div>
-      </main>
-      <SiteFooter />
-    </div>
+                <div className="lg:col-span-1">
+                    <CommandSuggestions />
+                </div>
+            </div>
+        </main>
+        <SiteFooter />
+      </div>
+    </ClientOnly>
   );
 }
