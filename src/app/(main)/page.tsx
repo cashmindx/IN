@@ -6,6 +6,7 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
 import { ChatWidget } from '@/components/chat-widget';
+import { ErrorDisplay } from '@/components/error-display';
 
 export default function Home() {
   return (
@@ -26,6 +27,7 @@ export default function Home() {
             </p>
             <ChatWidget />
         </section>
+        <ErrorDisplay />
         <PricingSection />
         <TestimonialsSection />
       </main>
