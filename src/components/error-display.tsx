@@ -27,12 +27,3 @@ export function ErrorDisplay() {
     </div>
   );
 }
-
-// A simple component for displaying code snippets
-function CodeBlock({ text }: { text: string }) {
-    return (
-        <div className="bg-muted text-muted-foreground rounded-md p-3 font-mono text-sm my-2">
-            <code>{text}</code>
-        </div>
-    )
-}
