@@ -11,7 +11,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "expose": "echo 'Starting server and exposing on Serveo...' && ssh -o StrictHostKeyChecking=no -R 80:localhost:9002 serveo.net"
+    "expose": "npm run dev & ssh -o StrictHostKeyChecking=no -R 80:localhost:9002 serveo.net"
   },
   "dependencies": {
     "@genkit-ai/googleai": "1.0.0-rc.4",
